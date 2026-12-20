@@ -1,3 +1,34 @@
+A Forge mod that brings elements of the online action RPG BLUE PROTOCOL into Minecraft.
+
+This is a personal fan-made work and is not affiliated with the official BLUE PROTOCOL in any way.
+
+Supported Versions and Tech Stack
+Item	Details
+Minecraft	1.20.1
+Mod Loader	Minecraft Forge 47.3.27
+Language	Java 17
+Build	Gradle (ForgeGradle), official Mojang mappings
+Features
+Skill Enchantments (14 types) Class skills from BLUE PROTOCOL recreated as enchantments. They can't be obtained from an enchanting table. You get them from the gacha item "Class Scroll" (クラス虎の巻).
+Weapons: Crescent Light, Bind Slash, Desperado, Drain Spiral, Brutal Blow
+Bows: Healing Arrow, Twin Flash, Refresh Area
+Goat Horns: Brave Note, Halcyon Note, Solid Gain, Breaking Beat (area buffs and area attacks)
+Shields: Shield Dash, Hate Collect
+Fishing Adds 8 fish from BLUE PROTOCOL, each with a larger variant. Includes cooking recipes and an advancement for each catch.
+Weapons
+"Fish Swords": fish tied to a stick (right-click to use a skill)
+6 "Dragon Nail" weapons, one for each class
+Consumables
+Recovery potions, Healing Aroma (area healing), holy oils, Accel Chocolate
+"Drop Drop", which doubles mob drops
+5 types of resistance troches (custom potion effects)
+Souvenir Exchange A new villager profession. Sell materials for GC (coins) and trade them for items.
+Other Custom ores (world generation), Healer armor, and decorative Nappo and Goblin blocks.
+Language
+
+This mod supports only Japanese. There are no plans to support other languages in the future.
+
+
 オンラインアクションRPG「ブループロトコル」の要素をMinecraftに持ち込む、Forge用のMODです。
 
 個人で作ったファン作品（二次創作）で、ブループロトコルの公式とは一切関係ありません。
