@@ -255,6 +255,9 @@
   "item.mineprotocol.asteria_fishing_rod" : "あの釣竿",
   "item.mineprotocol.asteria_fishing_rod.text1" : "釣からは逃げられない。",
   "item.mineprotocol.asteria_fishing_rod.text2" : "ブルプロの魚が釣れる",
+  "item.mineprotocol.koazi_bucket" : "アステルコアジ入りバケツ",
+  "item.mineprotocol.koazi_spawn_egg" : "アステルコアジのスポーンエッグ",
+  "entity.mineprotocol.koazi" : "アステルコアジ",
 
   "item.mineprotocol.cooked_koazi" : "焼きアステルコアジ",
   "item.mineprotocol.cooked_koazi.text1" : "アステルコアジを焼いた物",

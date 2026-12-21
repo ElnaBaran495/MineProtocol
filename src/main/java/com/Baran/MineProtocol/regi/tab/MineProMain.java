@@ -73,6 +73,8 @@ public class MineProMain {
             MineProtocolBlocks.BlockItems.SILVER_NAPPO_BLOCK_ITEM.get(),
             MineProtocolItems.FISH_STICK.get(),
             MineProtocolItems.ASTERIA_FISHING_ROD.get(),
+            MineProtocolItems.KOAZI_BUCKET.get(),
+            MineProtocolItems.KOAZI_SPAWN_EGG.get(),
             MineProtocolItems.KOAZI.get(),
             MineProtocolItems.MAAZI.get(),
             MineProtocolItems.SUZUME.get(),

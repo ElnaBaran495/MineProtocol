@@ -8,7 +8,12 @@ import com.Baran.MineProtocol.item.armor.ArmorKaihukuLeggings;
 import com.Baran.MineProtocol.item.fish.*;
 import com.Baran.MineProtocol.main.MineProtocol;
 import net.minecraft.world.item.ArmorItem;
+import com.Baran.MineProtocol.entity.ModEntities;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MobBucketItem;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -87,6 +92,11 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> GC = ITEMS.register("gc", ItemGC::new);
     public static final RegistryObject<Item> ROSE = ITEMS.register("rose", ItemRose::new);
     public static final RegistryObject<Item> BPP = ITEMS.register("bpp", ItemBPP::new);
+    public static final RegistryObject<Item> KOAZI_BUCKET = ITEMS.register("koazi_bucket",
+            () -> new MobBucketItem(ModEntities.KOAZI, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                    new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> KOAZI_SPAWN_EGG = ITEMS.register("koazi_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.KOAZI, 0xBEBCB1, 0xFFF86B, new Item.Properties()));
     public static final RegistryObject<Item> ASTERIA_FISHING_ROD = ITEMS.register("asteria_fishing_rod", ItemAsteriaFishingRod::new);
     public static final RegistryObject<Item> FISH_STICK = ITEMS.register("fish_stick", FishStick::new);
     public static final RegistryObject<Item> MAAZI_EDGE = ITEMS.register("maazi_edge", FishMaAziEdge::new);
