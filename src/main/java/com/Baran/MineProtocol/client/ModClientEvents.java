@@ -21,6 +21,7 @@ public class ModClientEvents {
                         if (entity == null || entity.getUseItem() != stack) return 0.0F;
                         return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
                     });
+            
             ItemProperties.register(MineProtocolItems.DRAGON_BOW.get(),
                     new ResourceLocation("pulling"),
                     (stack, level, entity, seed) ->
