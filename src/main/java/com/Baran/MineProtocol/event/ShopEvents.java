@@ -14,11 +14,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID)
 public class ShopEvents {
 
-    // 記念品交換所の村人を右クリックしたら、バニラの取引画面の代わりに専用画面を開く
     @SubscribeEvent
     public static void onInteractVillager(PlayerInteractEvent.EntityInteract event) {
         if (!ShopLogic.isShopVillager(event.getTarget())) return;
-        // 名札やリードを使うときは邪魔しない
         if (event.getItemStack().is(Items.NAME_TAG) || event.getItemStack().is(Items.LEAD)) return;
 
         event.setCanceled(true);
@@ -26,7 +24,6 @@ public class ShopEvents {
 
         if (event.getLevel().isClientSide) {
             int villagerId = event.getTarget().getId();
-            // 画面のクラスはクライアントにしかないので、クライアントのときだけ読み込む
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openShop(villagerId));
         }
     }

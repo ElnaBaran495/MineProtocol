@@ -20,9 +20,9 @@ import java.util.List;
 
 public class ItemDragonBow extends BowItem {
 
-    private static final int SKILL_DURATION_TICKS = 600;   // 効果時間 30秒
-    private static final int SKILL_COOLDOWN_TICKS = 1800;  // クールダウン 90秒
-    private static final String KEY = "mineprotocol_dragon_bow_skill"; // 保存データの名前
+    private static final int SKILL_DURATION_TICKS = 600;
+    private static final int SKILL_COOLDOWN_TICKS = 1800;
+    private static final String KEY = "mineprotocol_dragon_bow_skill";
 
     public ItemDragonBow() {
         super(new Properties().durability(500));

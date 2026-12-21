@@ -36,18 +36,15 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID)
 public class ModEventEnchantment {
 
-    // 矢に記録するエンチャントレベルのキー
     private static final String ARROW_HEAL = "mineprotocol_healing_arrow";
     private static final String ARROW_TWIN = "mineprotocol_twin_flash";
     private static final String ARROW_REFRESH = "mineprotocol_refresh_area";
 
-    // シールドダッシュの状態を保存するキー
     private static final String DASH_UNTIL = "mineprotocol_dash_until";
     private static final String DASH_READY = "mineprotocol_dash_ready";
-    private static final int DASH_TICKS = 8;      // 当たり判定が続く時間
-    private static final int DASH_COOLDOWN = 40;  // 次のダッシュまで2秒
+    private static final int DASH_TICKS = 8;
+    private static final int DASH_COOLDOWN = 40;
 
-    // 味方かどうか：敵Mob（Enemy）以外はすべて味方として扱う
     private static boolean isAlly(LivingEntity entity) {
         return !(entity instanceof Enemy);
     }
@@ -56,22 +53,18 @@ public class ModEventEnchantment {
         return entity.getMainHandItem().getEnchantmentLevel(enchantment);
     }
 
-    // ===== 近接（剣で直接殴ったときだけ発動） =====
-
     @SubscribeEvent
     public static void onMeleeHurt(LivingHurtEvent event) {
         Entity direct = event.getSource().getDirectEntity();
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
-        if (direct != attacker) return; // 矢などの飛び道具では発動しない
+        if (direct != attacker) return;
         LivingEntity target = event.getEntity();
 
-        // ドレインスパイラル：Lvごとにハート1個回復
         int drain = mainHandLevel(attacker, ModEnchantments.DRAIN_SPIRAL.get());
         if (drain > 0) {
             attacker.heal(drain * 2.0f);
         }
 
-        // デスペラード：ダメージ増加の代わりに自分もダメージ
         int desperado = mainHandLevel(attacker, ModEnchantments.DESPERADO.get());
         if (desperado > 0) {
             event.setAmount(event.getAmount() * (1.0f + 0.2f * desperado));
@@ -83,7 +76,6 @@ public class ModEventEnchantment {
             }
         }
 
-        // バインドスラッシュ：鈍化V
         int bind = mainHandLevel(attacker, ModEnchantments.BIND_SLASH.get());
         if (bind > 0) {
             int duration = 20 * (3 + (bind - 1) * 2);
@@ -91,7 +83,6 @@ public class ModEventEnchantment {
         }
     }
 
-    // ブルータルブロウ：正面の敵にも範囲ダメージ
     @SubscribeEvent
     public static void onBrutalBlow(AttackEntityEvent event) {
         Player attacker = event.getEntity();
@@ -110,14 +101,12 @@ public class ModEventEnchantment {
             if (entity == attacker || entity == target || isAlly(entity)) continue;
             if (!attacker.hasLineOfSight(entity)) continue;
             Vec3 toEntity = entity.position().subtract(attacker.position()).normalize();
-            if (look.dot(toEntity) < 0.5) continue; // 正面60度くらいの範囲だけ
+            if (look.dot(toEntity) < 0.5) continue;
             entity.hurt(level.damageSources().playerAttack(attacker), 2.0f + lv);
             level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
     }
-
-    // ===== 弓（撃った時点のエンチャントを矢に記録する） =====
 
     @SubscribeEvent
     public static void onArrowSpawn(EntityJoinLevelEvent event) {
@@ -134,7 +123,6 @@ public class ModEventEnchantment {
         data.putInt(ARROW_REFRESH, bow.getEnchantmentLevel(ModEnchantments.REFRESH_AREA.get()));
     }
 
-    // 引いている最中の弓を優先し、なければ手に持っている弓
     private static ItemStack findBow(LivingEntity shooter) {
         if (shooter.getUseItem().getItem() instanceof BowItem) return shooter.getUseItem();
         if (shooter.getMainHandItem().getItem() instanceof BowItem) return shooter.getMainHandItem();
@@ -142,7 +130,6 @@ public class ModEventEnchantment {
         return ItemStack.EMPTY;
     }
 
-    // ヒーリングアロー・ツインフラッシュ・リフレッシュエリア：味方に当たったら支援、敵には普通に刺さる
     @SubscribeEvent
     public static void onArrowImpact(ProjectileImpactEvent event) {
         if (!(event.getEntity() instanceof AbstractArrow arrow)) return;
@@ -169,7 +156,6 @@ public class ModEventEnchantment {
                     SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
         if (refresh > 0) {
-            // 悪い効果だけを消す
             target.getActiveEffects().stream()
                     .filter(e -> e.getEffect().getCategory() == MobEffectCategory.HARMFUL)
                     .map(MobEffectInstance::getEffect)
@@ -179,11 +165,8 @@ public class ModEventEnchantment {
                     SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0f, 1.0f);
         }
 
-        // 矢を消して、ダメージは与えない
         event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
     }
-
-    // ===== ヤギの角笛（吹いたとき。角笛自体のクールダウンがそのまま使われる） =====
 
     @SubscribeEvent
     public static void onUseHorn(PlayerInteractEvent.RightClickItem event) {
@@ -194,7 +177,6 @@ public class ModEventEnchantment {
 
         AABB area = new AABB(player.blockPosition()).inflate(16);
 
-        // ブレイブノート：味方に攻撃力上昇I、自分にII
         int brave = horn.getEnchantmentLevel(ModEnchantments.BRAVE_NOTE.get());
         if (brave > 0) {
             int duration = 20 * (20 + (brave - 1) * 5);
@@ -203,7 +185,6 @@ public class ModEventEnchantment {
             }
         }
 
-        // ハルシオンノート：味方に再生
         int halcyon = horn.getEnchantmentLevel(ModEnchantments.HALCYON_NOTE.get());
         if (halcyon > 0) {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, ModEventEnchantment::isAlly)) {
@@ -211,7 +192,6 @@ public class ModEventEnchantment {
             }
         }
 
-        // ソリットゲイン：味方に衝撃吸収
         int solid = horn.getEnchantmentLevel(ModEnchantments.SOLID_GAIN.get());
         if (solid > 0) {
             int duration = 20 * (10 + (solid - 1) * 10);
@@ -220,7 +200,6 @@ public class ModEventEnchantment {
             }
         }
 
-        // ブレイキングビート：何かを狙っている敵Mobにダメージ
         int beat = horn.getEnchantmentLevel(ModEnchantments.BREAKING_BEAT.get());
         if (beat > 0) {
             for (Mob mob : level.getEntitiesOfClass(Mob.class, area)) {
@@ -236,9 +215,6 @@ public class ModEventEnchantment {
         }
     }
 
-    // ===== 盾 =====
-
-    // シールドダッシュ：盾を構えた瞬間に前へ踏み込む
     @SubscribeEvent
     public static void onStartBlocking(LivingEntityUseItemEvent.Start event) {
         if (!(event.getEntity() instanceof Player player)) return;
@@ -256,7 +232,7 @@ public class ModEventEnchantment {
         Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
         double speed = 0.6 + 0.15 * lv;
         player.setDeltaMovement(flat.x * speed, player.getDeltaMovement().y, flat.z * speed);
-        player.hurtMarked = true; // 速度の変更をクライアントへ送る
+        player.hurtMarked = true;
 
         data.putLong(DASH_UNTIL, now + DASH_TICKS);
         data.putLong(DASH_READY, now + DASH_COOLDOWN);
@@ -271,7 +247,6 @@ public class ModEventEnchantment {
         Level level = player.level();
         if (level.isClientSide) return;
 
-        // シールドダッシュの当たり判定（ダッシュ中だけ）
         long now = level.getGameTime();
         if (now <= player.getPersistentData().getLong(DASH_UNTIL) && player.isBlocking()) {
             int lv = player.getUseItem().getEnchantmentLevel(ModEnchantments.SHIELD_DASH.get());
@@ -284,7 +259,6 @@ public class ModEventEnchantment {
             }
         }
 
-        // ヘイトコレクト：オフハンドの盾で防御している間、周りの敵の狙いを自分に向ける（0.5秒ごと）
         if (player.tickCount % 10 == 0) {
             ItemStack offhand = player.getOffhandItem();
             if (offhand.getEnchantmentLevel(ModEnchantments.HATE_COLLECT.get()) > 0

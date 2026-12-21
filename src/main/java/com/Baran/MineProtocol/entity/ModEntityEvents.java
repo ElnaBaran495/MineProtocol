@@ -13,13 +13,11 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ModEntityEvents {
 
-    // 体力などの基本ステータス（魚共通の値を使う）
     @SubscribeEvent
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.KOAZI.get(), AbstractFish.createAttributes().build());
     }
 
-    // どこに湧けるか：タラと同じく「水中で、水面近くの水ブロック」
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(ModEntities.KOAZI.get(), SpawnPlacements.Type.IN_WATER,

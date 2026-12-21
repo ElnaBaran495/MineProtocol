@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-// 見た目：モデルはバニラのタラをそのまま借りて、テクスチャだけアジにする
 public class KoaziRenderer extends MobRenderer<KoaziEntity, CodModel<KoaziEntity>> {
 
     private static final ResourceLocation TEXTURE =
@@ -26,7 +25,6 @@ public class KoaziRenderer extends MobRenderer<KoaziEntity, CodModel<KoaziEntity
         return TEXTURE;
     }
 
-    // 泳ぐときの体の揺れと、陸に上がったときに横倒しになる動き（バニラのタラと同じ）
     @Override
     protected void setupRotations(KoaziEntity entity, PoseStack pose, float ageInTicks, float bodyYaw, float partialTick) {
         super.setupRotations(entity, pose, ageInTicks, bodyYaw, partialTick);

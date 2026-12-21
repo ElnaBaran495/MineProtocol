@@ -6,7 +6,6 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-// クライアント⇔サーバーの通信路。今は「交換所で売り買いしたい」という1種類だけ
 public class ModNetwork {
 
     private static final String VERSION = "1";

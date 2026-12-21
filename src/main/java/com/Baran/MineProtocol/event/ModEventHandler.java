@@ -32,10 +32,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID)
 public class ModEventHandler {
 
-    // クレセントライト用：リーチ増加のモディファイアに付ける固定ID
     private static final UUID CRESCENT_REACH_UUID = UUID.fromString("7d2f3c41-9a8e-4b6c-a1d0-5e6f7a8b9c10");
 
-    // 旧バージョンの回復役防具が付けていた「永続」のHP増加（ログイン時に掃除する）
     private static final UUID[] LEGACY_ARMOR_UUIDS = {
             UUID.fromString("3fa70c21-9f0b-4df8-8b07-7e57f8dcf1d5"),
             UUID.fromString("6d35b116-58f8-4f89-9203-2b7281e4d76d"),
@@ -43,15 +41,13 @@ public class ModEventHandler {
             UUID.fromString("b1a5a7f3-6c74-4bdf-9b6e-7b3c6e8e4a4d")
     };
 
-    // ドロドロ：プレイヤーが倒したMobのドロップを2倍にする
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim instanceof Player) return; // プレイヤーの持ち物は増やさない
+        if (victim instanceof Player) return;
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (!player.hasEffect(ModEffects.DOUBLE_DROPS.get())) return;
 
-        // Mobが装備していた（拾った）アイテムは増やさない
         List<ItemStack> equipment = new ArrayList<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack worn = victim.getItemBySlot(slot);
@@ -68,7 +64,6 @@ public class ModEventHandler {
         event.getDrops().addAll(extraDrops);
     }
 
-    // 耐雷：雷に打たれる処理そのものを取り消す（ダメージも炎上も防ぐ）
     @SubscribeEvent
     public static void onStruckByLightning(EntityStruckByLightningEvent event) {
         if (event.getEntity() instanceof LivingEntity living
@@ -77,7 +72,6 @@ public class ModEventHandler {
         }
     }
 
-    // 耐土・耐闇
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
         LivingEntity entity = event.getEntity();
@@ -93,7 +87,6 @@ public class ModEventHandler {
         }
     }
 
-    // ドラゴンブレスかどうか：ドラゴンが原因の間接魔法、またはドラゴンブレスの雲
     private static boolean isDragonBreath(DamageSource source) {
         if (!source.is(DamageTypes.INDIRECT_MAGIC)) return false;
         if (source.getEntity() instanceof EnderDragon) return true;
@@ -101,7 +94,6 @@ public class ModEventHandler {
                 && cloud.getParticle().getType() == ParticleTypes.DRAGON_BREATH;
     }
 
-    // クレセントライト：メインハンドの武器に付いていれば攻撃のリーチを伸ばす
     @SubscribeEvent
     public static void onItemAttributes(ItemAttributeModifierEvent event) {
         if (event.getSlotType() != EquipmentSlot.MAINHAND) return;
@@ -111,7 +103,6 @@ public class ModEventHandler {
                 new AttributeModifier(CRESCENT_REACH_UUID, "Crescent light reach", level, AttributeModifier.Operation.ADDITION));
     }
 
-    // 旧バージョンの防具が残したHP増加を取り除く
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         AttributeInstance maxHealth = event.getEntity().getAttribute(Attributes.MAX_HEALTH);

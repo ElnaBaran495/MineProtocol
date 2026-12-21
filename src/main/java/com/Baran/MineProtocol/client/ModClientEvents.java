@@ -16,7 +16,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ModClientEvents {
 
-    // エンティティの見た目（レンダラー）を登録
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.KOAZI.get(), KoaziRenderer::new);
@@ -37,7 +36,6 @@ public class ModClientEvents {
                     (stack, level, entity, seed) ->
                             entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
 
-            // あの釣竿：糸を垂らしている間だけ「cast」のモデルに切り替える
             ItemProperties.register(MineProtocolItems.ASTERIA_FISHING_ROD.get(),
                     new ResourceLocation("cast"),
                     (stack, level, entity, seed) -> {
@@ -49,4 +47,4 @@ public class ModClientEvents {
                     });
         });
     }
-}
+}

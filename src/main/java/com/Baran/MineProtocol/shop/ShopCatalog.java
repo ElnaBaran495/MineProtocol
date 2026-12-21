@@ -11,10 +11,6 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 交換所の品ぞろえと値段の一覧。値段を変えたいときはここだけ直せばいい。
- * サーバーとクライアントの両方が同じ一覧を使うので、並び順（番号）がそのまま通信に使われる。
- */
 public class ShopCatalog {
 
     private static List<ShopEntry> buyList;
@@ -30,7 +26,6 @@ public class ShopCatalog {
         return sellList;
     }
 
-    // ===== 買う（村人から買う） =====
     private static List<ShopEntry> buildBuy() {
         List<ShopEntry> list = new ArrayList<>();
         Item gc = MineProtocolItems.GC.get();
@@ -90,7 +85,6 @@ public class ShopCatalog {
         return List.copyOf(list);
     }
 
-    // ===== 売る（村人に売る） =====
     private static List<ShopEntry> buildSell() {
         List<ShopEntry> list = new ArrayList<>();
         Item gc = MineProtocolItems.GC.get();

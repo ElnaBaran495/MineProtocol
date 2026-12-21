@@ -18,20 +18,14 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 記念品交換所の画面。「買う」「売る」の2つのタブを切り替えて使う。
- * この画面は表示とクリックの受付だけで、実際の売り買いはサーバー（ShopLogic）が行う。
- */
 public class ShopScreen extends Screen {
 
-    // 画面の大きさとレイアウト
     private static final int PANEL_W = 276;
     private static final int PANEL_H = 214;
     private static final int ROW_H = 22;
     private static final int VISIBLE_ROWS = 6;
     private static final int BUTTON_W = 38;
 
-    // 色（0xAARRGGBB）
     private static final int COLOR_PANEL = 0xF0202430;
     private static final int COLOR_BORDER = 0xFF6A7FB0;
     private static final int COLOR_ROW_A = 0xFF2C3142;
@@ -49,7 +43,6 @@ public class ShopScreen extends Screen {
     private int left, top;
     private Button buyTabButton, sellTabButton;
 
-    // 1行分：カテゴリの見出し、または商品（entryIndex は ShopCatalog の何番目か）
     private record Row(String header, int entryIndex) {
         boolean isHeader() { return header != null; }
     }
@@ -77,7 +70,6 @@ public class ShopScreen extends Screen {
         rebuildRows();
     }
 
-    // カテゴリが変わるところに見出しの行を挟む
     private void rebuildRows() {
         rows = new ArrayList<>();
         List<ShopEntry> entries = currentEntries();
@@ -102,7 +94,6 @@ public class ShopScreen extends Screen {
         return Math.max(0, rows.size() - VISIBLE_ROWS);
     }
 
-    // 村人がいなくなったり離れすぎたら閉じる
     @Override
     public void tick() {
         Entity villager = minecraft.level == null ? null : minecraft.level.getEntity(villagerId);
@@ -116,20 +107,16 @@ public class ShopScreen extends Screen {
         return false;
     }
 
-    // ===== 描画 =====
-
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
 
-        // 枠と背景
         g.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, COLOR_BORDER);
         g.fill(left, top, left + PANEL_W, top + PANEL_H, COLOR_PANEL);
         g.drawString(font, title, left + 8, top + 7, 0xFFFFE08A, false);
 
         renderWallet(g);
 
-        // 一覧
         int listX = left + 6;
         int listY = top + 42;
         int listW = PANEL_W - 18;
@@ -151,7 +138,6 @@ public class ShopScreen extends Screen {
             ShopEntry entry = currentEntries().get(row.entryIndex());
             g.fill(listX, y, listX + listW, y + ROW_H - 2, (rowIndex % 2 == 0) ? COLOR_ROW_A : COLOR_ROW_B);
 
-            // 商品のアイコンと名前
             g.renderItem(entry.goods(), listX + 2, y + 2);
             g.renderItemDecorations(font, entry.goods(), listX + 2, y + 2);
             String name = font.plainSubstrByWidth(entry.goods().getHoverName().getString(), 120);
@@ -165,7 +151,6 @@ public class ShopScreen extends Screen {
                 hovered = entry.goods();
             }
 
-            // 値段（通貨のアイコン＋数）
             int priceX = listX + listW - BUTTON_W - 58;
             ItemStack currency = new ItemStack(entry.currency());
             g.renderItem(currency, priceX, y + 2);
@@ -175,7 +160,6 @@ public class ShopScreen extends Screen {
                 hovered = currency;
             }
 
-            // ボタン
             int bx = listX + listW - BUTTON_W - 2;
             int by = y + 2;
             boolean enabled = canTrade(entry);
@@ -190,14 +174,13 @@ public class ShopScreen extends Screen {
         g.drawString(font, Component.translatable(buyTab ? "shop.mineprotocol.hint.buy" : "shop.mineprotocol.hint.sell"),
                 left + 8, top + PANEL_H - 14, 0xFFAAAAAA, false);
 
-        super.render(g, mouseX, mouseY, partialTick); // タブのボタン
+        super.render(g, mouseX, mouseY, partialTick);
 
         if (!hovered.isEmpty()) {
             g.renderTooltip(font, hovered, mouseX, mouseY);
         }
     }
 
-    // 右上に手持ちのGC・ローズオーブ・BPポイントを表示
     private void renderWallet(GuiGraphics g) {
         Item[] currencies = {MineProtocolItems.GC.get(), MineProtocolItems.ROSE.get(), MineProtocolItems.BPP.get()};
         int x = left + PANEL_W - 8;
@@ -219,8 +202,6 @@ public class ShopScreen extends Screen {
         int thumbY = y + (trackH - thumbH) * scroll / maxScroll();
         g.fill(x, thumbY, x + 4, thumbY + thumbH, 0xFF8A9BC8);
     }
-
-    // ===== 操作 =====
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
@@ -255,9 +236,6 @@ public class ShopScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    // ===== 補助 =====
-
-    // 手持ちで1回分の取引ができるか（ボタンを灰色にするかどうか。最終判断はサーバー）
     private boolean canTrade(ShopEntry entry) {
         if (buyTab) {
             return countInInventory(entry.currency()) >= entry.price();

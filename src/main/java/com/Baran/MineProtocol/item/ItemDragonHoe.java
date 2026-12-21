@@ -19,7 +19,7 @@ import java.util.List;
 
 public class ItemDragonHoe extends HoeItem {
 
-    private static final int COOLDOWN = 100; // 雷は5秒に1回
+    private static final int COOLDOWN = 100;
     public ItemDragonHoe() {
         super(DragonToolTiers.DRAGON,0, -2.0F, new Properties());
     }
@@ -27,7 +27,6 @@ public class ItemDragonHoe extends HoeItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
-        // スニークしていなければ普通のクワとして畑を耕す
         if (player == null || !player.isShiftKeyDown()) {
             return super.useOn(context);
         }

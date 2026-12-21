@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
-// 条件を満たしたとき、出てきたアイテムを捨てて「別のルートテーブル」を引き直す
 public class ReplaceLootTableModifier extends LootModifier {
 
     public static final Supplier<Codec<ReplaceLootTableModifier>> CODEC = Suppliers.memoize(() ->

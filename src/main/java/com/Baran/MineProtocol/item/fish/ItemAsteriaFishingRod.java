@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-// 「あの釣竿」：中身はバニラの釣り竿と同じ。釣れる物はルートモディファイアで差し替える
 public class ItemAsteriaFishingRod extends FishingRodItem {
 
     public ItemAsteriaFishingRod() {

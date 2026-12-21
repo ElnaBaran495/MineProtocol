@@ -7,7 +7,6 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// 「この村人から、買う／売るの◯番目を、1回（またはまとめて）」をサーバーに伝える
 public record ShopTradePacket(int villagerId, boolean buy, int index, boolean bulk) {
 
     public static void encode(ShopTradePacket msg, FriendlyByteBuf buf) {

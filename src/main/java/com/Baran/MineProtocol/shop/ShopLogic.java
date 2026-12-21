@@ -14,13 +14,9 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import java.util.List;
 
-/**
- * 実際の売り買い。必ずサーバー側だけで動く。
- * クライアントから届く情報（どの村人・何番目の商品か）は信用せず、ここで全部確かめ直す。
- */
 public class ShopLogic {
 
-    public static final int BULK_BUY = 10; // Shift+クリックで買う回数
+    public static final int BULK_BUY = 10;
 
     public static boolean isShopVillager(Entity entity) {
         return entity instanceof Villager villager
@@ -65,13 +61,11 @@ public class ShopLogic {
                 SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.2f);
     }
 
-    // インベントリから指定の数だけ取り除く
     private static void take(ServerPlayer player, Item item, int amount) {
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), amount,
                 player.inventoryMenu.getCraftSlots());
     }
 
-    // 64個ずつに分けて渡す（入りきらない分は足元に落ちる）
     private static void give(ServerPlayer player, ItemStack template, int total) {
         while (total > 0) {
             int n = Math.min(total, template.getMaxStackSize());
