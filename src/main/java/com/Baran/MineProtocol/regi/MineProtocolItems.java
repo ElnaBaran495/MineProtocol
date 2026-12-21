@@ -87,6 +87,7 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> GC = ITEMS.register("gc", ItemGC::new);
     public static final RegistryObject<Item> ROSE = ITEMS.register("rose", ItemRose::new);
     public static final RegistryObject<Item> BPP = ITEMS.register("bpp", ItemBPP::new);
+    public static final RegistryObject<Item> ASTERIA_FISHING_ROD = ITEMS.register("asteria_fishing_rod", ItemAsteriaFishingRod::new);
     public static final RegistryObject<Item> FISH_STICK = ITEMS.register("fish_stick", FishStick::new);
     public static final RegistryObject<Item> MAAZI_EDGE = ITEMS.register("maazi_edge", FishMaAziEdge::new);
     public static final RegistryObject<Item> SUZUME_EDGE = ITEMS.register("suzume_edge", FishSuzumeEdge::new);

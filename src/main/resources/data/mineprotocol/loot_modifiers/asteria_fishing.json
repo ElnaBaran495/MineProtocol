@@ -1,0 +1,18 @@
+{
+  "type": "mineprotocol:replace_loot_table",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:gameplay/fishing"
+    },
+    {
+      "condition": "minecraft:match_tool",
+      "predicate": {
+        "items": [
+          "mineprotocol:asteria_fishing_rod"
+        ]
+      }
+    }
+  ],
+  "loot_table": "mineprotocol:gameplay/asteria_fishing"
+}

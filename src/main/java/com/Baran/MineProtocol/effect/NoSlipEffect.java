@@ -21,7 +21,7 @@ public class NoSlipEffect extends MobEffect {
         BlockState blockBelow = entity.level().getBlockState(below);
 
         if (blockBelow.is(BlockTags.ICE)) {
-            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9, 1.0, 0.9));
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.6, 1.0, 0.6));
         }
     }
 

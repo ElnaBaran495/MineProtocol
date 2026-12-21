@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.regi;
 
 import com.Baran.MineProtocol.loot.AddItemModifier;
+import com.Baran.MineProtocol.loot.ReplaceLootTableModifier;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.mojang.serialization.Codec;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
@@ -15,4 +16,7 @@ public class ModLootModifiers {
 
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_ITEM =
             LOOT_MODIFIERS.register("add_item", AddItemModifier.CODEC);
+
+    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> REPLACE_LOOT_TABLE =
+            LOOT_MODIFIERS.register("replace_loot_table", ReplaceLootTableModifier.CODEC);
 }

@@ -145,11 +145,11 @@
 
   "item.mineprotocol.dragon_hoe" : "ドラゴンネイルニードル",
   "item.mineprotocol.dragon_hoe.text1" : "『巨竜の爪痕』の素材を散りばめ、竜のイメージに沿ったデザインで装備者の野性に訴えかけるブリッツランサーの両手槍。\n雲を切り裂き空を貫く、稲妻のような刹那の閃きを放つ。\nなぜか畑を耕せる。",
-  "item.mineprotocol.dragon_hoe.text2" : "グランドスパークG3\n落雷",
+  "item.mineprotocol.dragon_hoe.text2" : "グランドスパークG3\nスニーク＋右クリックで落雷,CT5s",
 
   "item.mineprotocol.dragon_bow" : "ドラゴンネイルアロー",
   "item.mineprotocol.dragon_bow.text1" : "『巨竜の爪痕』の素材を散りばめ、竜のイメージに沿ったデザインで装備者の野性に訴えかけるブラストアーチャーの弓。\n雲を切り裂き空を貫く、稲妻のような刹那の閃きを放つ。",
-  "item.mineprotocol.dragon_bow.text2" : "ハンタースピリットG3β\n移動速度上昇/30s,CT90s",
+  "item.mineprotocol.dragon_bow.text2" : "ハンタースピリットG3β\nスニーク＋右クリックで使用\n移動速度上昇/30s,CT90s",
 
   "item.mineprotocol.kaihuku_helmet" : "回復役のヘルメット",
   "item.mineprotocol.kaihuku_helmet.text1" : "オリジナルアイテム。\nエングラムを豊富に含んだ結晶で作ったヘルメット",
@@ -181,7 +181,7 @@
 
   "item.mineprotocol.asteria_chocolate_ult" : "ULT・アクセルチョコ",
   "item.mineprotocol.asteria_chocolate_ult.text1" : "チョコとは名ばかりの苦い味だが、その苦味が一部の冒険者に人気。\n「ビターを超えるビター」と言われている。\nあまりの苦さに体が光りだす。",
-  "item.mineprotocol.asteria_chocolate_ult.text2" : "アーマー付与/3m",
+  "item.mineprotocol.asteria_chocolate_ult.text2" : "アーマー付与(強)・発光/3m",
 
   "item.mineprotocol.asteria_chocolate_b" : "B・アクセルチョコ",
   "item.mineprotocol.asteria_chocolate_b.text1" : "チョコとは名ばかりの苦い味だが、その苦みが一部の冒険者に人気。\n「ビターを超えるビター」と言われている。\n食べると使い捨てのアーマーが付与される。",
@@ -254,6 +254,7 @@
 
   "item.mineprotocol.asteria_fishing_rod" : "あの釣竿",
   "item.mineprotocol.asteria_fishing_rod.text1" : "釣からは逃げられない。",
+  "item.mineprotocol.asteria_fishing_rod.text2" : "ブルプロの魚が釣れる",
 
   "item.mineprotocol.cooked_koazi" : "焼きアステルコアジ",
   "item.mineprotocol.cooked_koazi.text1" : "アステルコアジを焼いた物",
@@ -325,7 +326,7 @@
 
   "item.mineprotocol.kujyaku_edge" : "クジャクカサゴの剣",
   "item.mineprotocol.kujyaku_edge.text1" : "クジャクカサゴを棒に括り付けてみた!",
-  "item.mineprotocol.kujyaku_edge.text2" : "火炎体制1m/CT3m",
+  "item.mineprotocol.kujyaku_edge.text2" : "火炎耐性1m/CT3m",
 
   "item.mineprotocol.hugu_edge" : "タイリクシマフグの剣",
   "item.mineprotocol.hugu_edge.text1" : "タイリクシマフグを棒に括り付けてみた!",
@@ -376,7 +377,7 @@
   "advancements.mineprotocol.get_kujyaku.desc": "クジャクカサゴを釣る",
 
   "advancements.mineprotocol.get_ookujyaku.title": "トゲトゲ潮騒ロッド",
-  "advancements.mineprotocol.get_ookujyaku.desc": "クジャクオオカサゴを釣る",
+  "advancements.mineprotocol.get_ookujyaku.desc": "オオクジャクカサゴを釣る",
 
   "advancements.mineprotocol.get_hugu.title": "神秘の仕掛け屋",
   "advancements.mineprotocol.get_hugu.desc": "タイリクシマフグを釣る",
@@ -428,6 +429,28 @@
   "effect.mineprotocol.dragon_breath_immunity": "耐闇",
 
 
-  "entity.minecraft.villager.mineprotocol.kinenhin" : "記念品交換所"
+  "entity.minecraft.villager.mineprotocol.kinenhin" : "記念品交換所",
+
+  "advancements.mineprotocol.get_fighter.title": "竜の爪痕",
+  "advancements.mineprotocol.get_fighter.desc": "ドラゴンネイルエッジを手に入れる",
+
+  "shop.mineprotocol.title": "記念品交換所",
+  "shop.mineprotocol.tab.buy": "買う",
+  "shop.mineprotocol.tab.sell": "売る",
+  "shop.mineprotocol.do_buy": "買う",
+  "shop.mineprotocol.do_sell": "売る",
+  "shop.mineprotocol.owned": "所持 %s",
+  "shop.mineprotocol.hint.buy": "Shift+クリックで10回分まとめて買う",
+  "shop.mineprotocol.hint.sell": "Shift+クリックで持っている分をすべて売る",
+  "shop.mineprotocol.not_enough": "%sが足りません",
+  "shop.mineprotocol.no_item": "%sを持っていません",
+  "shop.mineprotocol.category.exchange": "両替",
+  "shop.mineprotocol.category.material": "素材",
+  "shop.mineprotocol.category.consumable": "消耗品",
+  "shop.mineprotocol.category.gear": "装備・特別な品",
+  "shop.mineprotocol.category.decor": "飾りブロック",
+  "shop.mineprotocol.category.fish": "魚",
+  "shop.mineprotocol.category.loot": "素材・戦利品",
+  "shop.mineprotocol.category.treasure": "貴重品"
 
 }

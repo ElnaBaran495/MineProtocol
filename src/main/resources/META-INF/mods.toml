@@ -44,7 +44,7 @@ authors="A1debaran" #optional
 #displayTest="MATCH_VERSION" # if nothing is specified, MATCH_VERSION is the default when clientSideOnly=false, otherwise IGNORE_ALL_VERSION when clientSideOnly=true (#optional)
 
 # The description text for the mod (multi line!) (#mandatory)
-description='''このMODデータはオンラインアクションRPGブループロトコルの二次創作作品です。公式とは一切関係がありません。Javaの勉強がてら制作したMODなので、バグや雑な部分は大目に見ていただけると助かります。不具合や質問等ありましたら、XのDMに連絡してください。(直せるかどうかはわからないです!）また、隠し要素や各魚の排出率などの質問は答えませんのでご了承ください。(JEIやGitで見れます)ブルプロ最高。#BPFAN'''
+description='''このMODデータはオンラインアクションRPGブループロトコルの二次創作作品です。公式とは一切関係がありません。Javaの勉強がてら制作したMODなので、バグや雑な部分は大目に見ていただけると助かります。不具合や質問等ありましたら、XのDMに連絡してください。(直せるかどうかはわからないです!）#BPFAN'''
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.mineprotocol]] #optional
     # the modid of the dependency

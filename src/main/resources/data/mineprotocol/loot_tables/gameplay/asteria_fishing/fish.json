@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:koazi",
+          "weight": 16874
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:maazi",
+          "weight": 11250
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:suzume",
+          "weight": 15469
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:oosuzume",
+          "weight": 9844
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:kujyaku",
+          "weight": 15469
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:ookujyaku",
+          "weight": 9844
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:hugu",
+          "weight": 8438
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:oohugu",
+          "weight": 4219
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:ankou",
+          "weight": 7031
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:ooankou",
+          "weight": 1406
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:katuo",
+          "weight": 100
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:ookatuo",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:tuna",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mineprotocol:ootuna",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

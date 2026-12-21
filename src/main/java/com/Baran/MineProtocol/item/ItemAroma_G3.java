@@ -36,7 +36,9 @@ public class ItemAroma_G3 extends Item {
             healEntities(serverLevel, player);
             spawnParticles(serverLevel, player);
             playSound(serverLevel, player);
-            itemstack.shrink(1);
+            if (!player.getAbilities().instabuild) {
+                itemstack.shrink(1);
+            }
         }
 
         return InteractionResultHolder.success(itemstack);
@@ -48,7 +50,9 @@ public class ItemAroma_G3 extends Item {
                 player.getX() + RADIUS, player.getY() + RADIUS, player.getZ() + RADIUS));
 
         for (LivingEntity entity : entities) {
-            entity.heal(12.0F);
+            if (!(entity instanceof net.minecraft.world.entity.monster.Enemy)) {
+                entity.heal(12.0F);
+            }
         }
     }
 

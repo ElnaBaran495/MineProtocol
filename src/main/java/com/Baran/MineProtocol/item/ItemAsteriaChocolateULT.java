@@ -33,7 +33,8 @@ public class ItemAsteriaChocolateULT extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
 
-            entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 3600, 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 3600, 1));
+            entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 3600, 0));
 
             level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                     SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1.0F, 1.0F);

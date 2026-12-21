@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:fishing_rod"
+    },
+    {
+      "item": "mineprotocol:asteriaingot"
+    }
+  ],
+  "result": {
+    "item": "mineprotocol:asteria_fishing_rod"
+  }
+}

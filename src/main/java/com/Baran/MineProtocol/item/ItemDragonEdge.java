@@ -21,9 +21,9 @@ import java.util.List;
 
 public class ItemDragonEdge extends SwordItem {
 
-    private static final int BOOST = 1200;
-    private static final int LEVEL = 3;
-    private static final int COOLDOWN = 3600;
+    private static final int BOOST = 600;
+    private static final int LEVEL = 2;
+    private static final int COOLDOWN = 1800;
 
 
     public ItemDragonEdge() {

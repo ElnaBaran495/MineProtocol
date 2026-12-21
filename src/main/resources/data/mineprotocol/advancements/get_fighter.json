@@ -5,7 +5,7 @@
       "conditions": {
         "items": {
           "items": [
-            "mineprotocol:dragon_edge"
+            "mineprotocol:doragon_edge"
           ]
         }
       },
@@ -20,7 +20,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "mineprotocol:dragon_edge",
+      "item": "mineprotocol:doragon_edge",
       "nbt": "{Damage:0}"
     },
     "show_toast": true,

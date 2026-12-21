@@ -69,7 +69,9 @@ public class ItemToranomakiG1 extends Item {
             );
 
             ItemStack result = getRandomItem(entries, level.random);
-            player.addItem(result);
+            if (!player.addItem(result)) {
+                player.drop(result, false);
+            }
 
             level.playSound(
                     null,

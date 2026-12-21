@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.main;
 
 import com.Baran.MineProtocol.effect.ModEffects;
+import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import com.Baran.MineProtocol.regi.ModEnchantments;
@@ -27,5 +28,6 @@ public class MineProtocol {
         ModEnchantments.ENCHANTMENTS.register(bus);
         ModEffects.register();
         ModLootModifiers.LOOT_MODIFIERS.register(bus);
+        ModNetwork.register();
     }
 }
