@@ -1,4 +1,4 @@
-<h1> A Forge mod that brings elements of the online action RPG BLUE PROTOCOL into Minecraft. </h1>
+<h1> A Forge mod that brings elements of the BLUE PROTOCOL into Minecraft. </h1>
 
 <h2>This is a personal fan-made work and is not affiliated with the official BLUE PROTOCOL in any way.</h2> 
 
