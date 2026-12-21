@@ -1,0 +1,21 @@
+{
+  "type": "mineprotocol:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:blocks/grass"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.125
+    },
+    {
+      "condition": "minecraft:inverted",
+      "term": {
+        "condition": "minecraft:match_tool",
+        "predicate": { "items": ["minecraft:shears"] }
+      }
+    }
+  ],
+  "item": "mineprotocol:tokoyo"
+}

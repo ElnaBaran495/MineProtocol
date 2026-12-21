@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.effect.ModEffects;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import com.Baran.MineProtocol.regi.ModEnchantments;
+import com.Baran.MineProtocol.regi.ModLootModifiers;
 import com.Baran.MineProtocol.regi.tab.MineProTabs;
 import com.Baran.MineProtocol.villager.ModVillagers;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -25,5 +26,6 @@ public class MineProtocol {
         ModVillagers.register(bus);
         ModEnchantments.ENCHANTMENTS.register(bus);
         ModEffects.register();
+        ModLootModifiers.LOOT_MODIFIERS.register(bus);
     }
 }
