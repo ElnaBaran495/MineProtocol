@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "水底のゾンビ",
+  "flavor": "川で釣りをしていた人が、水の中からゾンビに襲われたそうです。",
+  "order": 45,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:drowned",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 22
+    }
+  ]
+}

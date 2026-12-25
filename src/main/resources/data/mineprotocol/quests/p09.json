@@ -1,0 +1,25 @@
+{
+  "category": "promotion",
+  "rank": 8,
+  "title": "冒険者ランク9昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 27,
+  "objectives": [
+    {
+      "type": "dimension",
+      "target": "minecraft:the_end",
+      "label": "エンド"
+    },
+    {
+      "type": "kill",
+      "target": "minecraft:enderman",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "猪狩り",
+  "flavor": "ネザーの森には、凶暴な猪が住んでいます。",
+  "order": 61,
+  "requires": [
+    "mineprotocol:n6_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:hoglin",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

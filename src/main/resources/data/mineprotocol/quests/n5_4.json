@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "古代都市",
+  "flavor": "地の底には、音に反応する何かが眠っているそうです。足音に気をつけて。",
+  "order": 56,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:ancient_city",
+      "label": "古代都市"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

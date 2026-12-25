@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "姿を消す薬",
+  "flavor": "魔物に見つからずに歩ける、不思議な薬です。",
+  "order": 131,
+  "objectives": [
+    {
+      "type": "brew",
+      "target": [
+        "minecraft:invisibility",
+        "minecraft:long_invisibility"
+      ],
+      "count": 1,
+      "label": "透明化のポーション"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

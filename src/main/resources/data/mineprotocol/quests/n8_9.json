@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "炎への備え",
+  "flavor": "溶岩の多い場所へ行くなら、必ず持っていきましょう。",
+  "order": 130,
+  "objectives": [
+    {
+      "type": "brew",
+      "target": [
+        "minecraft:fire_resistance",
+        "minecraft:long_fire_resistance"
+      ],
+      "count": 2,
+      "label": "耐火のポーション"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

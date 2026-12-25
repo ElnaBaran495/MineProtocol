@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "迷子の狼",
+  "flavor": "森で一匹の狼を見かけたそうです。骨をあげると懐くかも。",
+  "order": 92,
+  "objectives": [
+    {
+      "type": "tame",
+      "target": "minecraft:wolf",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

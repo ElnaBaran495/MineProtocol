@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "糸の調達",
+  "flavor": "仕立て屋さんが糸を欲しがっています。クモから集めてきて。",
+  "order": 35,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:spider",
+      "count": 6
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

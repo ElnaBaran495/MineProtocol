@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "盾を作ろう",
+  "flavor": "盾があれば、矢もこわくありません。",
+  "order": 38,
+  "requires": [
+    "mineprotocol:n2_3"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

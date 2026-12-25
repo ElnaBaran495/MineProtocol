@@ -1,0 +1,18 @@
+{
+  "category": "tutorial",
+  "title": "冒険者ランク5",
+  "flavor": "ランクアップおめでとうございます！こちらはギルドからのお祝いです。",
+  "order": 14,
+  "objectives": [
+    {
+      "type": "rank",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

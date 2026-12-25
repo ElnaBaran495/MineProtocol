@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "赤い粉",
+  "flavor": "からくり好きの職人さんからの依頼です。",
+  "order": 49,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:redstone_ores",
+      "count": 12,
+      "label": "レッドストーン鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

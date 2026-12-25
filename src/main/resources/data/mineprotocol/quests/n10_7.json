@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "どこでも倉庫",
+  "flavor": "シュルカーの殻から、持ち運べる箱が作れます。",
+  "order": 140,
+  "requires": [
+    "mineprotocol:n10_2"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:shulker_box",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

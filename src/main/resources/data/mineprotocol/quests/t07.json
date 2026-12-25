@@ -1,0 +1,22 @@
+{
+  "category": "tutorial",
+  "title": "記念品交換所",
+  "flavor": "この世界ではこうやって呼び出すのです。",
+  "order": 6,
+  "requires": [
+    "mineprotocol:t01"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "mineprotocol:kinenhin_summon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 5
+    }
+  ]
+}

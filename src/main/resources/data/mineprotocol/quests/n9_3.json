@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "夜空の悪夢",
+  "flavor": "眠らない冒険者の頭上に現れる魔物です。",
+  "order": 77,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:phantom",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

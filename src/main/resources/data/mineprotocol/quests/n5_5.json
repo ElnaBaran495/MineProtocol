@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "スカルクの調査",
+  "flavor": "古代都市の不思議な装置を調べたいんです。",
+  "order": 57,
+  "requires": [
+    "mineprotocol:n5_4"
+  ],
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:sculk_sensor",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

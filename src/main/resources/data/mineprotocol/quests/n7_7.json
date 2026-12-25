@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "癒しの薬",
+  "flavor": "ネザーウォートがあれば、ポーションが作れます。",
+  "order": 122,
+  "requires": [
+    "mineprotocol:n7_5"
+  ],
+  "objectives": [
+    {
+      "type": "brew",
+      "target": [
+        "minecraft:healing",
+        "minecraft:strong_healing"
+      ],
+      "count": 3,
+      "label": "治癒のポーション"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

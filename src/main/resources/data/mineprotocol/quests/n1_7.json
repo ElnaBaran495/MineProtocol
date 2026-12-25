@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "牧場の手伝い",
+  "flavor": "牧場の牛を増やしたいんです。小麦をあげると仲良くなりますよ。",
+  "order": 86,
+  "objectives": [
+    {
+      "type": "breed",
+      "target": "minecraft:cow",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

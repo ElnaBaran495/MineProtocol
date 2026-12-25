@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "大物狙い",
+  "flavor": "釣り人なら一度は釣り上げたい、色鮮やかな大物です。",
+  "order": 120,
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:ookujyaku",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

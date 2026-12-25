@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "夜明け前の見回り",
+  "flavor": "夜のあいだ、村の周りを守ってくれる人を探しています。",
+  "order": 94,
+  "requires": [
+    "mineprotocol:n1_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:zombie",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 14
+    }
+  ]
+}

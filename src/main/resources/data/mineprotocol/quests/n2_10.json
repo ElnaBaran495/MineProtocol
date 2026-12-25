@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "弓の練習",
+  "flavor": "遠くの敵には、弓が一番です。",
+  "order": 95,
+  "requires": [
+    "mineprotocol:n2_1"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

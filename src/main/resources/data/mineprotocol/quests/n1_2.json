@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "骨鳴りの夜",
+  "flavor": "夜中にカタカタ音がして眠れないそうです。",
+  "order": 30,
+  "requires": [
+    "mineprotocol:n1_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:skeleton",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

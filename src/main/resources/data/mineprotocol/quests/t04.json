@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "講習課題を手伝って！②",
+  "flavor": "一度ダメージを与えれば、討伐したことになりますよ！討伐数も累計です！",
+  "order": 3,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:skeleton",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

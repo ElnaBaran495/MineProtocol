@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "銅の採掘",
+  "flavor": "避雷針を作るのに銅がいるそうです。",
+  "order": 36,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:copper_ores",
+      "count": 12,
+      "label": "銅鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

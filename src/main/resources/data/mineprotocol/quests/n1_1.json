@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "畑荒らしの退治",
+  "flavor": "畑が毎晩荒らされて困っています。犯人を追い払ってください。",
+  "order": 29,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:zombie",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

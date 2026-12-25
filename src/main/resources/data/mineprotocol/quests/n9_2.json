@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "果ての石",
+  "flavor": "果ての地の石を、研究用に持ち帰ってください。",
+  "order": 76,
+  "requires": [
+    "mineprotocol:n9_1"
+  ],
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:end_stone",
+      "count": 32
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

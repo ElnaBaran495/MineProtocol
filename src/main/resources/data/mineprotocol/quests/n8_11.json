@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "魔女の掃討",
+  "flavor": "魔女たちが薬を集めて何かをたくらんでいるようです。",
+  "order": 132,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:witch",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

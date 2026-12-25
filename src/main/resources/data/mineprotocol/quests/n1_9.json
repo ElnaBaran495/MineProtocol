@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "石の剣",
+  "flavor": "木の剣より、ずっと頼りになります。",
+  "order": 88,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:stone_sword",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 6
+    }
+  ]
+}

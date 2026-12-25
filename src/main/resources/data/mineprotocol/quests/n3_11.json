@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "猫を家族に",
+  "flavor": "村の猫が、そろそろ誰かの家族になりたがっています。",
+  "order": 102,
+  "objectives": [
+    {
+      "type": "tame",
+      "target": "minecraft:cat",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

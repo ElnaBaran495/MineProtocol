@@ -1,0 +1,26 @@
+{
+  "category": "fishing",
+  "title": "2023年6月14日の君から",
+  "flavor": "カツオはずっと、何年間も誰かを待ち続けていた。",
+  "order": 195,
+  "requires": [
+    "mineprotocol:t11"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": [
+        "mineprotocol:katuo",
+        "mineprotocol:ookatuo"
+      ],
+      "count": 1,
+      "label": "マグナカツオかマグナオオカツオ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:bpp",
+      "count": 2
+    }
+  ]
+}

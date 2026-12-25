@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "クジャクカサゴ④",
+  "flavor": "クジャクカサゴを30匹釣ってください",
+  "order": 168,
+  "requires": [
+    "mineprotocol:f05_3"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:kujyaku",
+      "count": 30
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

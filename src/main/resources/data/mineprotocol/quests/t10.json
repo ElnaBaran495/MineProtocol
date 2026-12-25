@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "キミも釣り人にならないか？",
+  "flavor": "知っていました？釣りがこのゲームのメインコンテンツなんですよ。",
+  "order": 9,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:asteria_fishing_rod",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

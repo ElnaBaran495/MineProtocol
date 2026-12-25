@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "タイリクシマフグ④",
+  "flavor": "タイリクシマフグを30匹釣ってください",
+  "order": 178,
+  "requires": [
+    "mineprotocol:f07_3"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:hugu",
+      "count": 30
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

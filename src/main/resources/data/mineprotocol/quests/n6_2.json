@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "ネザー水晶",
+  "flavor": "ネザーの岩に混じる白い結晶を集めてください。",
+  "order": 60,
+  "requires": [
+    "mineprotocol:n6_1"
+  ],
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:nether_quartz_ore",
+      "count": 16
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

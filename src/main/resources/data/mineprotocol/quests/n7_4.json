@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "砦の遺跡",
+  "flavor": "ピグリンたちの古い砦があると聞きました。",
+  "order": 67,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:bastion_remnant",
+      "label": "砦の遺跡"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

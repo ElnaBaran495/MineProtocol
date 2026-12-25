@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "海底遺跡",
+  "flavor": "海の底に、石造りの遺跡が沈んでいます。",
+  "order": 111,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "#minecraft:ocean_ruin",
+      "label": "海底遺跡"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

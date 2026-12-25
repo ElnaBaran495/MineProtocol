@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "要塞の発見",
+  "flavor": "エンダーアイの導く先に、古い要塞が眠っています。",
+  "order": 72,
+  "requires": [
+    "mineprotocol:n8_2"
+  ],
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:stronghold",
+      "label": "要塞"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

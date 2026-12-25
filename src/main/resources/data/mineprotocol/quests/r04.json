@@ -1,0 +1,18 @@
+{
+  "category": "tutorial",
+  "title": "冒険者ランク4",
+  "flavor": "ランクアップおめでとうございます！こちらはギルドからのお祝いです。",
+  "order": 13,
+  "objectives": [
+    {
+      "type": "rank",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 40
+    }
+  ]
+}

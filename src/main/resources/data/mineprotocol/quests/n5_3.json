@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "エンチャントの机",
+  "flavor": "道具に力を宿す机を作ってみましょう。",
+  "order": 55,
+  "requires": [
+    "mineprotocol:n5_1"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:enchanting_table",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

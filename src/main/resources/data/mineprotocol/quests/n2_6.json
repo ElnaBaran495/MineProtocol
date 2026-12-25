@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "遠くの村へ",
+  "flavor": "ほかの村の様子を見てきてほしいんです。",
+  "order": 40,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "#minecraft:village",
+      "label": "村"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

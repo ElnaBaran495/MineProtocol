@@ -1,0 +1,25 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "夜の大掃除",
+  "flavor": "今夜は特に魔物が多いそうです。まとめて片付けてください。",
+  "order": 114,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:zombie",
+      "count": 10
+    },
+    {
+      "type": "kill",
+      "target": "minecraft:creeper",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

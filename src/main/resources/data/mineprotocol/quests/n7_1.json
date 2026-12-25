@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "要塞の偵察",
+  "flavor": "ネザーのどこかに、暗い石の要塞があるそうです。",
+  "order": 64,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:fortress",
+      "label": "ネザー要塞"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

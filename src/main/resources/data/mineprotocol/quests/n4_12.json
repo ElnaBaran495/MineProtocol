@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "暴れ馬",
+  "flavor": "何度も振り落とされても、あきらめないで。",
+  "order": 109,
+  "objectives": [
+    {
+      "type": "tame",
+      "target": "minecraft:horse",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

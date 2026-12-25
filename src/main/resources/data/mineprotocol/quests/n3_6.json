@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "砂漠のさまよう者",
+  "flavor": "砂漠の商人から、乾いたゾンビの話を聞きました。",
+  "order": 46,
+  "requires": [
+    "mineprotocol:n3_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:husk",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 22
+    }
+  ]
+}

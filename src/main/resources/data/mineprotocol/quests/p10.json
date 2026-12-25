@@ -1,0 +1,20 @@
+{
+  "category": "promotion",
+  "rank": 9,
+  "title": "冒険者ランク10昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 28,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ender_dragon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 8
+    }
+  ]
+}

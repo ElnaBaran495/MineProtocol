@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "醸造の始まり",
+  "flavor": "ブレイズロッドがあれば、ポーションが作れますよ。",
+  "order": 68,
+  "requires": [
+    "mineprotocol:n7_2"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:brewing_stand",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

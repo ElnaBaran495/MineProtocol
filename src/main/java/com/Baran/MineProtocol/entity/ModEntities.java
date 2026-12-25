@@ -17,4 +17,11 @@ public class ModEntities {
                     .sized(0.5F, 0.3F)
                     .clientTrackingRange(4)
                     .build("koazi"));
+
+    public static final RegistryObject<EntityType<NpcEntity>> NPC = ENTITY_TYPES.register("npc",
+            () -> EntityType.Builder.of(NpcEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build("npc"));
 }

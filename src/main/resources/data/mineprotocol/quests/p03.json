@@ -1,0 +1,26 @@
+{
+  "category": "promotion",
+  "rank": 2,
+  "title": "冒険者ランク3昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 21,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "mineprotocol:kaihuku_ore",
+      "count": 10
+    },
+    {
+      "type": "mine",
+      "target": "#minecraft:iron_ores",
+      "count": 10,
+      "label": "鉄鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

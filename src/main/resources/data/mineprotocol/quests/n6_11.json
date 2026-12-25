@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "クロスボウ",
+  "flavor": "略奪者の武器を、こちらも使ってみましょう。",
+  "order": 121,
+  "requires": [
+    "mineprotocol:n6_6"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:crossbow",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

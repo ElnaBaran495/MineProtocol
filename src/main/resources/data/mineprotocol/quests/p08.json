@@ -1,0 +1,25 @@
+{
+  "category": "promotion",
+  "rank": 7,
+  "title": "冒険者ランク8昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 26,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:ender_eye",
+      "count": 12
+    },
+    {
+      "type": "visit",
+      "target": "minecraft:stronghold",
+      "label": "要塞"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

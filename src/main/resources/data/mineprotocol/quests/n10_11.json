@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "海の主",
+  "flavor": "海底神殿の主を、すべて倒してください。",
+  "order": 144,
+  "requires": [
+    "mineprotocol:n9_6"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:elder_guardian",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 10
+    }
+  ]
+}

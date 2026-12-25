@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "はじめての取引",
+  "flavor": "村人さんたちは、いろいろな物を交換してくれます。",
+  "order": 87,
+  "objectives": [
+    {
+      "type": "trade",
+      "target": "minecraft:villager",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

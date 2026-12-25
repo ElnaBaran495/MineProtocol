@@ -1,12 +1,12 @@
 package com.Baran.MineProtocol.shop;
 
-import com.Baran.MineProtocol.villager.ModVillagers;
+import com.Baran.MineProtocol.entity.NpcEntity;
+import com.Baran.MineProtocol.quest.QuestLogic;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,16 +18,15 @@ public class ShopLogic {
 
     public static final int BULK_BUY = 10;
 
-    public static boolean isShopVillager(Entity entity) {
-        return entity instanceof Villager villager
-                && villager.isAlive()
-                && !villager.isBaby()
-                && villager.getVillagerData().getProfession() == ModVillagers.KINENHIN.get();
+    public static boolean isShopNpc(Entity entity) {
+        return entity instanceof NpcEntity npc
+                && npc.isAlive()
+                && npc.getNpcType() == NpcEntity.Type.SHOP;
     }
 
-    public static void trade(ServerPlayer player, int villagerId, boolean buy, int index, boolean bulk) {
-        Entity villager = player.level().getEntity(villagerId);
-        if (!isShopVillager(villager) || player.distanceToSqr(villager) > 8 * 8) return;
+    public static void trade(ServerPlayer player, int npcId, boolean buy, int index, boolean bulk) {
+        Entity npc = player.level().getEntity(npcId);
+        if (!isShopNpc(npc) || player.distanceToSqr(npc) > 8 * 8) return;
 
         List<ShopEntry> list = buy ? ShopCatalog.buy() : ShopCatalog.sell();
         if (index < 0 || index >= list.size()) return;
@@ -46,6 +45,7 @@ public class ShopLogic {
             }
             take(player, entry.currency(), entry.price() * times);
             give(player, entry.goods(), goodsCount * times);
+            QuestLogic.onShopBuy(player, entry.goods().copyWithCount(goodsCount * times));
         } else {
             int have = inv.countItem(goodsItem) / goodsCount;
             int times = bulk ? have : Math.min(1, have);
@@ -59,6 +59,7 @@ public class ShopLogic {
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.2f);
+        QuestLogic.onShop(player);
     }
 
     private static void take(ServerPlayer player, Item item, int amount) {

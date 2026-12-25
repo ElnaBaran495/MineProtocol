@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "クジャクカサゴ①",
+  "flavor": "クジャクカサゴを1匹釣ってください",
+  "order": 165,
+  "requires": [
+    "mineprotocol:t11"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:kujyaku",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 5
+    }
+  ]
+}

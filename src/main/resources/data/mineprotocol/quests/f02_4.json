@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "アステルマアジ④",
+  "flavor": "アステルマアジを30匹釣ってください",
+  "order": 153,
+  "requires": [
+    "mineprotocol:f02_3"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:maazi",
+      "count": 30
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

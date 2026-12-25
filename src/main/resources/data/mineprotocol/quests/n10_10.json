@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "幻の魚",
+  "flavor": "めったに姿を見せない幻の魚。釣れたら伝説です。",
+  "order": 143,
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:katuo",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 8
+    }
+  ]
+}

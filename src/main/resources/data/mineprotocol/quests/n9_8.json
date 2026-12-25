@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "宝探しの達人",
+  "flavor": "宝の地図を集めて、海辺の宝を掘り当ててください。",
+  "order": 134,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/buried_treasure",
+      "count": 3,
+      "label": "埋もれた宝の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

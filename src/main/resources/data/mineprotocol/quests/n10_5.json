@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "再臨する竜",
+  "flavor": "竜は、呼べば何度でもよみがえります。もう一度、伝説を。",
+  "order": 85,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ender_dragon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 8
+    }
+  ]
+}

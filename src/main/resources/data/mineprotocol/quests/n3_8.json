@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "神殿の宝",
+  "flavor": "神殿の地下には、宝が眠っているそうです。",
+  "order": 99,
+  "requires": [
+    "mineprotocol:n3_7"
+  ],
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/desert_pyramid",
+      "count": 1,
+      "label": "砂漠の寺院の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

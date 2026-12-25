@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "果ての地へ",
+  "flavor": "果ての地の空は、どんな色をしているのでしょう。",
+  "order": 75,
+  "objectives": [
+    {
+      "type": "dimension",
+      "target": "minecraft:the_end",
+      "label": "エンド"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

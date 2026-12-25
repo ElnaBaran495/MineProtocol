@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "暴れる獣",
+  "flavor": "略奪者たちが連れている巨大な獣を止めてください。",
+  "order": 79,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ravager",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "アステルコアジ④",
+  "flavor": "アステルコアジを30匹釣ってください",
+  "order": 148,
+  "requires": [
+    "mineprotocol:f01_3"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:koazi",
+      "count": 30
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 45
+    }
+  ]
+}

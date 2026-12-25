@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "古代の残骸",
+  "flavor": "溶岩の海の底に眠る、とても硬い鉱石です。",
+  "order": 69,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:ancient_debris",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

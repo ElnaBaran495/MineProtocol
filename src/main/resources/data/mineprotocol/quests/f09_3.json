@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "レグナスアンコウ③",
+  "flavor": "レグナスアンコウを10匹釣ってください",
+  "order": 187,
+  "requires": [
+    "mineprotocol:f09_2"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:ankou",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

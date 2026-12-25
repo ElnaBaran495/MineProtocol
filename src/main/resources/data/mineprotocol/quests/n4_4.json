@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "廃坑探索",
+  "flavor": "昔の鉱夫が掘った坑道が、まだどこかに残っているそうです。",
+  "order": 50,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "#minecraft:mineshaft",
+      "label": "廃坑"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

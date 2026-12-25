@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "講習課題を手伝って！①",
+  "flavor": "どんな依頼も10体が上限です！アド〇ンチャーボ〇ドとは違います。",
+  "order": 2,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:zombie",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

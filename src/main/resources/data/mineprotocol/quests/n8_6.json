@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "海の守り",
+  "flavor": "海の心とノーチラスの殻から、海の加護を生む装置が作れます。",
+  "order": 127,
+  "requires": [
+    "mineprotocol:n5_7"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:conduit",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

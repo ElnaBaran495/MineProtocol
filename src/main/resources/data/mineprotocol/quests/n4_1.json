@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "深層の輝き",
+  "flavor": "深層岩の中で、ほのかに光る鉱石を見たという話です。",
+  "order": 47,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "mineprotocol:asteria_ore",
+      "count": 6
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

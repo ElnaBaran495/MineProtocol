@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "難破船",
+  "flavor": "海辺に古い船が打ち上げられているそうです。",
+  "order": 97,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "#minecraft:shipwreck",
+      "label": "難破船"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 15
+    }
+  ]
+}

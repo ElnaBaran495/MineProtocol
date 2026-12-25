@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "回復鉱石を探して",
+  "flavor": "結構浅い地層によく見られますね。",
+  "order": 5,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "mineprotocol:kaihuku_ore",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

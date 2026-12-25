@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "宝の地図",
+  "flavor": "宝の地図の×印の下には、何が埋まっているのでしょう。",
+  "order": 110,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/buried_treasure",
+      "count": 1,
+      "label": "埋もれた宝の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

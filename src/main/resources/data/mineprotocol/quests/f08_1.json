@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "タイリクオオシマフグ①",
+  "flavor": "タイリクオオシマフグを1匹釣ってください",
+  "order": 180,
+  "requires": [
+    "mineprotocol:t11"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:oohugu",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 23
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "要塞の図書室",
+  "flavor": "要塞のどこかに、古い本が並ぶ部屋があるそうです。",
+  "order": 136,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/stronghold_library",
+      "count": 1,
+      "label": "要塞の図書室の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

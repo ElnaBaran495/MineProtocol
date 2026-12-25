@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "涙の結晶",
+  "flavor": "泣きながら火の玉を吐く、白い魔物がいるそうです。",
+  "order": 62,
+  "requires": [
+    "mineprotocol:n6_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ghast",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "考古学者の卵",
+  "flavor": "砂の中から古い物を掘り出す、地道で楽しい仕事です。",
+  "order": 112,
+  "requires": [
+    "mineprotocol:n3_7"
+  ],
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:archaeology/desert_pyramid",
+      "count": 1,
+      "text": "怪しげな砂をブラシで掘って遺物を出す（砂漠の寺院）"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

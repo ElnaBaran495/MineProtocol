@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "溶岩の跳ねる者",
+  "flavor": "跳ね回る溶岩の塊には、近づきすぎないように。",
+  "order": 63,
+  "requires": [
+    "mineprotocol:n6_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:magma_cube",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

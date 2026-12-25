@@ -1,0 +1,23 @@
+{
+  "category": "tutorial",
+  "title": "2023年6月14日の君へ",
+  "flavor": "その日、人類は思い出した。奴ら(カツオ)に支配されていた恐怖を。",
+  "order": 10,
+  "requires": [
+    "mineprotocol:t10"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "count": 1,
+      "text": "釣り竿で1回釣りをする"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "釣り依頼が解放されました！受付嬢の「釣り」タブから受けられます"
+}

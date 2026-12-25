@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "アステリアの塊",
+  "flavor": "アステリアインゴットを固めると、きれいなブロックになります。",
+  "order": 58,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "mineprotocol:asteria_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

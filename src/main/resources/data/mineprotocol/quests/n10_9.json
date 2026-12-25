@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "深き闇の主",
+  "flavor": "古代都市の奥で目覚める、音を追う怪物。戦わない勇気も大切です。",
+  "order": 142,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:warden",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 8
+    }
+  ]
+}

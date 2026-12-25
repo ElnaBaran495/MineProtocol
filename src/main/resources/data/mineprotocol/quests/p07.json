@@ -1,0 +1,25 @@
+{
+  "category": "promotion",
+  "rank": 6,
+  "title": "冒険者ランク7昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 25,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:fortress",
+      "label": "ネザー要塞"
+    },
+    {
+      "type": "kill",
+      "target": "minecraft:blaze",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

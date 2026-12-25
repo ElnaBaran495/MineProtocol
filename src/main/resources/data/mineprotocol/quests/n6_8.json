@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "湿地のスライム",
+  "flavor": "夜の湿地では、ぷるぷるした魔物が跳ねています。",
+  "order": 118,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:slime",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

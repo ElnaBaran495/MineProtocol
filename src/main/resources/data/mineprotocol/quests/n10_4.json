@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "光の柱",
+  "flavor": "ウィザーの星から、空に届く光が作れます。",
+  "order": 84,
+  "requires": [
+    "mineprotocol:n10_3"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:beacon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 6
+    }
+  ]
+}

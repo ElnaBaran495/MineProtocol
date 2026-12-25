@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "略奪者の影",
+  "flavor": "クロスボウを持った怪しい集団が、村の近くをうろついています。",
+  "order": 101,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:pillager",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

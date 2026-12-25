@@ -1,0 +1,21 @@
+{
+  "category": "hidden",
+  "rank": 2,
+  "title": "ネコネコ大集合",
+  "flavor": "……にゃ？（受付の机の猫マークを何度か押すと出てくる）",
+  "order": 197,
+  "unlock": "cat",
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:cat",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

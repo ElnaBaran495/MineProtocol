@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "果ての箱",
+  "flavor": "どこで開けても同じ中身。不思議な箱です。",
+  "order": 141,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:ender_chest",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

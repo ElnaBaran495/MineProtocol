@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "果ての目",
+  "flavor": "エンダーパールとブレイズパウダーで、不思議な目が作れます。",
+  "order": 71,
+  "requires": [
+    "mineprotocol:n8_1"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:ender_eye",
+      "count": 6
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "釣り人の依頼",
+  "flavor": "アステルマアジは脂がのっておいしいんです。",
+  "order": 52,
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:maazi",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 35
+    }
+  ]
+}

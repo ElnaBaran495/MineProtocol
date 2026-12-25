@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "斧を持つ者",
+  "flavor": "斧を振り回す略奪者がいます。正面から挑むのは危険です。",
+  "order": 117,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:vindicator",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

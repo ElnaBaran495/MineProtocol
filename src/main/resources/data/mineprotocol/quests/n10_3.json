@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "ウィザー討伐",
+  "flavor": "三つの頭を持つ怪物。準備を怠らないでください。",
+  "order": 83,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:wither",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 8
+    }
+  ]
+}

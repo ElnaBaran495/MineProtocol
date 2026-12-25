@@ -7,10 +7,10 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record ShopTradePacket(int villagerId, boolean buy, int index, boolean bulk) {
+public record ShopTradePacket(int npcId, boolean buy, int index, boolean bulk) {
 
     public static void encode(ShopTradePacket msg, FriendlyByteBuf buf) {
-        buf.writeVarInt(msg.villagerId);
+        buf.writeVarInt(msg.npcId);
         buf.writeBoolean(msg.buy);
         buf.writeVarInt(msg.index);
         buf.writeBoolean(msg.bulk);
@@ -23,7 +23,7 @@ public record ShopTradePacket(int villagerId, boolean buy, int index, boolean bu
     public static void handle(ShopTradePacket msg, Supplier<NetworkEvent.Context> ctx) {
         ServerPlayer player = ctx.get().getSender();
         if (player != null) {
-            ShopLogic.trade(player, msg.villagerId, msg.buy, msg.index, msg.bulk);
+            ShopLogic.trade(player, msg.npcId, msg.buy, msg.index, msg.bulk);
         }
         ctx.get().setPacketHandled(true);
     }

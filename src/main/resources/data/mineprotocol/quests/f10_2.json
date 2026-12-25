@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "レグナスオオアンコウ②",
+  "flavor": "レグナスオオアンコウを5匹釣ってください",
+  "order": 191,
+  "requires": [
+    "mineprotocol:f10_1"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:ooankou",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

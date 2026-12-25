@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "古代都市の宝",
+  "flavor": "古代都市の宝箱には、珍しい物が眠っています。足音に注意。",
+  "order": 129,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/ancient_city",
+      "count": 1,
+      "label": "古代都市の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

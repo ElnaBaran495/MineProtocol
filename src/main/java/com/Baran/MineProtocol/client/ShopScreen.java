@@ -35,7 +35,7 @@ public class ShopScreen extends Screen {
     private static final int COLOR_BUTTON_HOVER = 0xFF54A868;
     private static final int COLOR_BUTTON_OFF = 0xFF4A4A4A;
 
-    private final int villagerId;
+    private final int npcId;
     private boolean buyTab = true;
     private int scroll = 0;
     private List<Row> rows = new ArrayList<>();
@@ -47,9 +47,9 @@ public class ShopScreen extends Screen {
         boolean isHeader() { return header != null; }
     }
 
-    public ShopScreen(int villagerId) {
+    public ShopScreen(int npcId) {
         super(Component.translatable("shop.mineprotocol.title"));
-        this.villagerId = villagerId;
+        this.npcId = npcId;
     }
 
     @Override
@@ -96,8 +96,8 @@ public class ShopScreen extends Screen {
 
     @Override
     public void tick() {
-        Entity villager = minecraft.level == null ? null : minecraft.level.getEntity(villagerId);
-        if (villager == null || !villager.isAlive() || minecraft.player.distanceToSqr(villager) > 8 * 8) {
+        Entity npc = minecraft.level == null ? null : minecraft.level.getEntity(npcId);
+        if (npc == null || !npc.isAlive() || minecraft.player.distanceToSqr(npc) > 8 * 8) {
             onClose();
         }
     }
@@ -226,7 +226,7 @@ public class ShopScreen extends Screen {
                 if (isInside(mouseX, mouseY, bx, by, BUTTON_W, 16)) {
                     ShopEntry entry = currentEntries().get(row.entryIndex());
                     if (canTrade(entry)) {
-                        ModNetwork.CHANNEL.sendToServer(new ShopTradePacket(villagerId, buyTab, row.entryIndex(), hasShiftDown()));
+                        ModNetwork.CHANNEL.sendToServer(new ShopTradePacket(npcId, buyTab, row.entryIndex(), hasShiftDown()));
                         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
                     }
                     return true;

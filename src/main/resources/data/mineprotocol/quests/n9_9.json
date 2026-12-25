@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "強化の型",
+  "flavor": "鍛冶型を複製できれば、装備をもっと強くできます。",
+  "order": 135,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:netherite_upgrade_smithing_template",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

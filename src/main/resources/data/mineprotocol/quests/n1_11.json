@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "焼き肉の差し入れ",
+  "flavor": "見張りの人たちに、温かいご飯を届けたいんです。",
+  "order": 90,
+  "requires": [
+    "mineprotocol:n1_10"
+  ],
+  "objectives": [
+    {
+      "type": "smelt",
+      "target": "minecraft:cooked_porkchop",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

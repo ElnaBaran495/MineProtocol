@@ -16,6 +16,7 @@ public class ModEntityEvents {
     @SubscribeEvent
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.KOAZI.get(), AbstractFish.createAttributes().build());
+        event.put(ModEntities.NPC.get(), NpcEntity.createAttributes().build());
     }
 
     @SubscribeEvent

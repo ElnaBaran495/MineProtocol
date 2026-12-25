@@ -8,7 +8,6 @@ import com.Baran.MineProtocol.regi.MineProtocolItems;
 import com.Baran.MineProtocol.regi.ModEnchantments;
 import com.Baran.MineProtocol.regi.ModLootModifiers;
 import com.Baran.MineProtocol.regi.tab.MineProTabs;
-import com.Baran.MineProtocol.villager.ModVillagers;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -26,7 +25,6 @@ public class MineProtocol {
         MineProtocolBlocks.Blocks.BLOCKS.register(bus);
         MineProtocolBlocks.BlockItems.BLOCK_ITEMS.register(bus);
         MineProTabs.MOD_TABS.register(bus);
-        ModVillagers.register(bus);
         ModEnchantments.ENCHANTMENTS.register(bus);
         ModEffects.register();
         ModLootModifiers.LOOT_MODIFIERS.register(bus);

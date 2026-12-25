@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 5,
+  "title": "ラピスラズリ",
+  "flavor": "エンチャントには青い石が欠かせません。",
+  "order": 54,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:lapis_ores",
+      "count": 8,
+      "label": "ラピスラズリ鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 40
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "海底神殿",
+  "flavor": "海の底の巨大な神殿。水中呼吸の準備を忘れずに。",
+  "order": 124,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:monument",
+      "label": "海底神殿"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

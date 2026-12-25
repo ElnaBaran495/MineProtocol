@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "影の者",
+  "flavor": "目を合わせると襲ってくる、背の高い影がいます。",
+  "order": 70,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:enderman",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

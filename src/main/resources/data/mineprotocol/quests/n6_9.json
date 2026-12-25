@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "魔女の小屋",
+  "flavor": "湿地のどこかに、魔女が住む小屋があるそうです。",
+  "order": 119,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:swamp_hut",
+      "label": "魔女の小屋"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

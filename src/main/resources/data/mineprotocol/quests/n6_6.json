@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "略奪者の前哨基地",
+  "flavor": "略奪者たちの見張り塔を見つけてください。",
+  "order": 116,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:pillager_outpost",
+      "label": "ピリジャーの前哨基地"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 50
+    }
+  ]
+}

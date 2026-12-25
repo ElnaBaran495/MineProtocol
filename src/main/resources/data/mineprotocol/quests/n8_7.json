@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "難破船の財宝",
+  "flavor": "難破船の船長室には、宝が残っていることがあります。",
+  "order": 128,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/shipwreck_treasure",
+      "count": 1,
+      "label": "難破船の宝の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

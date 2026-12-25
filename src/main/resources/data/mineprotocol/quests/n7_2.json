@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "炎の番人",
+  "flavor": "要塞を守る炎の魔物を退けてください。",
+  "order": 65,
+  "requires": [
+    "mineprotocol:n7_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:blaze",
+      "count": 6
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

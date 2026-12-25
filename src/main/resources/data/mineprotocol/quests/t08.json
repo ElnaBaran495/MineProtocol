@@ -1,0 +1,21 @@
+{
+  "category": "tutorial",
+  "title": "幻怪の商人",
+  "flavor": "ためたお金を使ってアイテムと交換できます。課金はいりません。",
+  "order": 7,
+  "requires": [
+    "mineprotocol:t07"
+  ],
+  "objectives": [
+    {
+      "type": "shop",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 5
+    }
+  ]
+}

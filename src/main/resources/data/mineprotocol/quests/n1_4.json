@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "石炭運び",
+  "flavor": "かまどの燃料が足りません。石炭を掘ってきてください。",
+  "order": 32,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:coal_ores",
+      "count": 10,
+      "label": "石炭鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

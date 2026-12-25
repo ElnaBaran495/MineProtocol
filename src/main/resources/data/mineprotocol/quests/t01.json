@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "記憶をもとめて",
+  "flavor": "この世界でもたくさん取れます",
+  "order": 0,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:tokoyo",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 5
+    }
+  ]
+}

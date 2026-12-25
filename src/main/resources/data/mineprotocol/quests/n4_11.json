@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "紫の結晶",
+  "flavor": "地下の晶洞には、紫に輝く結晶があります。",
+  "order": 108,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:amethyst_cluster",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "オオクジャクカサゴ⑤",
+  "flavor": "オオクジャクカサゴを50匹釣ってください",
+  "order": 174,
+  "requires": [
+    "mineprotocol:f06_4"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:ookujyaku",
+      "count": 50
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 6
+    }
+  ]
+}

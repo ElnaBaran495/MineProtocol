@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "ネザーの入口",
+  "flavor": "炎の世界の空気を、まずは肌で感じてきてください。",
+  "order": 59,
+  "objectives": [
+    {
+      "type": "dimension",
+      "target": "minecraft:the_nether",
+      "label": "ネザー"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 48
+    }
+  ]
+}

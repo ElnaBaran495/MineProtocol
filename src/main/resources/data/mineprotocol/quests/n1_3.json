@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "薪の備蓄",
+  "flavor": "冬に備えて、薪をたくさん用意しておきたいんです。",
+  "order": 31,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:logs",
+      "count": 16,
+      "label": "原木"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 6
+    }
+  ]
+}

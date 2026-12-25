@@ -1,0 +1,26 @@
+{
+  "category": "fishing",
+  "title": "謎の魚影",
+  "flavor": "誰かがそんな噂をしていたんだ。",
+  "order": 196,
+  "requires": [
+    "mineprotocol:t11"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": [
+        "mineprotocol:tuna",
+        "mineprotocol:ootuna"
+      ],
+      "count": 1,
+      "label": "謎の魚"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:bpp",
+      "count": 20
+    }
+  ]
+}

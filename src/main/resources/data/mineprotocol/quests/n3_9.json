@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "ジャングルの神殿",
+  "flavor": "深い森の奥に、苔むした神殿があります。",
+  "order": 100,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:jungle_pyramid",
+      "label": "ジャングルの寺院"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

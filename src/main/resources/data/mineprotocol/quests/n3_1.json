@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "爆発物処理",
+  "flavor": "倉庫の壁がまた吹き飛ばされました……。",
+  "order": 41,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:creeper",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

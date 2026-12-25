@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "アオゾラスズメダイ②",
+  "flavor": "アオゾラスズメダイを5匹釣ってください",
+  "order": 156,
+  "requires": [
+    "mineprotocol:f03_1"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:suzume",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 15
+    }
+  ]
+}

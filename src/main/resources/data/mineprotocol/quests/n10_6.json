@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "果ての財宝",
+  "flavor": "紫の都の宝箱には、空を飛ぶ翼が眠っているとか。",
+  "order": 139,
+  "requires": [
+    "mineprotocol:n10_1"
+  ],
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/end_city_treasure",
+      "count": 1,
+      "label": "エンドシティの宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

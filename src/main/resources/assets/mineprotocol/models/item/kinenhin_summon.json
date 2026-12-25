@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mineprotocol:item/kinenhin_summon_top",
+    "side": "mineprotocol:item/kinenhin_summon_side",
+    "particle": "mineprotocol:item/kinenhin_summon_side"
+  }
+}

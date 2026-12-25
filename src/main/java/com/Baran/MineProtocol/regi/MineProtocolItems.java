@@ -9,6 +9,7 @@ import com.Baran.MineProtocol.item.fish.*;
 import com.Baran.MineProtocol.main.MineProtocol;
 import net.minecraft.world.item.ArmorItem;
 import com.Baran.MineProtocol.entity.ModEntities;
+import com.Baran.MineProtocol.entity.NpcEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MobBucketItem;
@@ -115,4 +116,9 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> TAIAN = ITEMS.register("taian", ItemTaian::new);
     public static final RegistryObject<Item> TAIKA = ITEMS.register("taika", ItemTaika::new);
 
+
+    public static final RegistryObject<Item> KINENHIN_SUMMON = ITEMS.register("kinenhin_summon",
+            () -> new ItemNpcSummon(NpcEntity.Type.SHOP));
+    public static final RegistryObject<Item> UKETSUKE_SUMMON = ITEMS.register("uketsuke_summon",
+            () -> new ItemNpcSummon(NpcEntity.Type.RECEPTION));
 }

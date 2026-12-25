@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "海底の守護者",
+  "flavor": "海底神殿の主。息を止めて挑んでください。",
+  "order": 80,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:elder_guardian",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "category": "promotion",
+  "rank": 5,
+  "title": "冒険者ランク6昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 24,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "minecraft:obsidian",
+      "count": 10
+    },
+    {
+      "type": "dimension",
+      "target": "minecraft:the_nether",
+      "label": "ネザー"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

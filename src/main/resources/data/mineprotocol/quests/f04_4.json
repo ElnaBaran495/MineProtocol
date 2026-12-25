@@ -1,0 +1,22 @@
+{
+  "category": "fishing",
+  "title": "アオゾラオオスズメダイ④",
+  "flavor": "アオゾラオオスズメダイを30匹釣ってください",
+  "order": 163,
+  "requires": [
+    "mineprotocol:f04_3"
+  ],
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "mineprotocol:oosuzume",
+      "count": 30
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

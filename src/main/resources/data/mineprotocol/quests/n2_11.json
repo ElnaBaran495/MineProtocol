@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "焼き魚",
+  "flavor": "魚は焼くとおいしいんです。食堂の手伝いをお願いします。",
+  "order": 96,
+  "requires": [
+    "mineprotocol:n2_5"
+  ],
+  "objectives": [
+    {
+      "type": "smelt",
+      "target": "minecraft:cooked_cod",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

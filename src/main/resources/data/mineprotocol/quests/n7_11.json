@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "森の洋館",
+  "flavor": "暗い森の奥に、大きな屋敷が建っているそうです。",
+  "order": 126,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:mansion",
+      "label": "森の洋館"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

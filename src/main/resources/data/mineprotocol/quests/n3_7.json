@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "砂漠の神殿",
+  "flavor": "砂の中に埋もれた神殿があるとか。足元の罠に注意して。",
+  "order": 98,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:desert_pyramid",
+      "label": "砂漠の寺院"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

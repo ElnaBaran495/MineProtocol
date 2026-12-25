@@ -1,0 +1,28 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "力の薬",
+  "flavor": "ブレイズパウダーを加えると、力がみなぎる薬になります。",
+  "order": 123,
+  "requires": [
+    "mineprotocol:n7_5"
+  ],
+  "objectives": [
+    {
+      "type": "brew",
+      "target": [
+        "minecraft:strength",
+        "minecraft:long_strength",
+        "minecraft:strong_strength"
+      ],
+      "count": 1,
+      "label": "力のポーション"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

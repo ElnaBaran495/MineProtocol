@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "石の虫",
+  "flavor": "要塞の石の中には、小さな虫が潜んでいます。",
+  "order": 73,
+  "requires": [
+    "mineprotocol:n8_3"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:silverfish",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

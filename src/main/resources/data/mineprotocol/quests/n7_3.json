@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "黒い骸骨",
+  "flavor": "要塞の奥には、黒い骸骨がうろついています。",
+  "order": 66,
+  "requires": [
+    "mineprotocol:n7_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:wither_skeleton",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

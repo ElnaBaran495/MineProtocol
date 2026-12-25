@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "鶏小屋",
+  "flavor": "卵がたくさん欲しいので、鶏を増やしてください。",
+  "order": 93,
+  "objectives": [
+    {
+      "type": "breed",
+      "target": "minecraft:chicken",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ]
+}

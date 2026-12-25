@@ -1,0 +1,26 @@
+{
+  "category": "promotion",
+  "rank": 4,
+  "title": "冒険者ランク5昇格試験",
+  "flavor": "達成すれば冒険者ランクが上がります",
+  "order": 23,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "mineprotocol:asteria_ore",
+      "count": 10
+    },
+    {
+      "type": "mine",
+      "target": "#minecraft:diamond_ores",
+      "count": 3,
+      "label": "ダイヤモンド鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

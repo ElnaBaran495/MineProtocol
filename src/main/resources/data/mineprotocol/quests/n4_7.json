@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "骨の群れ",
+  "flavor": "地下の暗がりには、スケルトンがたくさんいます。",
+  "order": 104,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:skeleton",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

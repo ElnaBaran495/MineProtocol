@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "屈強な番兵",
+  "flavor": "金に目もくれない、砦の番兵です。",
+  "order": 138,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:piglin_brute",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

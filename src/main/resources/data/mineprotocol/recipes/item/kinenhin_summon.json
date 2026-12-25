@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " x ",
+    "xyx",
+    " x "
+  ],
+  "key": {
+    "x": {
+      "item": "mineprotocol:tokoyo"
+    },
+    "y": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "result": {
+    "item": "mineprotocol:kinenhin_summon"
+  }
+}

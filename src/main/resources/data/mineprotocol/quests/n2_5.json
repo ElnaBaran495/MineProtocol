@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "魚の仕入れ",
+  "flavor": "食堂で魚料理を出したいので、釣ってきてもらえますか？",
+  "order": 39,
+  "objectives": [
+    {
+      "type": "fish",
+      "target": "#minecraft:fishes",
+      "count": 5,
+      "label": "魚"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "金の採掘",
+  "flavor": "金は少し深い場所に多いそうですよ。",
+  "order": 43,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:gold_ores",
+      "count": 6,
+      "label": "金鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

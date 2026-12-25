@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 10,
+  "title": "エンドシティ探索",
+  "flavor": "竜の去った果ての地に、紫の都があるそうです。",
+  "order": 81,
+  "objectives": [
+    {
+      "type": "visit",
+      "target": "minecraft:end_city",
+      "label": "エンドシティ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

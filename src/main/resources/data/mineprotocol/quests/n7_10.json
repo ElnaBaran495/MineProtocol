@@ -1,0 +1,23 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "神殿の番兵",
+  "flavor": "神殿を守る一つ目の魚たちです。",
+  "order": 125,
+  "requires": [
+    "mineprotocol:n7_9"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:guardian",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}
