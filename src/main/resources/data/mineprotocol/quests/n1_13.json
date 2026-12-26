@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 1,
+  "title": "まずはこいつから",
+  "flavor": "みんな最初はこいつから",
+  "order": 300,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:pig",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_uribo",
+      "count": 1
+    }
+  ]
+}

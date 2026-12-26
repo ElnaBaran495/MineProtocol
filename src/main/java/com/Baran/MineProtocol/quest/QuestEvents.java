@@ -37,6 +37,7 @@ public class QuestEvents {
     @SubscribeEvent
     public static void onAddReloadListener(AddReloadListenerEvent event) {
         event.addListener(new QuestManager());
+        event.addListener(new com.Baran.MineProtocol.imagine.ImagineRecipeManager());
     }
 
     // ログイン時と /reload 時に、依頼の中身と状態を送る

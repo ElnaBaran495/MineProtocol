@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_mooshroom",
+  "rank": 5,
+  "ingredients": [
+    {
+      "item": "minecraft:red_mushroom",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 15
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 6
+    }
+  ]
+}

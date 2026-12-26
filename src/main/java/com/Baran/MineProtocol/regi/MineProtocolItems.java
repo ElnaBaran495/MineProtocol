@@ -121,4 +121,7 @@ public class MineProtocolItems {
             () -> new ItemNpcSummon(NpcEntity.Type.SHOP));
     public static final RegistryObject<Item> UKETSUKE_SUMMON = ITEMS.register("uketsuke_summon",
             () -> new ItemNpcSummon(NpcEntity.Type.RECEPTION));
+    public static final RegistryObject<Item> KENKYUJO_SUMMON = ITEMS.register("kenkyujo_summon",
+            () -> new ItemNpcSummon(NpcEntity.Type.LAB));
+
 }

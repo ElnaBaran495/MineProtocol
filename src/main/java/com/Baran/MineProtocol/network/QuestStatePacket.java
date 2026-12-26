@@ -15,7 +15,8 @@ import java.util.function.Supplier;
 // サーバー → クライアント：受注中の依頼と進み具合、優先表示、受けられる依頼
 public record QuestStatePacket(Map<ResourceLocation, int[]> accepted, List<ResourceLocation> pinned,
                                List<ResourceLocation> available, boolean hudHidden,
-                               int rank, int clears, int clearsNeeded, boolean catUnlocked) {
+                               int rank, int clears, int clearsNeeded, boolean catUnlocked,
+                               Map<ResourceLocation, Integer> pity, List<ResourceLocation> unlockedRecipes) {
 
     public static void encode(QuestStatePacket msg, FriendlyByteBuf buf) {
         buf.writeVarInt(msg.accepted.size());
@@ -30,6 +31,8 @@ public record QuestStatePacket(Map<ResourceLocation, int[]> accepted, List<Resou
         buf.writeVarInt(msg.clears);
         buf.writeVarInt(msg.clearsNeeded);
         buf.writeBoolean(msg.catUnlocked);
+        buf.writeMap(msg.pity, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeVarInt);
+        buf.writeCollection(msg.unlockedRecipes, FriendlyByteBuf::writeResourceLocation);
     }
 
     public static QuestStatePacket decode(FriendlyByteBuf buf) {
@@ -39,13 +42,15 @@ public record QuestStatePacket(Map<ResourceLocation, int[]> accepted, List<Resou
         List<ResourceLocation> pinned = buf.readList(FriendlyByteBuf::readResourceLocation);
         List<ResourceLocation> available = buf.readList(FriendlyByteBuf::readResourceLocation);
         return new QuestStatePacket(accepted, pinned, available, buf.readBoolean(),
-                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
+                buf.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readVarInt),
+                buf.readList(FriendlyByteBuf::readResourceLocation));
     }
 
     public static void handle(QuestStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                 ClientQuestData.setState(msg.accepted, msg.pinned, msg.available, msg.hudHidden,
-                        msg.rank, msg.clears, msg.clearsNeeded, msg.catUnlocked));
+                        msg.rank, msg.clears, msg.clearsNeeded, msg.catUnlocked, msg.pity, msg.unlockedRecipes));
         ctx.get().setPacketHandled(true);
     }
 }

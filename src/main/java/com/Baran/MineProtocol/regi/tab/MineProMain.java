@@ -74,6 +74,7 @@ public class MineProMain {
             MineProtocolItems.FISH_STICK.get(),
             MineProtocolItems.KINENHIN_SUMMON.get(),
             MineProtocolItems.UKETSUKE_SUMMON.get(),
+            MineProtocolItems.KENKYUJO_SUMMON.get(),
             MineProtocolItems.ASTERIA_FISHING_ROD.get(),
             MineProtocolItems.KOAZI_BUCKET.get(),
             MineProtocolItems.KOAZI_SPAWN_EGG.get(),

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:e_snow_golem",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:snowball",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 1
+    }
+  ]
+}

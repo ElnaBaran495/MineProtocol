@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "遠くに臨むアステルリーズ",
+  "flavor": "アステルリーズってなんだ？",
+  "order": 301,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:tokoyo",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_tooku_ni_nozomu_asterleeds",
+      "count": 1
+    }
+  ]
+}

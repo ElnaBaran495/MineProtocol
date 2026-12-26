@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_cave_spider",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 10
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 4
+    }
+  ]
+}

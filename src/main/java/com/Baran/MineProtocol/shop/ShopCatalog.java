@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.shop;
 
+import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks.BlockItems;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.world.item.Item;
@@ -82,6 +83,15 @@ public class ShopCatalog {
         add(list, c, BlockItems.RED_GOBU_BLOCK_ITEM, 4, rose, 1);
         add(list, c, BlockItems.RED_NAPPO_BLOCK_ITEM, 4, rose, 1);
         add(list, c, BlockItems.SILVER_NAPPO_BLOCK_ITEM, 1, rose, 8);
+
+        // 作れない特別なイマジン（★1）。マスターが追加した分は序盤向けの値段
+        c = "imagine";
+        add(list, c, ImagineDefs.ITEMS.get("e_shintaku_no_miko"), 1, gc, 24);
+        add(list, c, ImagineDefs.ITEMS.get("e_kamigami_ni_mamorareshi_tochi"), 1, gc, 24);
+        add(list, c, ImagineDefs.ITEMS.get("e_hanabi_wa_yoru"), 1, gc, 32);
+        add(list, c, ImagineDefs.ITEMS.get("e_geboku_ni_meromero"), 1, gc, 16);
+        add(list, c, ImagineDefs.ITEMS.get("e_muuku_no_nawabari"), 1, gc, 16);
+        add(list, c, ImagineDefs.ITEMS.get("e_zombie_horse"), 1, rose, 2);
         return List.copyOf(list);
     }
 

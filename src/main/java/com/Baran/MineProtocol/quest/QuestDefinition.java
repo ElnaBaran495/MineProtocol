@@ -15,7 +15,8 @@ import java.util.List;
 // 依頼1件分。data/<namespace>/quests/<名前>.json から読み込む
 public record QuestDefinition(ResourceLocation id, Category category, int rank, String title, String flavor, int order,
                               List<QuestObjective> objectives, List<ItemStack> rewards,
-                              List<ResourceLocation> requires, String unlock, String clearMessage) {
+                              List<ResourceLocation> requires, String unlock, String clearMessage,
+                              List<ResourceLocation> unlockRecipes) {
 
     public enum Category {
         TUTORIAL, NORMAL, PROMOTION, FISHING, HIDDEN;
@@ -41,6 +42,11 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
             }
         }
 
+        List<ResourceLocation> unlockRecipes = new ArrayList<>();
+        if (json.has("unlock_recipes")) {
+            for (JsonElement e : GsonHelper.getAsJsonArray(json, "unlock_recipes")) unlockRecipes.add(new ResourceLocation(e.getAsString()));
+        }
+
         List<ResourceLocation> requires = new ArrayList<>();
         if (json.has("requires")) {
             for (JsonElement e : GsonHelper.getAsJsonArray(json, "requires")) requires.add(new ResourceLocation(e.getAsString()));
@@ -54,7 +60,8 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
                 GsonHelper.getAsInt(json, "order", 0),
                 List.copyOf(objectives), List.copyOf(rewards), List.copyOf(requires),
                 GsonHelper.getAsString(json, "unlock", ""),
-                GsonHelper.getAsString(json, "clear_message", ""));
+                GsonHelper.getAsString(json, "clear_message", ""),
+                List.copyOf(unlockRecipes));
     }
 
     // 依頼の系統（絞り込み用）。最初の目標の種類で決める
@@ -108,6 +115,6 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
             ItemStack stack = buf.readItem();
             rewards.add(stack.copyWithCount(buf.readVarInt()));
         }
-        return new QuestDefinition(id, category, rank, title, flavor, order, objectives, rewards, List.of(), "", "");
+        return new QuestDefinition(id, category, rank, title, flavor, order, objectives, rewards, List.of(), "", "", List.of());
     }
 }

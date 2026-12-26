@@ -1,6 +1,9 @@
 package com.Baran.MineProtocol.quest;
 
 import com.Baran.MineProtocol.entity.NpcEntity;
+import com.Baran.MineProtocol.imagine.ImagineLab;
+import com.Baran.MineProtocol.imagine.ImagineRecipeManager;
+import com.Baran.MineProtocol.network.ImagineRecipesPacket;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.QuestDefsPacket;
 import com.Baran.MineProtocol.network.QuestStatePacket;
@@ -109,6 +112,13 @@ public class QuestLogic {
         data.pinned.remove(id);
         data.completed.add(id);
         if (quest.category().countsForPromotion(data.rank)) data.clears++;
+        // クエストの報酬で手に入るイマジンのレシピ
+        for (ResourceLocation recipe : quest.unlockRecipes()) {
+            if (data.flags.add("RECIPE|" + recipe)) {
+                player.displayClientMessage(Component.translatable("imagine.mineprotocol.lab.recipe_unlocked")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            }
+        }
 
         for (ItemStack reward : quest.rewards()) {
             int total = reward.getCount();
@@ -427,7 +437,8 @@ public class QuestLogic {
         for (QuestDefinition quest : QuestManager.all()) if (isAvailable(data, quest)) available.add(quest.id());
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new QuestStatePacket(orderedProgress(data), new ArrayList<>(data.pinned), available, data.hudHidden,
-                        data.rank, data.clears, PlayerQuestData.promotionClears(data.rank), data.flags.contains("UNLOCK|cat")));
+                        data.rank, data.clears, PlayerQuestData.promotionClears(data.rank), data.flags.contains("UNLOCK|cat"),
+                        pity(data), unlockedRecipes(data)));
     }
 
     private static Map<ResourceLocation, int[]> orderedProgress(PlayerQuestData data) {
@@ -436,7 +447,23 @@ public class QuestLogic {
         return map;
     }
 
+    private static Map<ResourceLocation, Integer> pity(PlayerQuestData data) {
+        Map<ResourceLocation, Integer> map = new HashMap<>();
+        data.counters.forEach((key, value) -> {
+            if (key.startsWith(ImagineLab.PITY_PREFIX)) map.put(new ResourceLocation(key.substring(ImagineLab.PITY_PREFIX.length())), value);
+        });
+        return map;
+    }
+
+    private static List<ResourceLocation> unlockedRecipes(PlayerQuestData data) {
+        List<ResourceLocation> list = new ArrayList<>();
+        for (String flag : data.flags) if (flag.startsWith("RECIPE|")) list.add(new ResourceLocation(flag.substring(7)));
+        return list;
+    }
+
     public static void syncDefinitions(ServerPlayer player) {
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new ImagineRecipesPacket(new ArrayList<>(ImagineRecipeManager.all())));
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new QuestDefsPacket(new ArrayList<>(QuestManager.all())));
     }

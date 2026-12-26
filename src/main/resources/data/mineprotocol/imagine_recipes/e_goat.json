@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_goat",
+  "rank": 3,
+  "ingredients": [
+    {
+      "item": "minecraft:goat_horn",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 2
+    }
+  ]
+}

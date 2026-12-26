@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModNetwork {
 
-    private static final String VERSION = "3";
+    private static final String VERSION = "5";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MineProtocol.MOD_ID, "main"),
@@ -29,6 +29,21 @@ public class ModNetwork {
                 .encoder(QuestDefsPacket::encode)
                 .decoder(QuestDefsPacket::decode)
                 .consumerMainThread(QuestDefsPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(OpenImaginePacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(OpenImaginePacket::encode)
+                .decoder(OpenImaginePacket::decode)
+                .consumerMainThread(OpenImaginePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ImagineRecipesPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ImagineRecipesPacket::encode)
+                .decoder(ImagineRecipesPacket::decode)
+                .consumerMainThread(ImagineRecipesPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ImagineCraftPacket.class, 6, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ImagineCraftPacket::encode)
+                .decoder(ImagineCraftPacket::decode)
+                .consumerMainThread(ImagineCraftPacket::handle)
                 .add();
         CHANNEL.messageBuilder(QuestStatePacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(QuestStatePacket::encode)

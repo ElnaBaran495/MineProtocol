@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_wither_skeleton",
+  "rank": 7,
+  "ingredients": [
+    {
+      "item": "minecraft:coal",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

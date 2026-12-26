@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:e_tropical_fish",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:tropical_fish",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 1
+    }
+  ]
+}

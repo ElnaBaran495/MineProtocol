@@ -33,7 +33,8 @@ public class NpcEntity extends PathfinderMob {
 
     public enum Type {
         SHOP("kinenhin"),
-        RECEPTION("uketsuke");
+        RECEPTION("uketsuke"),
+        LAB("kenkyujo");
 
         public final String id;
 
@@ -42,7 +43,11 @@ public class NpcEntity extends PathfinderMob {
         }
 
         public Item summonItem() {
-            return this == SHOP ? MineProtocolItems.KINENHIN_SUMMON.get() : MineProtocolItems.UKETSUKE_SUMMON.get();
+            return switch (this) {
+                case SHOP -> MineProtocolItems.KINENHIN_SUMMON.get();
+                case RECEPTION -> MineProtocolItems.UKETSUKE_SUMMON.get();
+                case LAB -> MineProtocolItems.KENKYUJO_SUMMON.get();
+            };
         }
 
         public static Type byIndex(int index) {
@@ -139,6 +144,12 @@ public class NpcEntity extends PathfinderMob {
                 if (level().isClientSide) {
                     int npcId = getId();
                     DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openReception(npcId));
+                }
+            }
+            case LAB -> {
+                if (level().isClientSide) {
+                    int npcId = getId();
+                    DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openLab(npcId));
                 }
             }
         }

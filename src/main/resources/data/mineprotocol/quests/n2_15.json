@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "フェステのこと",
+  "flavor": "さざなみ石は砂から入手できますよ",
+  "order": 303,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:sazanami",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_feste_no_koto",
+      "count": 1
+    }
+  ]
+}

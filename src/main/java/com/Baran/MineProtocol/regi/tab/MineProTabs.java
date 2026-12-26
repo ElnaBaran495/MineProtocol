@@ -1,5 +1,7 @@
 package com.Baran.MineProtocol.regi.tab;
 
+import com.Baran.MineProtocol.imagine.EImagineItem;
+import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +24,12 @@ public class MineProTabs {
                     .displayItems((param,output)->{
                         for(Item item:MineProMain.items){
                             output.accept(item);
+                        }
+                        // Eイマジンは★1〜3を並べる
+                        for (RegistryObject<Item> imagine : ImagineDefs.ITEMS.values()) {
+                            for (int star = 1; star <= EImagineItem.MAX_STAR; star++) {
+                                output.accept(EImagineItem.withStar(new ItemStack(imagine.get()), star));
+                            }
                         }
                     })
                     .build();

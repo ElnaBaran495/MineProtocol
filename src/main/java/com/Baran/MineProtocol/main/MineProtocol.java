@@ -2,6 +2,9 @@ package com.Baran.MineProtocol.main;
 
 import com.Baran.MineProtocol.effect.ModEffects;
 import com.Baran.MineProtocol.entity.ModEntities;
+import com.Baran.MineProtocol.imagine.ImagineAttributes;
+import com.Baran.MineProtocol.imagine.ImagineDefs;
+import com.Baran.MineProtocol.imagine.ModMenus;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
@@ -20,6 +23,7 @@ public class MineProtocol {
     public MineProtocol(){
 
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ImagineDefs.init();
         ModEntities.ENTITY_TYPES.register(bus);
         MineProtocolItems.ITEMS.register(bus);
         MineProtocolBlocks.Blocks.BLOCKS.register(bus);
@@ -28,6 +32,8 @@ public class MineProtocol {
         ModEnchantments.ENCHANTMENTS.register(bus);
         ModEffects.register();
         ModLootModifiers.LOOT_MODIFIERS.register(bus);
+        ModMenus.MENUS.register(bus);
+        ImagineAttributes.ATTRIBUTES.register(bus);
         ModNetwork.register();
     }
 }

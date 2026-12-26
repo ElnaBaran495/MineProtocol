@@ -53,7 +53,9 @@ public class ReceptionScreen extends Screen {
     private int scroll;
     private int catClicks;
     private int left, top;
-    private QuestUi.QuestButton actionButton;
+    private QuestUi.QuestButton actionButton, abandonButton;
+    private boolean confirmAbandon;
+    private ResourceLocation confirmTarget;
 
     public ReceptionScreen(int npcId) {
         super(Component.translatable("quest.mineprotocol.ui.reception"));
@@ -66,6 +68,8 @@ public class ReceptionScreen extends Screen {
         top = (height - PANEL_H) / 2;
         actionButton = addRenderableWidget(new QuestUi.QuestButton(left + PANEL_W - 98, top + PANEL_H - 24, 90, 18,
                 Component.empty(), b -> onAction()));
+        abandonButton = addRenderableWidget(new QuestUi.QuestButton(left + PANEL_W - 172, top + PANEL_H - 24, 70, 18,
+                Component.empty(), b -> onAbandon()));
 
         int fy = top + FILTER_Y;
         sortButton = addRenderableWidget(new QuestUi.QuestButton(left + 6, fy, 56, 14, Component.empty(), b -> {
@@ -166,6 +170,12 @@ public class ReceptionScreen extends Screen {
         if (selected == null || !rows.contains(selected)) selected = rows.isEmpty() ? null : rows.get(0);
         scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows()));
 
+        // 破棄の確認は、選んでいる依頼が変わったら取り消す
+        if (confirmTarget != null && !confirmTarget.equals(selected)) confirmAbandon = false;
+        abandonButton.visible = selected != null && ClientQuestData.isAccepted(selected);
+        abandonButton.setMessage(Component.translatable(confirmAbandon
+                ? "quest.mineprotocol.ui.abandon_confirm" : "quest.mineprotocol.ui.abandon"));
+
         if (selected == null) {
             actionButton.visible = false;
             return;
@@ -191,6 +201,19 @@ public class ReceptionScreen extends Screen {
         QuestActionPacket.Action action = ClientQuestData.isDone(selected)
                 ? QuestActionPacket.Action.REPORT : QuestActionPacket.Action.ACCEPT;
         ModNetwork.CHANNEL.sendToServer(new QuestActionPacket(action, selected, npcId, false));
+    }
+
+    // 受注中の依頼を破棄する。うっかり押さないように2回押しで確定
+    private void onAbandon() {
+        if (selected == null || !ClientQuestData.isAccepted(selected)) return;
+        if (!confirmAbandon) {
+            confirmAbandon = true;
+            confirmTarget = selected;
+        } else {
+            ModNetwork.CHANNEL.sendToServer(new QuestActionPacket(QuestActionPacket.Action.ABANDON, selected, npcId, false));
+            confirmAbandon = false;
+        }
+        refresh();
     }
 
     @Override

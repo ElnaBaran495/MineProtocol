@@ -1,6 +1,13 @@
 package com.Baran.MineProtocol.client;
 
 import com.Baran.MineProtocol.entity.ModEntities;
+import com.Baran.MineProtocol.imagine.EImagineItem;
+import com.Baran.MineProtocol.imagine.ImagineDefs;
+import com.Baran.MineProtocol.imagine.ModMenus;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.registries.RegistryObject;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -27,6 +34,15 @@ public class ModClientEvents {
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ModKeyBindings.QUEST_LOG);
+        event.register(ModKeyBindings.IMAGINE);
+    }
+
+    // Eイマジンの地の色と模様の色（スポーンエッグと同じ仕組み）
+    @SubscribeEvent
+    public static void onItemColors(RegisterColorHandlersEvent.Item event) {
+        for (RegistryObject<Item> imagine : ImagineDefs.ITEMS.values()) {
+            event.register((stack, tint) -> ((EImagineItem) stack.getItem()).color(tint), imagine.get());
+        }
     }
 
     @SubscribeEvent
@@ -37,6 +53,8 @@ public class ModClientEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            MenuScreens.register(ModMenus.IMAGINE.get(), ImagineScreen::new);
+
             ItemProperties.register(MineProtocolItems.DRAGON_BOW.get(),
                     new ResourceLocation("pull"),
                     (stack, level, entity, seed) -> {

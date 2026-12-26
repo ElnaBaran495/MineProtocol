@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_vex",
+  "rank": 8,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 12
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

@@ -17,6 +17,10 @@
     {
       "item": "mineprotocol:gc",
       "count": 15
+    },
+    {
+      "item": "mineprotocol:e_cod",
+      "count": 1
     }
   ]
-}
+}

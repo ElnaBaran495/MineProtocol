@@ -19,6 +19,10 @@
     {
       "item": "mineprotocol:gc",
       "count": 48
+    },
+    {
+      "item": "mineprotocol:e_sniffer",
+      "count": 1
     }
   ]
-}
+}

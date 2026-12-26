@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "青い海のメモリー",
+  "flavor": "敵から落ちるやつですね",
+  "order": 304,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:douteki_kakera",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_aoi_umi_no_memory",
+      "count": 1
+    }
+  ]
+}

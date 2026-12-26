@@ -15,6 +15,10 @@
     {
       "item": "mineprotocol:gc",
       "count": 50
+    },
+    {
+      "item": "mineprotocol:e_allay",
+      "count": 1
     }
   ]
-}
+}

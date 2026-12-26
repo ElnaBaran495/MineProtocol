@@ -11,4 +11,8 @@ public class ClientHooks {
     public static void openReception(int npcId) {
         Minecraft.getInstance().setScreen(new ReceptionScreen(npcId));
     }
+
+    public static void openLab(int npcId) {
+        Minecraft.getInstance().setScreen(new ImagineLabScreen(npcId));
+    }
 }

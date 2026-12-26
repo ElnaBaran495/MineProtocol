@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.client;
 
+import com.Baran.MineProtocol.imagine.ImagineRecipe;
 import com.Baran.MineProtocol.quest.QuestDefinition;
 import net.minecraft.resources.ResourceLocation;
 
@@ -20,6 +21,9 @@ public class ClientQuestData {
     private static int clears;
     private static int clearsNeeded;
     private static boolean catUnlocked;
+    private static Map<ResourceLocation, Integer> pity = Map.of();
+    private static List<ResourceLocation> unlockedRecipes = List.of();
+    private static List<ImagineRecipe> recipes = List.of();
 
     public static void setDefinitions(List<QuestDefinition> list) {
         Map<ResourceLocation, QuestDefinition> map = new LinkedHashMap<>();
@@ -29,7 +33,8 @@ public class ClientQuestData {
 
     public static void setState(Map<ResourceLocation, int[]> acceptedQuests, List<ResourceLocation> pinnedQuests,
                                 List<ResourceLocation> availableQuests, boolean hidden,
-                                int playerRank, int playerClears, int needed, boolean cat) {
+                                int playerRank, int playerClears, int needed, boolean cat,
+                                Map<ResourceLocation, Integer> imaginePity, List<ResourceLocation> recipeUnlocks) {
         accepted = new LinkedHashMap<>(acceptedQuests);
         pinned = List.copyOf(pinnedQuests);
         available = List.copyOf(availableQuests);
@@ -38,6 +43,26 @@ public class ClientQuestData {
         clears = playerClears;
         clearsNeeded = needed;
         catUnlocked = cat;
+        pity = Map.copyOf(imaginePity);
+        unlockedRecipes = List.copyOf(recipeUnlocks);
+    }
+
+    public static void setRecipes(List<ImagineRecipe> list) {
+        recipes = List.copyOf(list);
+    }
+
+    public static List<ImagineRecipe> recipes() {
+        return recipes;
+    }
+
+    // そのイマジンを、★3が出ないまま何回作ったか
+    public static int pity(ResourceLocation recipeId) {
+        return pity.getOrDefault(recipeId, 0);
+    }
+
+    // ランクとレシピの解放の両方を満たしているか
+    public static boolean canCraft(ImagineRecipe recipe) {
+        return rank >= recipe.rank() && (!recipe.unlock() || unlockedRecipes.contains(recipe.id()));
     }
 
     public static int rank() {

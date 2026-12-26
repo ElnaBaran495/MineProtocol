@@ -1,0 +1,20 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "外の世界",
+  "flavor": "環状石は砂利から入手できますよ",
+  "order": 302,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "mineprotocol:kanjyouseki",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_soto_no_sekai",
+      "count": 1
+    }
+  ]
+}

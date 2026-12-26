@@ -16,6 +16,10 @@
     {
       "item": "mineprotocol:gc",
       "count": 30
+    },
+    {
+      "item": "mineprotocol:e_cat",
+      "count": 1
     }
   ]
-}
+}

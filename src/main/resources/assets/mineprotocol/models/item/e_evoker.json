@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mineprotocol:item/imagine_jar_base",
+    "layer1": "mineprotocol:item/imagine_jar_spots",
+    "layer2": "mineprotocol:item/imagine_jar_frame"
+  }
+}

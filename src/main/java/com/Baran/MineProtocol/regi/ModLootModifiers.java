@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.regi;
 
 import com.Baran.MineProtocol.loot.AddItemModifier;
+import com.Baran.MineProtocol.loot.ImagineLootModifier;
 import com.Baran.MineProtocol.loot.QuestLootTracker;
 import com.Baran.MineProtocol.loot.ReplaceLootTableModifier;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -23,4 +24,7 @@ public class ModLootModifiers {
 
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> QUEST_LOOT_TRACKER =
             LOOT_MODIFIERS.register("quest_loot_tracker", QuestLootTracker.CODEC);
+
+    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> IMAGINE_LOOT =
+            LOOT_MODIFIERS.register("imagine_loot", ImagineLootModifier.CODEC);
 }

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:e_spider",
+  "rank": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:string",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 1
+    }
+  ]
+}

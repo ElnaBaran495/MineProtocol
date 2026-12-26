@@ -1,0 +1,19 @@
+{
+  "category": "tutorial",
+  "title": "おっとり研究者の最新作",
+  "flavor": "Eイマジンはここから",
+  "order": 10,
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "mineprotocol:kenkyujo_summon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:e_jake_no_tegami",
+      "count": 1
+    }
+  ]
+}

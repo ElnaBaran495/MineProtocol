@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:e_wandering_trader",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:emerald",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 15
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 6
+    }
+  ]
+}
