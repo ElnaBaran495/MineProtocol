@@ -5,6 +5,7 @@ import com.Baran.MineProtocol.network.QuestActionPacket;
 import com.Baran.MineProtocol.quest.PlayerQuestData;
 import com.Baran.MineProtocol.quest.QuestDefinition;
 import com.Baran.MineProtocol.quest.QuestDefinition.Category;
+import com.Baran.MineProtocol.weapon.WeaponKind;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -45,6 +46,9 @@ public class ReceptionScreen extends Screen {
     private QuestDefinition.Kind kindFilter;
     private EditBox searchBox;
     private QuestUi.QuestButton sortButton, rankButton, kindButton;
+    // クラスタブの絞り込み：武器種（null は全部）。依頼のIDの「c_武器種_」で見分ける
+    private WeaponKind weaponFilter;
+    private QuestUi.QuestButton weaponButton;
 
     private final int npcId;
     private int tab;
@@ -88,6 +92,12 @@ public class ReceptionScreen extends Screen {
             scroll = 0;
             refresh();
         }));
+        weaponButton = addRenderableWidget(new QuestUi.QuestButton(left + 6, fy, 80, 14, Component.empty(), b -> {
+            WeaponKind[] kinds = WeaponKind.values();
+            weaponFilter = weaponFilter == null ? kinds[0] : weaponFilter.ordinal() + 1 < kinds.length ? kinds[weaponFilter.ordinal() + 1] : null;
+            scroll = 0;
+            refresh();
+        }));
         searchBox = addRenderableWidget(new EditBox(font, left + 182, fy + 1, PANEL_W - 190, 12, Component.empty()));
         searchBox.setMaxLength(30);
         searchBox.setHint(Component.translatable("quest.mineprotocol.ui.search"));
@@ -126,6 +136,11 @@ public class ReceptionScreen extends Screen {
             ready.sort(byRank);
             rest.sort(byRank);
         }
+        if (tabCategory == Category.CLASS && weaponFilter != null) {
+            String prefix = "c_" + weaponFilter.id + "_";
+            ready.removeIf(id -> !id.getPath().startsWith(prefix));
+            rest.removeIf(id -> !id.getPath().startsWith(prefix));
+        }
         List<ResourceLocation> list = new ArrayList<>(ready);
         list.addAll(rest);
         return list;
@@ -142,12 +157,17 @@ public class ReceptionScreen extends Screen {
         return TABS[tab] == Category.NORMAL;
     }
 
+    // 一覧の上に絞り込みのボタンがあるタブ
+    private boolean hasFilter() {
+        return isNormalTab() || TABS[tab] == Category.CLASS;
+    }
+
     private int listY() {
-        return top + (isNormalTab() ? LIST_Y + 18 : LIST_Y);
+        return top + (hasFilter() ? LIST_Y + 18 : LIST_Y);
     }
 
     private int visibleRows() {
-        return isNormalTab() ? VISIBLE_ROWS - 1 : VISIBLE_ROWS;
+        return hasFilter() ? VISIBLE_ROWS - 1 : VISIBLE_ROWS;
     }
 
     private boolean tabHasReady(Category tabCategory) {
@@ -160,6 +180,8 @@ public class ReceptionScreen extends Screen {
     private void refresh() {
         boolean normal = isNormalTab();
         sortButton.visible = rankButton.visible = kindButton.visible = searchBox.visible = normal;
+        weaponButton.visible = TABS[tab] == Category.CLASS;
+        weaponButton.setMessage(Component.translatable(weaponFilter == null ? "quest.mineprotocol.ui.weapon_all" : "weapon.mineprotocol.kind." + weaponFilter.id));
         sortButton.setMessage(Component.translatable(sortHighFirst ? "quest.mineprotocol.ui.sort_high" : "quest.mineprotocol.ui.sort_low"));
         rankButton.setMessage(rankFilter == 0 ? Component.translatable("quest.mineprotocol.ui.filter_rank_all")
                 : Component.literal("★" + rankFilter));

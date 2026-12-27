@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "渾身の一矢・初級",
+  "flavor": "しっかり引いて、しっかり狙う。基本が一番です。",
+  "order": 1114,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:strike_arrow",
+      "count": 5,
+      "text": "ストライクアローを敵に5回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_strike_arrow",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

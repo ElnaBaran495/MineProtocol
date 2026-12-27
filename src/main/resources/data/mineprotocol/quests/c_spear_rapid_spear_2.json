@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "連なる突き・中級",
+  "flavor": "最後の突きで、刻印が弾けますよ。",
+  "order": 1157,
+  "requires": [
+    "mineprotocol:c_spear_rapid_spear_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rapid_spear",
+      "count": 120,
+      "text": "ラピッドスピアを敵に120回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 30,
+      "text": "槍で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rapid_spear",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

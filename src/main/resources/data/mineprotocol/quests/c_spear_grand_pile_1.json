@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "大地の杭・初級",
+  "flavor": "空から地面へ、まっすぐに。着地は心配いりません。",
+  "order": 1155,
+  "requires": [
+    "mineprotocol:c_spear_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:grand_pile",
+      "count": 8,
+      "text": "グランドパイルを敵に8回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_grand_pile",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

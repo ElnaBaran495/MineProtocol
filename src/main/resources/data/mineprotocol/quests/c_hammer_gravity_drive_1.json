@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "引き寄せる玉・初級",
+  "flavor": "逃げる敵を、こちらに呼んであげましょう。",
+  "order": 1143,
+  "requires": [
+    "mineprotocol:c_hammer_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:gravity_drive",
+      "count": 5,
+      "text": "グラビティドライブを敵に5回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_gravity_drive",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

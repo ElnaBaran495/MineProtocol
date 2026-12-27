@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "岩の体・中級",
+  "flavor": "痛くないからといって、よけないのはどうかと思います。",
+  "order": 1145,
+  "requires": [
+    "mineprotocol:c_hammer_rock_body_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rock_body",
+      "count": 25,
+      "text": "ロックボディで攻撃を25回防ぐ"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 40,
+      "text": "ハンマーで敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rock_body",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

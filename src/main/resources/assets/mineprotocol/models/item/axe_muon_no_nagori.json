@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "mineprotocol:item/axe_muon_no_nagori"
+  }
+}

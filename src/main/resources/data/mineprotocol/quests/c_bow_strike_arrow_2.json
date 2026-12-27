@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "渾身の一矢・中級",
+  "flavor": "頭を狙うと、もっと効きますよ。",
+  "order": 1118,
+  "requires": [
+    "mineprotocol:c_bow_strike_arrow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:strike_arrow",
+      "count": 25,
+      "text": "ストライクアローを敵に25回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 30,
+      "text": "弓で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_strike_arrow",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

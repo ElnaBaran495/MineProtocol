@@ -109,5 +109,6 @@ public abstract class WeaponItem extends Item {
             tooltip.add(Component.literal(" ").append(PlugItem.shortName(plug.type(), plug.grade())).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         tooltip.add(Component.translatable("weapon.mineprotocol.tooltip." + kind.id).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("weapon.mineprotocol.tooltip.skill_info", Component.keybind("key.mineprotocol.skill_info")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

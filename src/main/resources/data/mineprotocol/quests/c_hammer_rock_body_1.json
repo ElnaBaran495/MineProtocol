@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "岩の体・初級",
+  "flavor": "岩になったつもりで、どっしり構えてください。",
+  "order": 1141,
+  "requires": [
+    "mineprotocol:c_hammer_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rock_body",
+      "count": 5,
+      "text": "ロックボディで攻撃を5回防ぐ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rock_body",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

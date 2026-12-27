@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "貫く衝撃・中級",
+  "flavor": "矢がそれても、衝撃波が届きますよ。",
+  "order": 1120,
+  "requires": [
+    "mineprotocol:c_bow_shock_wave_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shock_wave",
+      "count": 40,
+      "text": "ショックウェーブを敵に40回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 30,
+      "text": "弓で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shock_wave",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

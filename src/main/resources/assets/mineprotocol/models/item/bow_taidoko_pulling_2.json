@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_taidoko",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_taidoko_pulling_2"
+  }
+}

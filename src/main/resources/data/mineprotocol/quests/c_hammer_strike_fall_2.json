@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "天からの鉄槌・中級",
+  "flavor": "カートリッジの残りを、忘れないでくださいね。",
+  "order": 1144,
+  "requires": [
+    "mineprotocol:c_hammer_strike_fall_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:strike_fall",
+      "count": 25,
+      "text": "ストライクフォールを敵に25回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 30,
+      "text": "ハンマーで敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_strike_fall",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

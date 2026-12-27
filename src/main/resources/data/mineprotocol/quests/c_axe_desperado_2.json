@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "捨て身の一撃・中級",
+  "flavor": "溜めるほど強く、溜めるほど危ない。斧らしい技です。",
+  "order": 1108,
+  "requires": [
+    "mineprotocol:c_axe_desperado_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:desperado",
+      "count": 25,
+      "text": "デスペラードを敵に25回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 30,
+      "text": "斧で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_desperado",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

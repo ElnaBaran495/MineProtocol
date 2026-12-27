@@ -1,0 +1,233 @@
+package com.Baran.MineProtocol.weapon;
+
+import com.Baran.MineProtocol.quest.QuestLogic;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+import static com.Baran.MineProtocol.weapon.SkillTools.*;
+
+// ハンマーのスキル（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
+public class HammerSkills {
+
+    // 通常攻撃は約6秒に1回（間隔は WeaponKind の speed）。そのぶん1発が重く、まわりの敵にも当たる
+    static final double[] SWING_POWER = {4.0D, 6.0D};
+    private static final double SWING_SIDE = 0.5D;
+    // 振る動きの長さと、振り下ろして地面に響くまでの時間
+    public static final int SWING_TICKS = 24;
+    private static final int IMPACT_TICKS = 5;
+    private static final double ROUND_POWER = 0.25D;
+    private static final int ROUND_HITS = 6;
+    private static final int TAP_TICKS = 7, RELOAD_TICKS = 30, QUICK_TICKS = 14, QUICK_CARTRIDGE = 12;
+    private static final double FALL_POWER = 4.0D;
+    private static final int FALL_COOLDOWN = 340;
+    private static final int ROCK_TICKS = 420, ROCK_COOLDOWN = 900;
+    private static final double VORTEX_POWER = 0.4D;
+    private static final int VORTEX_TICKS = 100, VORTEX_COOLDOWN = 200;
+    private static final double GRAVITY_POWER = 1.2D, SMASH_POWER = 3.0D;
+    private static final int GRAVITY_COOLDOWN = 400, GRAVITY_STUN = 60;
+
+    public static void press(ServerPlayer player, WeaponStates.State state, int skill) {
+        player.stopUsingItem();
+        switch (skill) {
+            case 0 -> strikeFall(player);
+            case 1 -> {
+                cooldown(player, 1, ROCK_COOLDOWN);
+                state.rockUntil = now(player) + ROCK_TICKS;
+                state.rockLeft = player.getMaxHealth() * 0.5F;
+                state.armorUntil = Math.max(state.armorUntil, state.rockUntil);
+                ring(player, ParticleTypes.CRIT, player.position(), 1.0D, 1.0D);
+                burst(player, ParticleTypes.CLOUD, player.position().add(0, 0.5D, 0), 20, 0.6D, 0.05D);
+                sound(player, SoundEvents.ANVIL_LAND, 0.7F);
+            }
+            case 2 -> {
+                cooldown(player, 2, VORTEX_COOLDOWN);
+                state.holding = 2;
+                state.holdStart = now(player);
+            }
+            case 3 -> gravity(player, state);
+        }
+    }
+
+    public static void release(ServerPlayer player, WeaponStates.State state, int skill) {
+        if (skill == 2 && state.holding == 2) state.holding = -1;
+    }
+
+    public static void tick(ServerPlayer player, WeaponStates.State state, long now) {
+        if (state.holding == 2) vortex(player, state, now - state.holdStart);
+        if (state.rockUntil != 0) {
+            if (now >= state.rockUntil) endRock(player, state);
+            else if (now % 10 == 0) ring(player, ParticleTypes.CRIT, player.position(), 0.8D, 1.0D);
+        }
+        if (state.link != null && (now >= state.linkUntil || !state.link.isAlive())) state.link = null;
+    }
+
+    // 左クリックで当てたとき。まわりの敵にも半分の威力で当たる
+    static void smashAround(ServerPlayer player, Entity target, int step) {
+        Vec3 center = target.position();
+        later(player, IMPACT_TICKS, () -> impact(player, target, center, step));
+    }
+
+    private static void impact(ServerPlayer player, Entity target, Vec3 center, int step) {
+        hitAll(player, around(player, center, 2.2D).stream().filter(e -> e != target).toList(), SWING_POWER[step] * SWING_SIDE, null);
+        burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 1 + step, 0.4D, 0.0D);
+        ring(player, ParticleTypes.CLOUD, center, 1.6D + step * 0.5D, 0.2D);
+        sound(player, center, SoundEvents.ANVIL_LAND, 0.7F, step == 0 ? 0.7F : 0.5F);
+        sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.5F, 1.4F - step * 0.3F);
+    }
+
+    // ---------- 右クリック：短く押すとラウンドショット、長く押すとリロード ----------
+
+    public static void using(ServerPlayer player, WeaponStates.State state, int used) {
+        if (used == 1) state.reloaded = false;
+        if (state.reloaded || state.cartridge >= WeaponStates.MAX_CARTRIDGE) return;
+        boolean quick = state.cartridge == 0;
+        if (used == TAP_TICKS) sound(player, SoundEvents.CROSSBOW_LOADING_MIDDLE, 0.8F);
+        if (used < (quick ? QUICK_TICKS : RELOAD_TICKS)) return;
+        state.cartridge = quick ? QUICK_CARTRIDGE : WeaponStates.MAX_CARTRIDGE;
+        state.reloaded = true;
+        state.dirty = true;
+        sound(player, SoundEvents.CROSSBOW_LOADING_END, quick ? 1.3F : 1.0F);
+        burst(player, quick ? ParticleTypes.WAX_ON : ParticleTypes.CRIT, player.position().add(0, 1.2D, 0), 12, 0.4D, 0.1D);
+    }
+
+    public static void released(ServerPlayer player, WeaponStates.State state, int used) {
+        if (state.reloaded || used >= TAP_TICKS) return;
+        if (!spend(player, state, 1)) return;
+        roundShot(player);
+    }
+
+    // カートリッジを使う。足りなければ何もしない
+    public static boolean spend(ServerPlayer player, WeaponStates.State state, int count) {
+        if (count == 0) return true;
+        if (state.cartridge < count) {
+            player.displayClientMessage(Component.translatable("weapon.mineprotocol.no_cartridge"), true);
+            player.playNotifySound(SoundEvents.DISPENSER_FAIL, player.getSoundSource(), 0.8F, 1.2F);
+            return false;
+        }
+        state.cartridge -= count;
+        state.dirty = true;
+        return true;
+    }
+
+    private static WeaponShot ball(ServerPlayer player, double speed, double range) {
+        Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.3D, 0).add(look.scale(0.8D));
+        swing(player);
+        sound(player, SoundEvents.PISTON_EXTEND, 1.4F);
+        return new WeaponShot(from, look.scale(speed), range).radius(0.6D).particle(ParticleTypes.SMOKE)
+                .display(display(player, new ItemStack(Items.IRON_BLOCK), from, 0.7F, 0.7F));
+    }
+
+    // 玉が当たった場所で6回ぶつかり、最後に敵を引き寄せる
+    private static void roundShot(ServerPlayer player) {
+        WeaponStates.get(player).shots.add(ball(player, 1.2D, 12.0D).onEnd(p -> {
+            var ball = display(player, new ItemStack(Items.IRON_BLOCK), p, 0.9F, 0.9F);
+            WeaponStates.get(player).fx.add(ball);
+            for (int i = 0; i < ROUND_HITS; i++) {
+                int n = i;
+                later(player, i * 3, () -> {
+                    List<LivingEntity> targets = around(player, p, 1.8D);
+                    hitAll(player, targets, ROUND_POWER, null);
+                    burst(player, ParticleTypes.CRIT, p, 8, 0.5D, 0.2D);
+                    sound(player, p, SoundEvents.ANVIL_PLACE, 0.35F, 1.6F);
+                    if (n < ROUND_HITS - 1) return;
+                    targets.forEach(e -> pull(e, player.position(), 1.3D));
+                    ball.discard();
+                });
+            }
+        }));
+    }
+
+    // ---------- スキル ----------
+
+    private static void strikeFall(ServerPlayer player) {
+        cooldown(player, 0, FALL_COOLDOWN);
+        double power = power(player, 0, FALL_POWER);
+        leap(player, WeaponCombat.flatLook(player).scale(0.35D).add(0, 1.15D, 0), 14, () -> {
+            hitAll(player, around(player, player.position(), 4.0D), power, "strike_fall");
+            burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 6, 1.6D, 0.0D);
+            ring(player, ParticleTypes.CLOUD, player.position(), 3.6D, 0.2D);
+            swing(player);
+            sound(player, SoundEvents.GENERIC_EXPLODE, 0.8F);
+            sound(player, SoundEvents.ANVIL_LAND, 0.6F);
+        });
+        burst(player, ParticleTypes.CLOUD, player.position(), 15, 0.5D, 0.1D);
+        sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.5F);
+    }
+
+    // ロックボディ：防ぐぶんを使い切るまで、ダメージを0にする。返り値は防いだか
+    public static boolean rockBlock(ServerPlayer player, WeaponStates.State state, float amount) {
+        if (now(player) >= state.rockUntil) return false;
+        state.rockLeft -= amount;
+        burst(player, ParticleTypes.CRIT, player.position().add(0, 1, 0), 10, 0.4D, 0.2D);
+        sound(player, SoundEvents.STONE_HIT, 0.7F);
+        QuestLogic.onWeapon(player, "rock_body", 1);
+        if (state.rockLeft <= 0) endRock(player, state);
+        return true;
+    }
+
+    private static void endRock(ServerPlayer player, WeaponStates.State state) {
+        state.rockUntil = 0;
+        state.armorUntil = 0;
+        burst(player, ParticleTypes.CLOUD, player.position().add(0, 1, 0), 15, 0.5D, 0.05D);
+        sound(player, SoundEvents.STONE_BREAK, 0.6F);
+    }
+
+    private static void vortex(ServerPlayer player, WeaponStates.State state, long held) {
+        if (held >= VORTEX_TICKS) {
+            state.holding = -1;
+            return;
+        }
+        if (held % 4 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 0, false, false));
+        Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * 40).scale(2.4D)).add(0, 0.9D, 0);
+        burst(player, ParticleTypes.CLOUD, p, 3, 0.2D, 0.02D);
+        burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D);
+        if (held % 5 == 0) {
+            swing(player);
+            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
+        }
+        if (held % 10 != 0) return;
+        List<LivingEntity> targets = around(player, player.position(), 3.6D);
+        hitAll(player, targets, power(player, 2, VORTEX_POWER), "dust_vortex");
+        targets.forEach(e -> pull(e, player.position(), 0.5D));
+    }
+
+    // 玉を当てた敵を引き寄せてスタンさせる。もう一度押すと叩きつける
+    private static void gravity(ServerPlayer player, WeaponStates.State state) {
+        cooldown(player, 3, GRAVITY_COOLDOWN);
+        state.shots.add(ball(player, 1.6D, 16.0D).onHit(e -> {
+            hitAll(player, List.of(e), power(player, 3, GRAVITY_POWER), "gravity_drive");
+            state.link = e;
+            state.linkUntil = now(player) + GRAVITY_STUN + 10;
+            // スタン中は動かせないので、引き寄せ終わってからスタンさせる
+            for (int i = 0; i < 6; i++) later(player, i, () -> pull(e, player.position().add(WeaponCombat.flatLook(player).scale(1.6D)), 1.4D));
+            later(player, 7, () -> CrowdControl.apply(e, CrowdControl.Type.STUN, GRAVITY_STUN));
+            sound(player, e.position(), SoundEvents.CHAIN_PLACE, 1.2F, 0.7F);
+        }));
+    }
+
+    // グラビティドライブの2回目。クールタイム中でも出せる
+    public static boolean smash(ServerPlayer player, WeaponStates.State state) {
+        if (state.link == null) return false;
+        LivingEntity target = state.link;
+        state.link = null;
+        Vec3 center = target.distanceToSqr(player) < 25.0D ? target.position() : player.position().add(WeaponCombat.flatLook(player).scale(1.6D));
+        hitAll(player, around(player, center, 2.8D), power(player, 3, SMASH_POWER), "gravity_drive");
+        burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 4, 0.8D, 0.0D);
+        ring(player, ParticleTypes.CLOUD, center, 2.4D, 0.2D);
+        swing(player);
+        sound(player, center, SoundEvents.ANVIL_LAND, 1.0F, 0.5F);
+        sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.8F, 1.2F);
+        return true;
+    }
+}

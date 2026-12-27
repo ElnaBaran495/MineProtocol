@@ -9,6 +9,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraft.world.effect.MobEffect;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import static com.Baran.MineProtocol.main.MineProtocol.MOD_ID;
 
 public class ModEffects {
@@ -35,6 +38,15 @@ public class ModEffects {
     //耐闇
     public static final RegistryObject<MobEffect> DRAGON_BREATH_IMMUNITY =
             EFFECTS.register("dragon_breath_immunity", DragonBreathImmunityEffect::new);
+
+    // 武器のバフの残り時間を見せるもの。キーはスキルのID
+    public static final Map<String, RegistryObject<MobEffect>> WEAPON_BUFFS = new LinkedHashMap<>();
+
+    static {
+        for (String skill : new String[]{"rampart", "war_cry", "concentrate", "rock_body", "twin_flash"}) {
+            WEAPON_BUFFS.put(skill, EFFECTS.register("buff_" + skill, () -> new WeaponBuffEffect(skill)));
+        }
+    }
 
     public static void register() {
         EFFECTS.register(FMLJavaModLoadingContext.get().getModEventBus());

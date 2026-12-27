@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "戦いの雄叫び・中級",
+  "flavor": "叫んでいる間は、押されても下がらないそうです。",
+  "order": 1107,
+  "requires": [
+    "mineprotocol:c_axe_war_cry_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:war_cry",
+      "count": 10,
+      "text": "ウォークライを10回使う"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 30,
+      "text": "斧で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_war_cry",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

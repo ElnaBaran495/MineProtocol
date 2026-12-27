@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 8,
+  "title": "天からの鉄槌・上級",
+  "flavor": "地震かと思いました。あなたでしたか。",
+  "order": 1148,
+  "requires": [
+    "mineprotocol:c_hammer_strike_fall_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:strike_fall",
+      "count": 60,
+      "text": "ストライクフォールを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 80,
+      "text": "ハンマーで敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_strike_fall",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

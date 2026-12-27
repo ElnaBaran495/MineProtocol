@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_muon_no_nagori",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_muon_no_nagori_pulling_0"
+  }
+}

@@ -1,0 +1,223 @@
+package com.Baran.MineProtocol.weapon;
+
+import com.Baran.MineProtocol.quest.QuestLogic;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Optional;
+
+// スキルを作るときに共通で使う道具（サーバー側）
+public class SkillTools {
+
+    public static final String FX_TAG = "mineprotocol_fx";
+
+    public static long now(ServerPlayer player) {
+        return player.level().getGameTime();
+    }
+
+    // ticks 後に実行する。武器を持ち替えたり倒れたりすると取り消される
+    public static void later(ServerPlayer player, int ticks, Runnable run) {
+        WeaponStates.get(player).tasks.add(new WeaponStates.Task(now(player) + ticks, run));
+    }
+
+    // ---------- プラグ ----------
+
+    public static double power(ServerPlayer player, int skill, double base) {
+        return base * (1.0D + WeaponData.skillBonus(player.getMainHandItem(), skill, true));
+    }
+
+    public static void cooldown(ServerPlayer player, int skill, int ticks) {
+        WeaponStates.State state = WeaponStates.get(player);
+        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * (1.0D - WeaponData.skillBonus(player.getMainHandItem(), skill, false))));
+    }
+
+    // 右クリックのクールタイム。ホットバーのアイテムにも、バニラと同じ白い表示を出す
+    public static boolean startRight(ServerPlayer player, int ticks) {
+        WeaponStates.State state = WeaponStates.get(player);
+        if (!state.ready(state.kind, 4, now(player))) return false;
+        state.setCooldown(state.kind, 4, now(player) + ticks);
+        player.getCooldowns().addCooldown(player.getMainHandItem().getItem(), ticks);
+        return true;
+    }
+
+    // ---------- 当てる ----------
+
+    public static List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
+        return WeaponCombat.targets(player, AABB.ofSize(center, radius * 2, 5.0D, radius * 2)).stream().filter(e -> {
+            double reach = radius + e.getBbWidth() / 2, x = e.getX() - center.x, z = e.getZ() - center.z;
+            return x * x + z * z <= reach * reach;
+        }).toList();
+    }
+
+    // まとめて当てて、クラスクエストに数える。返り値は減らしたHPの合計
+    public static float hitAll(ServerPlayer player, List<LivingEntity> targets, double power, String quest) {
+        float total = 0;
+        int hits = 0;
+        for (LivingEntity e : targets) {
+            float dealt = WeaponCombat.hit(player, e, power);
+            if (dealt < 0) continue;
+            total += dealt;
+            hits++;
+        }
+        if (quest != null) QuestLogic.onWeapon(player, quest, hits);
+        return total;
+    }
+
+    // 見ている場所。敵がいれば敵の足元、いなければブロック、なければ range 先の地面
+    public static Vec3 aim(Player player, double range) {
+        return aim(player, player.getEyePosition(), player.getLookAngle(), range);
+    }
+
+    // クライアントでも、弓の予測円を出すために使う
+    public static Vec3 aim(Player player, Vec3 from, Vec3 look, double range) {
+        Vec3 to = from.add(look.scale(range));
+        Vec3 end = clip(player, from, to);
+        LivingEntity best = null;
+        double dist = Double.MAX_VALUE;
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(1.0D), e -> e != player && e.isAlive())) {
+            Optional<Vec3> hit = e.getBoundingBox().inflate(0.4D).clip(from, end);
+            if (hit.isPresent() && hit.get().distanceToSqr(from) < dist) {
+                best = e;
+                dist = hit.get().distanceToSqr(from);
+            }
+        }
+        if (best != null) return best.position();
+        Vec3 down = clip(player, end.add(0, 0.2D, 0), end.add(0, -12.0D, 0));
+        return down.y > end.y - 11.9D ? down : end;
+    }
+
+    public static Vec3 clip(Player player, Vec3 from, Vec3 to) {
+        return player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+    }
+
+    // 敵を center のほうへ引き寄せる
+    public static void pull(LivingEntity target, Vec3 center, double strength) {
+        if (CrowdControl.isBoss(target)) return;
+        Vec3 to = center.subtract(target.position());
+        double length = to.horizontalDistance();
+        if (length < 1.2D) return;
+        double speed = Math.min(strength, length * 0.25D);
+        target.setDeltaMovement(to.x / length * speed, 0.15D, to.z / length * speed);
+        target.hurtMarked = true;
+    }
+
+    // ---------- 動く ----------
+
+    public static void push(ServerPlayer player, Vec3 motion) {
+        player.setDeltaMovement(motion);
+        player.hurtMarked = true;
+    }
+
+    // 跳んで、着地したら land を実行する。diveAt ティック目から急降下する（0 なら急降下しない）
+    public static void leap(ServerPlayer player, Vec3 motion, int diveAt, Runnable land) {
+        WeaponStates.State state = WeaponStates.get(player);
+        push(player, motion);
+        state.leapStart = now(player);
+        state.diveAt = diveAt;
+        state.onLand = land;
+        state.noFallUntil = now(player) + 100;
+    }
+
+    // 左右に動いている量と、前（＋）後ろ（−）に動いている量
+    public static double sideways(ServerPlayer player) {
+        Vec3 look = WeaponCombat.flatLook(player), move = WeaponStates.get(player).move;
+        return Math.abs(move.x * -look.z + move.z * look.x);
+    }
+
+    public static double forward(ServerPlayer player) {
+        Vec3 look = WeaponCombat.flatLook(player), move = WeaponStates.get(player).move;
+        return move.x * look.x + move.z * look.z;
+    }
+
+    // ---------- 見た目と音 ----------
+
+    // 斧は、右と左を交互に振る
+    public static void swing(ServerPlayer player) {
+        WeaponStates.State state = WeaponStates.get(player);
+        boolean left = state.kind == WeaponKind.AXE && state.leftSwing;
+        state.leftSwing = !state.leftSwing;
+        swing(player, left);
+    }
+
+    public static void swing(ServerPlayer player, boolean left) {
+        player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+    }
+
+    public static void sound(ServerPlayer player, SoundEvent event, float pitch) {
+        sound(player, player.position(), event, 1.0F, pitch);
+    }
+
+    public static void sound(ServerPlayer player, Vec3 pos, SoundEvent event, float volume, float pitch) {
+        player.level().playSound(null, pos.x, pos.y, pos.z, event, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    public static void burst(ServerPlayer player, ParticleOptions particle, Vec3 pos, int count, double spread, double speed) {
+        player.serverLevel().sendParticles(particle, pos.x, pos.y, pos.z, count, spread, spread * 0.6D, spread, speed);
+    }
+
+    public static void ring(ServerPlayer player, ParticleOptions particle, Vec3 center, double radius, double height) {
+        int count = (int) (radius * 8);
+        for (int i = 0; i < count; i++) {
+            Vec3 p = center.add(Vec3.directionFromRotation(0, i * 360.0F / count).scale(radius)).add(0, height, 0);
+            player.serverLevel().sendParticles(particle, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+        }
+    }
+
+    // 円の中いっぱいに粒子を散らす
+    public static void disc(ServerPlayer player, ParticleOptions particle, Vec3 center, double radius, int count, double speed) {
+        for (int i = 0; i < count; i++) {
+            double r = Math.sqrt(player.getRandom().nextDouble()) * radius;
+            Vec3 p = center.add(Vec3.directionFromRotation(0, player.getRandom().nextFloat() * 360.0F).scale(r));
+            // 数を0にすると、粒子が上へまっすぐ昇る
+            player.serverLevel().sendParticles(particle, p.x, p.y + 0.1D, p.z, 0, 0.0D, 1.0D, 0.0D, speed);
+        }
+    }
+
+    // らせんを描きながら昇る光の柱。turn を変えながら何度も呼ぶ
+    public static void spiralUp(ServerPlayer player, ParticleOptions particle, Vec3 center, double radius, double height, float turn) {
+        for (int i = 0; i < 24; i++) {
+            Vec3 p = center.add(Vec3.directionFromRotation(0, turn + i * 30.0F).scale(radius)).add(0, height * i / 24.0D, 0);
+            player.serverLevel().sendParticles(particle, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    // アイテムやブロックの見た目だけを置く。途中でゲームを閉じても残らないように印を付ける（WeaponEvents で消す）
+    public static Entity display(ServerPlayer player, ItemStack stack, Vec3 pos, float width, float height) {
+        Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, player.level());
+        CompoundTag tag = new CompoundTag();
+        tag.put("item", stack.save(new CompoundTag()));
+        CompoundTag shape = new CompoundTag();
+        shape.put("translation", floats(0, 0, 0));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("scale", floats(width, height, width));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        tag.put("transformation", shape);
+        entity.load(tag);
+        entity.setPos(pos);
+        entity.addTag(FX_TAG);
+        player.level().addFreshEntity(entity);
+        return entity;
+    }
+
+    private static ListTag floats(float... values) {
+        ListTag list = new ListTag();
+        for (float v : values) list.add(FloatTag.valueOf(v));
+        return list;
+    }
+}

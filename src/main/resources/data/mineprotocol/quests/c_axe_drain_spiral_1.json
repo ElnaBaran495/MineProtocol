@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "命を奪う渦・初級",
+  "flavor": "斬れば斬るほど、元気になれる技だそうです。少し怖いですね。",
+  "order": 1102,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:drain_spiral",
+      "count": 30,
+      "text": "ドレインスパイラルを敵に30回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_drain_spiral",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

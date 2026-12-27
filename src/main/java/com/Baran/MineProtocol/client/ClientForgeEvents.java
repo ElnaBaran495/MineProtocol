@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.client;
 
+import com.Baran.MineProtocol.client.weapon.SkillScreen;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.OpenImaginePacket;
@@ -21,6 +22,9 @@ public class ClientForgeEvents {
         Minecraft mc = Minecraft.getInstance();
         while (ModKeyBindings.QUEST_LOG.consumeClick()) {
             if (mc.screen == null && mc.player != null) mc.setScreen(new QuestLogScreen());
+        }
+        while (ModKeyBindings.SKILL_INFO.consumeClick()) {
+            if (mc.screen == null && mc.player != null) mc.setScreen(new SkillScreen(mc.player.getMainHandItem()));
         }
         while (ModKeyBindings.IMAGINE.consumeClick()) {
             if (mc.screen == null && mc.player != null) ModNetwork.CHANNEL.sendToServer(new OpenImaginePacket());

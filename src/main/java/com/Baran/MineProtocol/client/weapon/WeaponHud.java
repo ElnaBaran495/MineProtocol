@@ -31,13 +31,43 @@ public class WeaponHud {
         for (int i = 0; i < 4; i++) drawSkill(g, font, weapon.kind(), i, left + i * (ICON + GAP), y);
         gui.leftHeight += ICON + 3;
 
-        if (weapon.kind() == WeaponKind.SWORD) {
-            int barY = screenHeight - gui.leftHeight + 3;
-            boolean broken = ClientWeaponData.broken() > 0;
-            // 割れている間は、直るまでの時間を赤い棒で出す
-            float ratio = broken ? 1.0F - (float) ClientWeaponData.broken() / WeaponStates.BREAK_TICKS : ClientWeaponData.shield() / WeaponStates.MAX_SHIELD;
-            QuestUi.drawBar(g, left, barY, BAR_W, 4, ratio, broken ? 0xFFE04040 : ratio < 0.3F ? 0xFFFFA030 : 0xFF6FB8FF);
-            gui.leftHeight += 8;
+        int barY = screenHeight - gui.leftHeight + 3;
+        float gauge = ClientWeaponData.gauge();
+        switch (weapon.kind()) {
+            case SWORD -> {
+                boolean broken = ClientWeaponData.broken() > 0;
+                // 割れている間は、直るまでの時間を赤い棒で出す
+                float ratio = broken ? 1.0F - (float) ClientWeaponData.broken() / WeaponStates.BREAK_TICKS : gauge / WeaponStates.MAX_SHIELD;
+                QuestUi.drawBar(g, left, barY, BAR_W, 4, ratio, broken ? 0xFFE04040 : ratio < 0.3F ? 0xFFFFA030 : 0xFF6FB8FF);
+            }
+            case AXE -> QuestUi.drawBar(g, left, barY, BAR_W, 4, gauge / 100.0F, gauge >= 100.0F ? 0xFFFF5030 : 0xFFFF9A3C);
+            case BOW -> drawStages(g, left, barY, gauge);
+            case STAFF -> {
+                QuestUi.drawBar(g, left, barY, BAR_W, 4, gauge / WeaponStates.MAX_EP, 0xFF9A7CFF);
+                String text = String.valueOf((int) gauge);
+                g.drawString(font, text, left + BAR_W + 5, barY - 2, 0xFFD8CCFF, true);
+            }
+            case HAMMER -> drawMarks(g, left, barY, Math.max(WeaponStates.MAX_CARTRIDGE, (int) gauge), (int) gauge, 5, 0xFFFFC24A);
+            case SPEAR -> drawMarks(g, left, barY, 3, (int) gauge, 12, 0xFF7FE8FF);
+        }
+        gui.leftHeight += 8;
+    }
+
+    // 弓の回復ゲージ：段階が3つ。1段階目は最初から使える
+    private static void drawStages(GuiGraphics g, int x, int y, float gauge) {
+        int w = (BAR_W - 8) / 3;
+        for (int i = 0; i < 3; i++) {
+            float ratio = i == 0 ? 1.0F : Math.max(0.0F, Math.min(1.0F, (gauge - (i - 1) * 50.0F) / 50.0F));
+            QuestUi.drawBar(g, x + i * (w + 4), y, w, 4, ratio, ratio >= 1.0F ? 0xFF6BE88A : 0xFF3F8F58);
+        }
+    }
+
+    // ハンマーの弾と、槍の刻印。残っているぶんだけ光る
+    private static void drawMarks(GuiGraphics g, int x, int y, int max, int count, int w, int color) {
+        for (int i = 0; i < max; i++) {
+            int mx = x + i * (w + 2);
+            g.fill(mx - 1, y - 1, mx + w + 1, y + 6, 0xC0201A28);
+            g.fill(mx, y, mx + w, y + 5, i < count ? color : 0xFF3A3444);
         }
     }
 
@@ -45,6 +75,9 @@ public class WeaponHud {
         g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, 0xC0201A28);
         g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + kind.skills[skill] + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
         int remain = ClientWeaponData.cooldown(skill);
+        // EPやカートリッジが足りないとき、盾が割れているときは暗くする
+        boolean lack = kind.cost(skill) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0;
+        if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (remain > 0) {

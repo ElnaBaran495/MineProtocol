@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "嵐の連撃・中級",
+  "flavor": "手を止めなければ、コンボはどんどん溜まります。",
+  "order": 1105,
+  "requires": [
+    "mineprotocol:c_axe_storm_rush_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:storm_rush",
+      "count": 100,
+      "text": "ストームラッシュを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 30,
+      "text": "斧で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_storm_rush",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

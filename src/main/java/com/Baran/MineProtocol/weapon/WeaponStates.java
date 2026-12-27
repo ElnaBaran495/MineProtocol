@@ -5,12 +5,17 @@ import com.Baran.MineProtocol.network.WeaponStatePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -20,6 +25,8 @@ public class WeaponStates {
 
     public static final float MAX_SHIELD = 100.0F;
     public static final int BREAK_TICKS = 160;
+    public static final int MAX_CARTRIDGE = 10;
+    public static final float MAX_EP = 100.0F;
     private static final int REGEN_WAIT = 40;
     private static final float REGEN = MAX_SHIELD / 160.0F;
 
@@ -34,10 +41,56 @@ public class WeaponStates {
         public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
         public final Set<Integer> chargeHit = new HashSet<>();
         public boolean dirty = true;
+
+        // ---------- どの武器でも使うもの ----------
+        public WeaponKind kind;            // 今持っている武器種（持ち替えたら、途中のスキルは止まる）
+        public final List<Task> tasks = new ArrayList<>();
+        public final List<WeaponShot> shots = new ArrayList<>();
+        public final List<Entity> fx = new ArrayList<>();   // 置いてある見た目だけの物（持ち替えたら消す）
+        public Vec3 lastPos = Vec3.ZERO, move = Vec3.ZERO;   // 1ティック前からの動き（左右・後ろに動いているかを見る）
+        public long rootUntil;             // この時刻まで動けない
+        public int holding = -1;           // ためている（押し続けている）スキル
+        public long holdStart;
+        public int chain;                  // 左クリックの連続攻撃が何段目か
+        public long chainAt;
+        public float meleeMult = 1.0F;
+        public Runnable onLand;            // 跳んだあと、着地したときにすること
+        public long leapStart;
+        public int diveAt;
+        public long noFallUntil;
+        public long armorUntil;            // スーパーアーマー（ノックバックを受けない）
+        public long combatAt = -1000;
+        public long primaryReady;
+        public boolean primaryQueued;      // 次の弾を撃つ予約（早く押しすぎたとき）
+        public boolean leftSwing;          // 斧：次は左の斧を振る
+        public boolean skillDraw;          // 弓：スキルで引いている（離しても普通の矢は出ない）
+        public long lastUse;
+
+        // ---------- 武器ごとのゲージ ----------
+        public float combo;                // 斧：0〜100
+        public long comboAt;
+        public float comboGain = 5.0F;
+        public long warCryUntil;
+        public float heal;                 // 弓：0〜100
+        public long healAt;
+        public long concentrateUntil;      // 杖：コンセントレイトが終わる時刻
+        public float ep = -1.0F;           // 杖（-1 は、まだ持ったことがない）
+        public int cartridge = MAX_CARTRIDGE;   // ハンマー
+        public boolean reloaded;
+        public long swingReady;            // ハンマー：次に全力で振れる時刻
+        public long rockUntil;
+        public float rockLeft;
+        public LivingEntity link;          // グラビティドライブやリープショットで、続きを当てる相手
+        public long linkUntil;
+        public boolean thrown;             // 今の空中で、もう槍を投げたか
+        public int marks;                  // 槍：最後に当てた敵の刻印
+        public long marksUntil;
+        public boolean gaugeDirty;
+
         private final Map<WeaponKind, long[]> cooldowns = new EnumMap<>(WeaponKind.class);
 
         public long[] cooldowns(WeaponKind kind) {
-            return cooldowns.computeIfAbsent(kind, k -> new long[4]);
+            return cooldowns.computeIfAbsent(kind, k -> new long[5]);
         }
 
         public boolean ready(WeaponKind kind, int skill, long now) {
@@ -49,9 +102,25 @@ public class WeaponStates {
             dirty = true;
         }
 
+        // 今の武器のゲージの値
+        public float gauge(WeaponKind kind, long now) {
+            return switch (kind) {
+                case SWORD -> shield;
+                case AXE -> combo;
+                case BOW -> heal;
+                case STAFF -> Math.max(0, ep);
+                case HAMMER -> cartridge;
+                case SPEAR -> now < marksUntil ? marks : 0;
+            };
+        }
+
         public boolean broken() {
             return breakUntil != 0;
         }
+    }
+
+    // 決まった時刻にすること
+    public record Task(long at, Runnable run) {
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -106,20 +175,22 @@ public class WeaponStates {
             if (player.isUsingItem() && player.getUseItem().getItem() instanceof SwordWeaponItem) state.lastGuard = now;
             if (state.shield < MAX_SHIELD && now - state.lastGuard >= REGEN_WAIT) {
                 state.shield = Math.min(MAX_SHIELD, state.shield + REGEN);
-                state.dirty = true;
+                state.gaugeDirty = true;
             }
         }
     }
 
     public static void syncIfDirty(ServerPlayer player, State state) {
-        if (!state.dirty) return;
+        // 少しずつ変わるゲージは、4ティックに1回だけ送る
+        if (!state.dirty && !(state.gaugeDirty && player.tickCount % 4 == 0)) return;
         state.dirty = false;
+        state.gaugeDirty = false;
         long now = player.level().getGameTime();
         WeaponKind kind = player.getMainHandItem().getItem() instanceof WeaponItem w ? w.kind() : WeaponKind.SWORD;
         int[] cooldowns = new int[4];
         for (int i = 0; i < 4; i++) cooldowns[i] = remain(state.cooldowns(kind)[i], now);
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WeaponStatePacket(state.shield, remain(state.breakUntil, now),
-                remain(state.counterUntil, now), remain(state.rampartUntil, now), cooldowns));
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WeaponStatePacket(state.gauge(kind, now), remain(state.breakUntil, now),
+                remain(state.counterUntil, now), remain(Math.max(state.rampartUntil, state.rootUntil), now), cooldowns));
     }
 
     private static int remain(long until, long now) {

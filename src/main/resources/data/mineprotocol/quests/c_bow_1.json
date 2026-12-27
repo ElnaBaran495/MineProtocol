@@ -1,0 +1,21 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "弓の手ほどき",
+  "flavor": "矢はいりません。左クリックで引いて、離すだけです。",
+  "order": 1113,
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 10,
+      "text": "弓で敵を10体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 15
+    }
+  ]
+}

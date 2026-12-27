@@ -12,25 +12,36 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.entity.PartEntity;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
@@ -53,6 +64,8 @@ public class WeaponEvents {
             state.dirty = true;
         }
         WeaponStates.tick(player, state);
+        WeaponSkills.tick(player, state);
+        WeaponBuffs.tick(player, state);
         WeaponStates.syncIfDirty(player, state);
 
         if (player.tickCount % 5 == 0) limitHotbar(player);
@@ -95,10 +108,17 @@ public class WeaponEvents {
 
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (weapon(event.getEntity()) != null && WeaponCombat.isProtected(event.getTarget())) event.setCanceled(true);
+        WeaponItem weapon = weapon(event.getEntity());
+        if (weapon == null) return;
+        // 弓と杖は殴れない（左クリックは撃つ操作になる）
+        if (weapon.kind().ranged() || WeaponCombat.isProtected(event.getTarget())) {
+            event.setCanceled(true);
+        } else if (event.getEntity() instanceof ServerPlayer player) {
+            WeaponSkills.melee(player, WeaponStates.get(player), weapon.kind(), event.getTarget());
+        }
     }
 
-    // 強襲攻撃：3ブロック以上落ちながら当てると2倍。剣は3秒拘束する
+    // 強襲攻撃：3ブロック以上落ちながら当てると2倍。剣は3秒拘束、斧は回復、ハンマーは10秒遅くする、槍は刻印を1つ多く付ける
     @SubscribeEvent
     public static void onCritical(CriticalHitEvent event) {
         Player player = event.getEntity();
@@ -106,17 +126,95 @@ public class WeaponEvents {
         if (!(event.getTarget() instanceof LivingEntity target)) return;
         event.setResult(Event.Result.ALLOW);
         event.setDamageModifier(2.0F);
-        if (player instanceof ServerPlayer && weapon(player).kind() == WeaponKind.SWORD) {
-            CrowdControl.apply(target, CrowdControl.Type.BIND, 60);
+        if (!(player instanceof ServerPlayer server)) return;
+        switch (weapon(player).kind()) {
+            case SWORD -> CrowdControl.apply(target, CrowdControl.Type.BIND, 60);
+            case AXE -> player.heal(WeaponCombat.attack(player, 2.0D) * 0.1F);
+            case HAMMER -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
+            case SPEAR -> SpearSkills.addMark(server, target);
+            default -> {
+            }
         }
     }
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
+        LivingEntity target = event.getEntity();
+        event.setAmount(WeaponCombat.buffs(source.getEntity(), target, event.getAmount()));
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)) return;
         WeaponItem weapon = weapon(player);
-        if (weapon != null) event.setAmount(WeaponCombat.onHit(player, weapon.series(), event.getEntity(), event.getAmount()));
+        if (weapon == null) return;
+        WeaponStates.State state = WeaponStates.get(player);
+        long now = player.level().getGameTime();
+        boolean normal = !WeaponCombat.skill;
+        state.combatAt = now;
+        if (normal) event.setAmount(event.getAmount() * state.meleeMult);
+        if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state));
+        float amount = event.getAmount();
+        event.setAmount(WeaponCombat.onHit(player, weapon.series(), target, amount));
+        // 雷の追加効果で当たった分は、コンボや刻印に数えない
+        if (WeaponCombat.isChaining()) return;
+        switch (weapon.kind()) {
+            case AXE -> {
+                if (!AxeSkills.weak(player)) AxeSkills.addCombo(state, now);
+            }
+            case BOW -> BowSkills.addHeal(player, state, amount, now);
+            case SPEAR -> {
+                if (normal) SpearSkills.addMark(player, target);
+            }
+            default -> {
+            }
+        }
+    }
+
+    // 武器を持っているプレイヤーが受けるダメージ
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onPlayerHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || weapon(player) == null) return;
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        WeaponStates.State state = WeaponStates.get(player);
+        long now = player.level().getGameTime();
+        state.combatAt = now;
+        if (weapon(player).kind() == WeaponKind.AXE) {
+            event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? 0.9F : 1.0F));
+        }
+        if (weapon(player).kind() == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
+    }
+
+    // 何回も当てるスキルでは敵を押さない。スーパーアーマーの間は自分が押されない
+    @SubscribeEvent
+    public static void onKnockBack(LivingKnockBackEvent event) {
+        if (WeaponCombat.noKnockback) event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player && player.level().getGameTime() < WeaponStates.get(player).armorUntil) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.level().getGameTime() <= WeaponStates.get(player).noFallUntil) event.setCanceled(true);
+    }
+
+    // 弓の矢が当たったとき。ダメージはこちらで計算し、矢は消す
+    @SubscribeEvent
+    public static void onArrowImpact(ProjectileImpactEvent event) {
+        if (!(event.getEntity() instanceof AbstractArrow arrow) || arrow.level().isClientSide || !arrow.getPersistentData().contains(BowSkills.DAMAGE)) return;
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit)) {
+            if (event.getRayTraceResult().getType() == HitResult.Type.BLOCK) {
+                arrow.level().playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 0.5F, 1.2F);
+                event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
+            }
+            return;
+        }
+        Entity entity = hit.getEntity() instanceof PartEntity<?> part ? part.getParent() : hit.getEntity();
+        if (!(entity instanceof LivingEntity target)) return;
+        // 見た目だけの矢と、当ててはいけない相手は通り抜ける
+        if (!(arrow.getOwner() instanceof ServerPlayer player) || arrow.getPersistentData().getFloat(BowSkills.DAMAGE) <= 0
+                || !(arrow.getPersistentData().getBoolean(BowSkills.STRIKE) ? WeaponCombat.canHit(player, target) : WeaponCombat.canStrike(player, target))) {
+            event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+            return;
+        }
+        BowSkills.onArrowHit(player, arrow, target);
+        event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
     }
 
     // ---------- 守る側 ----------
@@ -156,33 +254,46 @@ public class WeaponEvents {
         QuestLogic.onWeapon(player, "sword_guard", 1);
     }
 
-    // 剣を持っている間は、左手の物を使えない（盾で隠れているため）
+    // 剣と斧を持っている間は、左手の物を使えない（盾や2本目の斧で隠れているため）
+    private static boolean hidesOffhand(Player player) {
+        return weapon(player) != null && (weapon(player).kind() == WeaponKind.SWORD || weapon(player).kind() == WeaponKind.AXE);
+    }
+
     @SubscribeEvent
     public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() == InteractionHand.OFF_HAND && event.getEntity().getMainHandItem().getItem() instanceof SwordWeaponItem) event.setCanceled(true);
+        if (event.getHand() == InteractionHand.OFF_HAND && hidesOffhand(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getHand() == InteractionHand.OFF_HAND && event.getEntity().getMainHandItem().getItem() instanceof SwordWeaponItem) event.setCanceled(true);
+        if (event.getHand() == InteractionHand.OFF_HAND && hidesOffhand(event.getEntity())) event.setCanceled(true);
     }
 
     // ---------- スタンと拘束 ----------
 
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        if (!event.getEntity().level().isClientSide) CrowdControl.tick(event.getEntity());
+        if (event.getEntity().level().isClientSide) return;
+        CrowdControl.tick(event.getEntity());
+        SpearSkills.tickMarks(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
+        // スキルの見た目だけの物が、ゲームを閉じたときに残っていたら消す
+        if (!event.getLevel().isClientSide && event.loadedFromDisk() && event.getEntity().getTags().contains(SkillTools.FX_TAG)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!event.getLevel().isClientSide && event.getEntity() instanceof Projectile projectile
                 && CrowdControl.isStunned(projectile.getOwner())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide) CrowdControl.forget(event.getEntity());
+        if (event.getLevel().isClientSide) return;
+        CrowdControl.forget(event.getEntity());
+        SpearSkills.forget(event.getEntity());
     }
 
     // ---------- 読み込みと同期 ----------
@@ -212,6 +323,7 @@ public class WeaponEvents {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        WeaponSkills.reset(WeaponStates.get(event.getEntity()));
         WeaponStates.remove(event.getEntity());
     }
 }

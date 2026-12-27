@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "戦いの雄叫び・初級",
+  "flavor": "大きな声を出すのは、恥ずかしくありませんよ。さあ！",
+  "order": 1103,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:war_cry",
+      "count": 3,
+      "text": "ウォークライを3回使う"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_war_cry",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

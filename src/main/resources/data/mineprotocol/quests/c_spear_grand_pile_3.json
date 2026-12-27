@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "大地の杭・上級",
+  "flavor": "地面のほうが、かわいそうになってきました。",
+  "order": 1163,
+  "requires": [
+    "mineprotocol:c_spear_grand_pile_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:grand_pile",
+      "count": 80,
+      "text": "グランドパイルを敵に80回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 80,
+      "text": "槍で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_grand_pile",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

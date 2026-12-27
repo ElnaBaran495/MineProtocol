@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "貫く衝撃・初級",
+  "flavor": "一本の矢で、まとめて貫けるそうです。並んでくれるといいですね。",
+  "order": 1116,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shock_wave",
+      "count": 10,
+      "text": "ショックウェーブを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shock_wave",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

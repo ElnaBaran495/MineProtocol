@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "貫く衝撃・上級",
+  "flavor": "あなたの矢は、もう誰にも止められませんね。",
+  "order": 1124,
+  "requires": [
+    "mineprotocol:c_bow_shock_wave_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shock_wave",
+      "count": 100,
+      "text": "ショックウェーブを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 80,
+      "text": "弓で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shock_wave",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

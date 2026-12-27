@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "岩の体・上級",
+  "flavor": "岩よりかたいと、評判ですよ。",
+  "order": 1149,
+  "requires": [
+    "mineprotocol:c_hammer_rock_body_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rock_body",
+      "count": 60,
+      "text": "ロックボディで攻撃を60回防ぐ"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 100,
+      "text": "ハンマーで敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rock_body",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

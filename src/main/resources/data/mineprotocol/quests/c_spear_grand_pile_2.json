@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "大地の杭・中級",
+  "flavor": "刻印を溜めてから使うと、すごいことになります。",
+  "order": 1159,
+  "requires": [
+    "mineprotocol:c_spear_grand_pile_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:grand_pile",
+      "count": 30,
+      "text": "グランドパイルを敵に30回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 30,
+      "text": "槍で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_grand_pile",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

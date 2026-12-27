@@ -1,11 +1,13 @@
 package com.Baran.MineProtocol.client;
 
+import com.Baran.MineProtocol.client.weapon.ClientWeaponData;
 import com.Baran.MineProtocol.client.weapon.RenseigiRenderer;
 import com.Baran.MineProtocol.client.weapon.ShieldRender;
 import com.Baran.MineProtocol.client.weapon.WeaponHud;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
 import com.Baran.MineProtocol.weapon.PlugItem;
 import com.Baran.MineProtocol.weapon.WeaponDefs;
+import com.Baran.MineProtocol.weapon.WeaponKind;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import com.Baran.MineProtocol.entity.ModEntities;
@@ -18,6 +20,7 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.registries.RegistryObject;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -44,6 +47,7 @@ public class ModClientEvents {
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ModKeyBindings.QUEST_LOG);
         event.register(ModKeyBindings.IMAGINE);
+        event.register(ModKeyBindings.SKILL_INFO);
         for (KeyMapping skill : ModKeyBindings.SKILLS) event.register(skill);
     }
 
@@ -71,17 +75,20 @@ public class ModClientEvents {
             MenuScreens.register(ModMenus.IMAGINE.get(), ImagineScreen::new);
             ShieldRender.registerProperties();
 
-            ItemProperties.register(MineProtocolItems.DRAGON_BOW.get(),
-                    new ResourceLocation("pull"),
-                    (stack, level, entity, seed) -> {
-                        if (entity == null || entity.getUseItem() != stack) return 0.0F;
-                        return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
-                    });
+            for (RegistryObject<Item> bow : WeaponDefs.WEAPONS.get(WeaponKind.BOW).values()) {
+                ItemProperties.register(bow.get(),
+                        new ResourceLocation("pull"),
+                        (stack, level, entity, seed) -> {
+                            if (entity == null || entity.getUseItem() != stack) return 0.0F;
+                            return (stack.getUseDuration() - entity.getUseItemRemainingTicks())
+                                    / (ClientWeaponData.skillDraw && entity instanceof LocalPlayer ? 8.0F : 20.0F);
+                        });
 
-            ItemProperties.register(MineProtocolItems.DRAGON_BOW.get(),
-                    new ResourceLocation("pulling"),
-                    (stack, level, entity, seed) ->
-                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                ItemProperties.register(bow.get(),
+                        new ResourceLocation("pulling"),
+                        (stack, level, entity, seed) ->
+                                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
 
             ItemProperties.register(MineProtocolItems.ASTERIA_FISHING_ROD.get(),
                     new ResourceLocation("cast"),

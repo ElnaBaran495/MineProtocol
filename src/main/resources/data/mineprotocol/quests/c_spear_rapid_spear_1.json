@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "連なる突き・初級",
+  "flavor": "数えきれないほど突く技です。数は私が数えますね。",
+  "order": 1153,
+  "requires": [
+    "mineprotocol:c_spear_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rapid_spear",
+      "count": 25,
+      "text": "ラピッドスピアを敵に25回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rapid_spear",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

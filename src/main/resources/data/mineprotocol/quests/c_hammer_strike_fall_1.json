@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "天からの鉄槌・初級",
+  "flavor": "高く跳んで、思いきり落ちるだけ。簡単でしょう？",
+  "order": 1140,
+  "requires": [
+    "mineprotocol:c_hammer_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:strike_fall",
+      "count": 5,
+      "text": "ストライクフォールを敵に5回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_strike_fall",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

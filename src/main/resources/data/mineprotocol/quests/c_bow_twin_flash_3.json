@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "二つの閃光・上級",
+  "flavor": "あなたがいるだけで、みなさんの戦いが楽になるんです。",
+  "order": 1125,
+  "requires": [
+    "mineprotocol:c_bow_twin_flash_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:twin_flash",
+      "count": 60,
+      "text": "ツインフラッシュを敵60体に当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 100,
+      "text": "弓で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_twin_flash",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

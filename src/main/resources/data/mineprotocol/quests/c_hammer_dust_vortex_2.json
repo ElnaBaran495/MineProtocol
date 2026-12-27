@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "砂塵の渦・中級",
+  "flavor": "敵が集まってくるので、まとめて倒せます。",
+  "order": 1146,
+  "requires": [
+    "mineprotocol:c_hammer_dust_vortex_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:dust_vortex",
+      "count": 60,
+      "text": "ダストボルテックスを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 30,
+      "text": "ハンマーで敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_dust_vortex",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

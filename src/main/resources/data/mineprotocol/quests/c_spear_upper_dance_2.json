@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "舞い上がる槍・中級",
+  "flavor": "打ち上げた敵には、追いかけて一撃を。",
+  "order": 1158,
+  "requires": [
+    "mineprotocol:c_spear_upper_dance_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:upper_dance",
+      "count": 60,
+      "text": "アッパーダンスを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 40,
+      "text": "槍で敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_upper_dance",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

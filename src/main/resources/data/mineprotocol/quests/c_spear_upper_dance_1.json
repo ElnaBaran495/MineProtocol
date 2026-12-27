@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "舞い上がる槍・初級",
+  "flavor": "踊るように突き上げる技です。楽しそうですね。",
+  "order": 1154,
+  "requires": [
+    "mineprotocol:c_spear_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:upper_dance",
+      "count": 15,
+      "text": "アッパーダンスを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_upper_dance",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

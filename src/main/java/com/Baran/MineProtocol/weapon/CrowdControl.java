@@ -50,6 +50,10 @@ public class CrowdControl {
         return true;
     }
 
+    public static boolean isBoss(Entity entity) {
+        return BOSSES.contains(entity.getType());
+    }
+
     public static boolean isStunned(Entity entity) {
         if (entity == null || HELD.isEmpty()) return false;
         Hold hold = HELD.get(entity.getUUID());

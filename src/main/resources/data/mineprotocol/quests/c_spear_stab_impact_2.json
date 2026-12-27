@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "貫く一突き・中級",
+  "flavor": "一度当てるだけで、刻印も付きますよ。",
+  "order": 1160,
+  "requires": [
+    "mineprotocol:c_spear_stab_impact_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:stab_impact",
+      "count": 40,
+      "text": "スタブインパクトを敵に40回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 30,
+      "text": "槍で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_stab_impact",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

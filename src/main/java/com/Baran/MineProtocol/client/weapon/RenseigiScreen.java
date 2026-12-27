@@ -30,6 +30,7 @@ public class RenseigiScreen extends Screen {
     private final BlockPos pos;
     private boolean plugTab;
     private WeaponSeries selected = WeaponSeries.ADVENTURERS;
+    private WeaponKind kind = WeaponKind.SWORD;
     private int scroll;
     private int left, top;
     private QuestUi.QuestButton craftButton;
@@ -45,7 +46,7 @@ public class RenseigiScreen extends Screen {
         top = (height - PANEL_H) / 2;
         craftButton = addRenderableWidget(new QuestUi.QuestButton(left + PANEL_W - 98, top + PANEL_H - 24, 90, 18,
                 Component.translatable("weapon.mineprotocol.ui.craft"),
-                b -> send(RenseigiActionPacket.Action.CRAFT, WeaponKind.SWORD.ordinal(), selected.ordinal())));
+                b -> send(RenseigiActionPacket.Action.CRAFT, kind.ordinal(), selected.ordinal())));
         updateButton();
     }
 
@@ -110,15 +111,27 @@ public class RenseigiScreen extends Screen {
 
     // ---------- 武器を作る ----------
 
+    private int kindX(WeaponKind k) {
+        return left + 14 + TAB_W * 2 + k.ordinal() * 22;
+    }
+
     private ItemStack renderCraft(GuiGraphics g, int mouseX, int mouseY) {
         int listX = left + 6, listY = top + LIST_Y;
         ItemStack hovered = ItemStack.EMPTY;
+        // 武器種を選ぶボタン
+        for (WeaponKind k : WeaponKind.values()) {
+            int kx = kindX(k), ky = top + 25;
+            g.fill(kx, ky, kx + 20, ky + 18, k == kind ? 0xF04A3A5E : 0xC0201A28);
+            g.fill(kx, ky + 17, kx + 20, ky + 18, k == kind ? QuestUi.GOLD : 0x60E6C36A);
+            g.renderItem(new ItemStack(WeaponDefs.weapon(k, selected)), kx + 2, ky);
+            if (inside(mouseX, mouseY, kx, ky, 20, 18)) hovered = new ItemStack(WeaponDefs.weapon(k, selected));
+        }
         g.fill(listX - 1, listY - 1, listX + LIST_W + 1, listY + WeaponSeries.values().length * ROW_H, 0x50000000);
         for (WeaponSeries series : WeaponSeries.values()) {
             int y = listY + series.ordinal() * ROW_H;
             WeaponRecipe recipe = ClientWeaponData.recipe(series);
             boolean can = recipe != null && ClientQuestData.rank() >= recipe.rank();
-            ItemStack stack = new ItemStack(WeaponDefs.weapon(WeaponKind.SWORD, series));
+            ItemStack stack = new ItemStack(WeaponDefs.weapon(kind, series));
             QuestUi.drawRow(g, font, listX, y, LIST_W, ROW_H - 1, "", can ? series.color : 0xFF555555, series == selected,
                     inside(mouseX, mouseY, listX, y, LIST_W, ROW_H - 1), QuestUi.TEXT);
             g.renderItem(stack, listX + 4, y);
@@ -127,13 +140,13 @@ public class RenseigiScreen extends Screen {
         }
 
         int x = left + LIST_W + 18, y = top + LIST_Y, w = PANEL_W - LIST_W - 26;
-        ItemStack result = new ItemStack(WeaponDefs.weapon(WeaponKind.SWORD, selected));
+        ItemStack result = new ItemStack(WeaponDefs.weapon(kind, selected));
         g.fill(x - 1, y - 1, x + 17, y + 17, 0x60000000);
         g.renderItem(result, x, y);
         g.drawString(font, QuestUi.fit(font, result.getItem().getDescription().getString(), w - 22), x + 22, y + 1, QuestUi.GOLD, true);
         g.drawString(font, selected.displayName(), x + 22, y + 11, QuestUi.TEXT_DIM, false);
         y += 24;
-        g.drawString(font, Component.translatable("weapon.mineprotocol.ui.attack", String.valueOf(WeaponKind.SWORD.attack(selected))), x, y, QuestUi.TEXT, false);
+        g.drawString(font, Component.translatable("weapon.mineprotocol.ui.attack", String.valueOf(kind.attack(selected))), x, y, QuestUi.TEXT, false);
         g.drawString(font, Component.translatable("weapon.mineprotocol.tooltip.element", selected.element.displayName()), x + 80, y, QuestUi.TEXT, false);
         y += 12;
         g.drawString(font, Component.translatable("weapon.mineprotocol.ui.odds"), x, y, QuestUi.HEADER, false);
@@ -249,6 +262,14 @@ public class RenseigiScreen extends Screen {
             plugTab = true;
             updateButton();
             return true;
+        }
+        if (!plugTab) {
+            for (WeaponKind k : WeaponKind.values()) {
+                if (!inside(mouseX, mouseY, kindX(k), top + 25, 20, 18)) continue;
+                kind = k;
+                updateButton();
+                return true;
+            }
         }
         int listX = left + 6, listY = top + LIST_Y;
         if (inside(mouseX, mouseY, listX, listY, LIST_W, 10 * ROW_H)) {

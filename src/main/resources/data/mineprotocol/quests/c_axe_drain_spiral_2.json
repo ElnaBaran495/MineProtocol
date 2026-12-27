@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "命を奪う渦・中級",
+  "flavor": "押している間、回り続けられますよ。目を回さないでくださいね。",
+  "order": 1106,
+  "requires": [
+    "mineprotocol:c_axe_drain_spiral_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:drain_spiral",
+      "count": 120,
+      "text": "ドレインスパイラルを敵に120回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 40,
+      "text": "斧で敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_drain_spiral",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

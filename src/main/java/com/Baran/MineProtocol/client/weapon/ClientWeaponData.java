@@ -14,18 +14,20 @@ import java.util.Map;
 // サーバーから届いたゲージ・クールタイム・レシピ。残り時間は毎ティック自分で減らす
 public class ClientWeaponData {
 
-    private static float shield = WeaponStates.MAX_SHIELD;
-    private static int broken, counter, rampart;
+    private static float gauge;
+    private static int broken, counter, root;
+    // 弓：スキルで引いている間は、引く動きを速くする
+    public static boolean skillDraw;
     private static final int[] cooldowns = new int[4];
     private static final int[] cooldownMax = new int[4];
     private static Map<WeaponSeries, WeaponRecipe> recipes = Map.of();
     private static int[] pity = new int[WeaponSeries.values().length];
 
     public static void setState(WeaponStatePacket msg) {
-        shield = msg.shield();
+        gauge = msg.gauge();
         broken = msg.broken();
         counter = msg.counter();
-        rampart = msg.rampart();
+        root = msg.root();
         for (int i = 0; i < 4; i++) {
             int value = msg.cooldowns()[i];
             // 残りが増えたら新しく使ったということなので、全体の長さとして覚える
@@ -50,20 +52,21 @@ public class ClientWeaponData {
     public static void tick() {
         if (broken > 0 && --broken == 0) WeaponStates.clientBroken = false;
         if (counter > 0) counter--;
-        if (rampart > 0) rampart--;
+        if (root > 0) root--;
         for (int i = 0; i < 4; i++) if (cooldowns[i] > 0) cooldowns[i]--;
     }
 
     public static void clear() {
-        shield = WeaponStates.MAX_SHIELD;
-        broken = counter = rampart = 0;
+        gauge = 0;
+        broken = counter = root = 0;
         for (int i = 0; i < 4; i++) cooldowns[i] = cooldownMax[i] = 0;
         WeaponStates.clientBroken = false;
         recipes = Map.of();
     }
 
-    public static float shield() {
-        return shield;
+    // 今持っている武器のゲージ（剣は盾、斧はコンボ、弓は回復、杖はEP、ハンマーはカートリッジ、槍は刻印）
+    public static float gauge() {
+        return gauge;
     }
 
     public static int broken() {
@@ -78,8 +81,9 @@ public class ClientWeaponData {
         counter = 0;
     }
 
-    public static boolean rampart() {
-        return rampart > 0;
+    // 動けない時間（ランパート）
+    public static boolean rooted() {
+        return root > 0;
     }
 
     public static int cooldown(int skill) {

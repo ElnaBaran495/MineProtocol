@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "引き寄せる玉・上級",
+  "flavor": "あなたからは、誰も逃げられませんね。",
+  "order": 1151,
+  "requires": [
+    "mineprotocol:c_hammer_gravity_drive_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:gravity_drive",
+      "count": 60,
+      "text": "グラビティドライブを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 100,
+      "text": "ハンマーで敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_gravity_drive",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

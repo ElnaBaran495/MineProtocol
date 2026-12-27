@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "二つの閃光・中級",
+  "flavor": "仲間と一緒に使うと、もっと便利ですよ。",
+  "order": 1121,
+  "requires": [
+    "mineprotocol:c_bow_twin_flash_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:twin_flash",
+      "count": 25,
+      "text": "ツインフラッシュを敵25体に当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 30,
+      "text": "弓で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_twin_flash",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

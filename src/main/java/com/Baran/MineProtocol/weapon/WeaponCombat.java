@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
@@ -28,7 +29,14 @@ public class WeaponCombat {
     private static final int ELEMENT_COOLDOWN = 100;
     private static final String ELEMENT_KEY = "MineProtocolElement";
     private static final String EARTH_KEY = "MineProtocolEarth";
+    public static final String ATTACK_UP = "MineProtocolAttackUp", WEAK_POINT = "MineProtocolWeak";
     private static boolean chaining;
+    // スキルで当てている間は true。通常攻撃の倍率と、ノックバックを重ねないために使う
+    public static boolean skill, noKnockback;
+
+    public static boolean isChaining() {
+        return chaining;
+    }
 
     // 武器の攻撃を当てない相手：ほかのプレイヤー、村人、NPC、飼っている動物
     public static boolean isProtected(Entity target) {
@@ -41,6 +49,11 @@ public class WeaponCombat {
     public static boolean canHit(Player player, LivingEntity target) {
         if (target == player || !target.isAlive() || target instanceof ArmorStand || isProtected(target)) return false;
         return target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player;
+    }
+
+    // 通常攻撃が当たる相手：守られている相手以外
+    public static boolean canStrike(Player player, LivingEntity target) {
+        return target != player && target.isAlive() && !(target instanceof ArmorStand) && !isProtected(target);
     }
 
     public static List<LivingEntity> targets(Player player, AABB area) {
@@ -64,7 +77,47 @@ public class WeaponCombat {
     // power は攻撃力に対する倍率（150% なら 1.5）。連続で当たるように無敵時間を消してから当てる
     public static boolean skillHit(ServerPlayer player, LivingEntity target, double power) {
         target.invulnerableTime = 0;
-        return target.hurt(player.damageSources().playerAttack(player), (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * power));
+        skill = true;
+        try {
+            return target.hurt(player.damageSources().playerAttack(player), attack(player, power));
+        } finally {
+            skill = false;
+        }
+    }
+
+    public static float attack(Player player, double power) {
+        return (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * power);
+    }
+
+    // 剣以外のスキル。何回も当てるので、敵を押さない。返り値は実際に減らしたHP（当たらなければ -1）
+    public static float hit(ServerPlayer player, LivingEntity target, double power) {
+        return deal(player, target, attack(player, power));
+    }
+
+    public static float deal(ServerPlayer player, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        float before = target.getHealth() + target.getAbsorptionAmount();
+        skill = noKnockback = true;
+        try {
+            if (!target.hurt(player.damageSources().playerAttack(player), amount)) return -1.0F;
+        } finally {
+            skill = noKnockback = false;
+        }
+        return Math.max(0.0F, before - target.getHealth() - target.getAbsorptionAmount());
+    }
+
+    // 味方：プレイヤー、飼っている動物、村人、NPC、ゴーレム
+    public static List<LivingEntity> allies(ServerPlayer player, Vec3 center, double radius) {
+        return player.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(center, radius * 2, 4.0D, radius * 2),
+                e -> e.isAlive() && (isProtected(e) || e instanceof AbstractGolem && !(e instanceof Enemy)));
+    }
+
+    // ツインフラッシュの効果：味方の与ダメージ+10%、敵の被ダメージ+10%
+    public static float buffs(Entity attacker, LivingEntity target, float amount) {
+        long now = target.level().getGameTime();
+        if (attacker != null && attacker.getPersistentData().getLong(ATTACK_UP) > now) amount *= 1.1F;
+        if (target.getPersistentData().getLong(WEAK_POINT) > now) amount *= 1.1F;
+        return amount;
     }
 
     // 武器で当てたときのダメージを直し、属性の追加効果を出す。同じ敵には5秒に1回
@@ -112,8 +165,10 @@ public class WeaponCombat {
         }
         chaining = true;
         try {
+            skill = true;
             next.hurt(player.damageSources().playerAttack(player), damage);
         } finally {
+            skill = false;
             chaining = false;
         }
     }

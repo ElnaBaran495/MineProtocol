@@ -35,7 +35,27 @@ public enum PlugType {
     SHIELD_CHARGE("shield_charge", WeaponKind.SWORD, 0, true),
     CRESCENT_LIGHT("crescent_light", WeaponKind.SWORD, 1, true),
     RAMPART("rampart", WeaponKind.SWORD, 2, false),
-    BIND_SLASH("bind_slash", WeaponKind.SWORD, 3, true);
+    BIND_SLASH("bind_slash", WeaponKind.SWORD, 3, true),
+    STORM_RUSH("storm_rush", WeaponKind.AXE, 0, true),
+    DRAIN_SPIRAL("drain_spiral", WeaponKind.AXE, 1, true),
+    WAR_CRY("war_cry", WeaponKind.AXE, 2, false),
+    DESPERADO("desperado", WeaponKind.AXE, 3, true),
+    STRIKE_ARROW("strike_arrow", WeaponKind.BOW, 0, true),
+    LETHAL_SHOWER("lethal_shower", WeaponKind.BOW, 1, true),
+    SHOCK_WAVE("shock_wave", WeaponKind.BOW, 2, true),
+    TWIN_FLASH("twin_flash", WeaponKind.BOW, 3, false),
+    LIGHTNING("lightning", WeaponKind.STAFF, 0, true),
+    CONCENTRATE("concentrate", WeaponKind.STAFF, 1, false),
+    ICICLE("icicle", WeaponKind.STAFF, 2, true),
+    BLIZZARD("blizzard", WeaponKind.STAFF, 3, true),
+    STRIKE_FALL("strike_fall", WeaponKind.HAMMER, 0, true),
+    ROCK_BODY("rock_body", WeaponKind.HAMMER, 1, false),
+    DUST_VORTEX("dust_vortex", WeaponKind.HAMMER, 2, true),
+    GRAVITY_DRIVE("gravity_drive", WeaponKind.HAMMER, 3, false),
+    RAPID_SPEAR("rapid_spear", WeaponKind.SPEAR, 0, true),
+    UPPER_DANCE("upper_dance", WeaponKind.SPEAR, 1, true),
+    GRAND_PILE("grand_pile", WeaponKind.SPEAR, 2, true),
+    STAB_IMPACT("stab_impact", WeaponKind.SPEAR, 3, false);
 
     public static final int MAX_GRADE = 4;
     private static final double[] POWER = {0.15D, 0.20D, 0.45D}, COOLDOWN = {0.10D, 0.15D, 0.30D};

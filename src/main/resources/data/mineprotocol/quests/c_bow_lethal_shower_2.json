@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "矢の雨・中級",
+  "flavor": "動きの遅い敵ほど、よく当たります。",
+  "order": 1119,
+  "requires": [
+    "mineprotocol:c_bow_lethal_shower_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lethal_shower",
+      "count": 100,
+      "text": "リーサルシャワーを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 40,
+      "text": "弓で敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_lethal_shower",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

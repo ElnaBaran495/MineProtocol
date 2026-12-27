@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "五条の雷・初級",
+  "flavor": "魔法の基本です。EPの残りに気をつけてくださいね。",
+  "order": 1127,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lightning",
+      "count": 15,
+      "text": "ライトニングを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_lightning",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

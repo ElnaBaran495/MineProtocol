@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "貫く一突き・初級",
+  "flavor": "離れた敵にも、突きが届くそうです。",
+  "order": 1156,
+  "requires": [
+    "mineprotocol:c_spear_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:stab_impact",
+      "count": 10,
+      "text": "スタブインパクトを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_stab_impact",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

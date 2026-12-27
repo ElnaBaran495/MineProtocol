@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_refuge",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_refuge_pulling_1"
+  }
+}

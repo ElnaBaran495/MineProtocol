@@ -2,7 +2,12 @@ package com.Baran.MineProtocol.weapon;
 
 // 武器種。mult は攻撃力の倍率、speed は1秒間に振れる回数、skills は4つのスキルのID
 public enum WeaponKind {
-    SWORD("sword", 1.0D, 1.6D, "shield_charge", "crescent_light", "rampart", "bind_slash");
+    SWORD("sword", 1.0D, 1.6D, "shield_charge", "crescent_light", "rampart", "bind_slash"),
+    AXE("axe", 0.6D, 2.8D, "storm_rush", "drain_spiral", "war_cry", "desperado"),
+    BOW("bow", 1.0D, 1.6D, "strike_arrow", "lethal_shower", "shock_wave", "twin_flash"),
+    STAFF("staff", 0.8D, 1.2D, "lightning", "concentrate", "icicle", "blizzard"),
+    HAMMER("hammer", 1.8D, 0.1667D, "strike_fall", "rock_body", "dust_vortex", "gravity_drive"),
+    SPEAR("spear", 0.9D, 1.5D, "rapid_spear", "upper_dance", "grand_pile", "stab_impact");
 
     public final String id;
     public final double mult;
@@ -19,5 +24,19 @@ public enum WeaponKind {
     // 0.5きざみに丸めた攻撃力
     public double attack(WeaponSeries series) {
         return Math.round(series.attack * mult * 2.0D) / 2.0D;
+    }
+
+    // 左クリックで殴らず、撃つ武器
+    public boolean ranged() {
+        return this == BOW || this == STAFF;
+    }
+
+    // スキルで減るゲージ（杖はEP、ハンマーはカートリッジ）
+    public int cost(int skill) {
+        return switch (this) {
+            case STAFF -> skill == 0 ? 12 : skill == 2 ? 25 : 0;
+            case HAMMER -> skill == 1 ? 0 : 3;
+            default -> 0;
+        };
     }
 }

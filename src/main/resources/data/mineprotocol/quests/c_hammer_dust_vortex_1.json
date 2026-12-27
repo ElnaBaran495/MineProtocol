@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "砂塵の渦・初級",
+  "flavor": "目が回ったら、休んでくださいね。",
+  "order": 1142,
+  "requires": [
+    "mineprotocol:c_hammer_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:dust_vortex",
+      "count": 15,
+      "text": "ダストボルテックスを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_dust_vortex",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

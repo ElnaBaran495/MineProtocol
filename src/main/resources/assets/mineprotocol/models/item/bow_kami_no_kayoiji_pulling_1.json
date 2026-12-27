@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_kami_no_kayoiji",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_kami_no_kayoiji_pulling_1"
+  }
+}

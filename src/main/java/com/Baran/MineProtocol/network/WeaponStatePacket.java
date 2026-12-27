@@ -8,14 +8,14 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// サーバー → クライアント：シールドゲージとクールタイム。shield 以外は残りのティック数
-public record WeaponStatePacket(float shield, int broken, int counter, int rampart, int[] cooldowns) {
+// サーバー → クライアント：武器のゲージとクールタイム。gauge 以外は残りのティック数。root は動けない時間
+public record WeaponStatePacket(float gauge, int broken, int counter, int root, int[] cooldowns) {
 
     public static void encode(WeaponStatePacket msg, FriendlyByteBuf buf) {
-        buf.writeFloat(msg.shield);
+        buf.writeFloat(msg.gauge);
         buf.writeVarInt(msg.broken);
         buf.writeVarInt(msg.counter);
-        buf.writeVarInt(msg.rampart);
+        buf.writeVarInt(msg.root);
         buf.writeVarIntArray(msg.cooldowns);
     }
 

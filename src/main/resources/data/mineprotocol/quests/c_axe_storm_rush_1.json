@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "嵐の連撃・初級",
+  "flavor": "まわりを囲まれたときこそ、斧の出番ですよ。",
+  "order": 1101,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:storm_rush",
+      "count": 20,
+      "text": "ストームラッシュを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_storm_rush",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

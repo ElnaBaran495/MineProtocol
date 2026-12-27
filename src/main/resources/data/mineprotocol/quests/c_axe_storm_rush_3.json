@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 8,
+  "title": "嵐の連撃・上級",
+  "flavor": "あなたの通ったあとは、まるで嵐のあとですね。",
+  "order": 1109,
+  "requires": [
+    "mineprotocol:c_axe_storm_rush_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:storm_rush",
+      "count": 250,
+      "text": "ストームラッシュを敵に250回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 80,
+      "text": "斧で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_storm_rush",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

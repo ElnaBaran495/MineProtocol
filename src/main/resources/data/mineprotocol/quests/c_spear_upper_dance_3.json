@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "舞い上がる槍・上級",
+  "flavor": "舞台で見たいくらい、きれいでした。",
+  "order": 1162,
+  "requires": [
+    "mineprotocol:c_spear_upper_dance_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:upper_dance",
+      "count": 150,
+      "text": "アッパーダンスを敵に150回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 100,
+      "text": "槍で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_upper_dance",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

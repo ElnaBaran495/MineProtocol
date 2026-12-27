@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "集中の作法・初級",
+  "flavor": "深呼吸です。すって、はいて。はい、集中しましょう。",
+  "order": 1128,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:concentrate",
+      "count": 2,
+      "text": "コンセントレイトを2回使う"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_concentrate",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

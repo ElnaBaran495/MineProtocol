@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "戦いの雄叫び・上級",
+  "flavor": "その声が聞こえると、みなさん安心するんですよ。",
+  "order": 1111,
+  "requires": [
+    "mineprotocol:c_axe_war_cry_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:war_cry",
+      "count": 25,
+      "text": "ウォークライを25回使う"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 80,
+      "text": "斧で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_war_cry",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

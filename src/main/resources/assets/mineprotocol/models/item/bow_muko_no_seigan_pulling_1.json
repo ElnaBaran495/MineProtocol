@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_muko_no_seigan",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_muko_no_seigan_pulling_1"
+  }
+}

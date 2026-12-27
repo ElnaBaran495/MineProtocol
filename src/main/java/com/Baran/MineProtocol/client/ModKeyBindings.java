@@ -11,6 +11,10 @@ public class ModKeyBindings {
     public static final KeyMapping IMAGINE = new KeyMapping("key.mineprotocol.imagine",
             InputConstants.Type.KEYSYM, InputConstants.KEY_K, "key.categories.mineprotocol");
 
+    // スキルの説明を見る画面
+    public static final KeyMapping SKILL_INFO = new KeyMapping("key.mineprotocol.skill_info",
+            InputConstants.Type.KEYSYM, InputConstants.KEY_B, "key.categories.mineprotocol");
+
     // 武器のスキル1〜4
     public static final KeyMapping[] SKILLS = {
             skill(1, InputConstants.KEY_R), skill(2, InputConstants.KEY_V),

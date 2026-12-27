@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "矢の雨・初級",
+  "flavor": "傘を忘れないでください。降るのは矢ですけど。",
+  "order": 1115,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lethal_shower",
+      "count": 20,
+      "text": "リーサルシャワーを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_lethal_shower",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

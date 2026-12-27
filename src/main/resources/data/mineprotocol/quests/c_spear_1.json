@@ -1,0 +1,21 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "槍の手ほどき",
+  "flavor": "槍は間合いが長い武器です。離れて突いてみてください。",
+  "order": 1152,
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 10,
+      "text": "槍で敵を10体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 15
+    }
+  ]
+}

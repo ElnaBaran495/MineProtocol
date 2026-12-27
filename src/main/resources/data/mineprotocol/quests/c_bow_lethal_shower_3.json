@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "矢の雨・上級",
+  "flavor": "空を見上げた敵は、もう遅いのでしょうね。",
+  "order": 1123,
+  "requires": [
+    "mineprotocol:c_bow_lethal_shower_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lethal_shower",
+      "count": 250,
+      "text": "リーサルシャワーを敵に250回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 100,
+      "text": "弓で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_lethal_shower",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

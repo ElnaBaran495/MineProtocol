@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "捨て身の一撃・初級",
+  "flavor": "体力を使う技です。使いどころを考えてくださいね。",
+  "order": 1104,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:desperado",
+      "count": 5,
+      "text": "デスペラードを敵に5回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_desperado",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

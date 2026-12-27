@@ -1,0 +1,224 @@
+package com.Baran.MineProtocol.weapon;
+
+import com.Baran.MineProtocol.quest.QuestLogic;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.Baran.MineProtocol.weapon.SkillTools.*;
+
+// 杖のスキル（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
+public class StaffSkills {
+
+    private static final double[] SHOT_POWER = {0.6D, 0.6D, 1.2D};
+    private static final int SHOT_GAP = 7, SHOT_RESET = 40;
+    private static final double BLAST_POWER = 0.6D, BLAST_RADIUS = 2.6D;
+    private static final float CHARGE_FIRST = 10.0F, CHARGE_TICK = 2.5F;
+    private static final double LIGHTNING_POWER = 0.75D;
+    private static final float LIGHTNING_ANGLE = 12.0F;
+    private static final int LIGHTNING_RAYS = 7, EP_SKILL_GAP = 10;
+    private static final int CONCENTRATE_SECONDS = 15, CONCENTRATE_COOLDOWN = 1200;
+    private static final float CONCENTRATE_RATE = 0.18F;
+    private static final double ICICLE_POWER = 2.0D;
+    private static final double BLIZZARD_POWER = 0.35D;
+    private static final int BLIZZARD_COOLDOWN = 500, BLIZZARD_HITS = 14, BLIZZARD_GAP = 14;
+
+    public static void addEp(ServerPlayer player, WeaponStates.State state, float amount) {
+        float before = state.ep;
+        state.ep = Math.max(0.0F, Math.min(WeaponStates.MAX_EP, state.ep + amount));
+        if (before != state.ep) state.gaugeDirty = true;
+    }
+
+    public static void press(ServerPlayer player, WeaponStates.State state, int skill) {
+        switch (skill) {
+            case 0 -> {
+                state.setCooldown(WeaponKind.STAFF, 0, now(player) + EP_SKILL_GAP);
+                lightning(player);
+            }
+            case 1 -> {
+                cooldown(player, 1, CONCENTRATE_COOLDOWN);
+                state.concentrateUntil = now(player) + CONCENTRATE_SECONDS * 20;
+                for (int i = 1; i <= CONCENTRATE_SECONDS; i++) {
+                    later(player, i * 20, () -> {
+                        addEp(player, state, WeaponStates.MAX_EP * CONCENTRATE_RATE);
+                        ring(player, ParticleTypes.ENCHANT, player.position(), 1.0D, 1.6D);
+                    });
+                }
+                ring(player, ParticleTypes.END_ROD, player.position(), 1.2D, 0.3D);
+                sound(player, SoundEvents.BEACON_POWER_SELECT, 1.4F);
+                QuestLogic.onWeapon(player, "concentrate", 1);
+            }
+            case 2 -> {
+                state.setCooldown(WeaponKind.STAFF, 2, now(player) + EP_SKILL_GAP);
+                icicle(player, aim(player, 24.0D));
+            }
+            case 3 -> {
+                cooldown(player, 3, BLIZZARD_COOLDOWN);
+                blizzard(player, aim(player, 24.0D));
+            }
+        }
+    }
+
+    // EPが回復するのは、右クリックを押している間とコンセントレイトの間だけ
+    public static void tick(ServerPlayer player, WeaponStates.State state, long now) {
+        if (state.ep < 0) {
+            state.ep = WeaponStates.MAX_EP;
+            state.dirty = true;
+        }
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem) {
+            addEp(player, state, CHARGE_TICK);
+            if (now % 4 == 0) ring(player, ParticleTypes.ENCHANT, player.position(), 1.2D, 1.0D);
+            if (now % 10 == 0) sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F + 0.8F * state.ep / WeaponStates.MAX_EP);
+        }
+    }
+
+    // 左クリック：トリニティショット。1回押すごとに1発。3発目は大きな弾で、当たった場所で爆発する
+    public static void primary(ServerPlayer player, WeaponStates.State state) {
+        long now = now(player);
+        if (player.isUsingItem()) return;
+        if (now < state.primaryReady) {
+            // 少し早く押しても、次の1発として予約しておく
+            if (state.primaryQueued) return;
+            state.primaryQueued = true;
+            later(player, (int) (state.primaryReady - now), () -> {
+                state.primaryQueued = false;
+                primary(player, state);
+            });
+            return;
+        }
+        int step = now - state.chainAt > SHOT_RESET ? 0 : state.chain;
+        boolean last = step == 2;
+        state.chain = (step + 1) % 3;
+        state.chainAt = now;
+        state.primaryReady = now + (last ? SHOT_GAP * 2 : SHOT_GAP);
+
+        Vec3 look = player.getLookAngle();
+        state.shots.add(new WeaponShot(player.getEyePosition().add(0, -0.25D, 0).add(look.scale(0.6D)), look.scale(last ? 1.2D : 1.6D), 24.0D)
+                .radius(last ? 0.6D : 0.3D).normalAttack().particle(last ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD)
+                .onHit(e -> WeaponCombat.hit(player, e, SHOT_POWER[step]))
+                .onEnd(p -> {
+                    if (!last) {
+                        burst(player, ParticleTypes.ENCHANTED_HIT, p, 10, 0.2D, 0.2D);
+                        sound(player, p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8F, 1.6F);
+                        return;
+                    }
+                    hitAll(player, around(player, p, BLAST_RADIUS), BLAST_POWER, null);
+                    burst(player, ParticleTypes.EXPLOSION, p, 2, 0.4D, 0.0D);
+                    burst(player, ParticleTypes.SOUL_FIRE_FLAME, p, 40, 0.5D, 0.12D);
+                    ring(player, ParticleTypes.END_ROD, p, BLAST_RADIUS, 0.0D);
+                    sound(player, p, SoundEvents.GENERIC_EXPLODE, 0.7F, 1.6F);
+                }));
+        swing(player);
+        sound(player, last ? SoundEvents.EVOKER_CAST_SPELL : SoundEvents.ILLUSIONER_CAST_SPELL, last ? 1.3F : 1.6F + step * 0.2F);
+        sound(player, SoundEvents.FIRECHARGE_USE, last ? 1.0F : 1.8F);
+    }
+
+    // 右クリック：エングラムチャージ。押し続けている間の回復は tick で行う
+    public static boolean right(ServerPlayer player, WeaponStates.State state) {
+        if (!startRight(player, 20)) return false;
+        addEp(player, state, CHARGE_FIRST);
+        burst(player, ParticleTypes.ENCHANT, player.position().add(0, 1.2D, 0), 20, 0.5D, 0.5D);
+        sound(player, SoundEvents.ENCHANTMENT_TABLE_USE, 1.4F);
+        return true;
+    }
+
+    // 横に大きく広がる雷。同じ敵には2本まで当たる
+    private static void lightning(ServerPlayer player) {
+        Vec3 from = player.getEyePosition().add(0, -0.25D, 0);
+        double power = power(player, 0, LIGHTNING_POWER);
+        Map<Integer, Integer> count = new HashMap<>();
+        int hits = 0;
+        for (int i = 0; i < LIGHTNING_RAYS; i++) {
+            Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - LIGHTNING_RAYS / 2) * LIGHTNING_ANGLE);
+            Vec3 to = clip(player, from, from.add(look.scale(16.0D)));
+            for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(1.5D))) {
+                var box = e.getBoundingBox().inflate(0.9D);
+                if (!box.contains(from) && box.clip(from, to).isEmpty()) continue;
+                if (count.merge(e.getId(), 1, Integer::sum) > 2) continue;
+                if (WeaponCombat.hit(player, e, power) >= 0) hits++;
+                burst(player, ParticleTypes.ELECTRIC_SPARK, e.position().add(0, e.getBbHeight() / 2, 0), 15, 0.3D, 0.4D);
+            }
+            bolt(player, from, to);
+        }
+        QuestLogic.onWeapon(player, "lightning", hits);
+        burst(player, ParticleTypes.FLASH, from.add(player.getLookAngle()), 1, 0.0D, 0.0D);
+        swing(player);
+        // 「ビリビリビリッ」と細かく鳴らす
+        sound(player, player.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5F, 1.8F);
+        for (int i = 0; i < 5; i++) {
+            float pitch = 1.6F + i % 2 * 0.35F;
+            later(player, i * 2, () -> sound(player, player.position(), SoundEvents.REDSTONE_TORCH_BURNOUT, 0.35F, pitch));
+        }
+    }
+
+    // ぎざぎざに折れ曲がる電撃を描く
+    private static void bolt(ServerPlayer player, Vec3 from, Vec3 to) {
+        double length = from.distanceTo(to);
+        Vec3 last = from;
+        var random = player.getRandom();
+        for (double d = 1.5D; d < length + 1.5D; d += 1.5D) {
+            double t = Math.min(1.0D, d / length);
+            Vec3 next = from.lerp(to, t).add((random.nextDouble() - 0.5D) * 1.1D, (random.nextDouble() - 0.5D) * 0.7D, (random.nextDouble() - 0.5D) * 1.1D);
+            for (int k = 0; k < 6; k++) {
+                Vec3 p = last.lerp(next, k / 6.0D);
+                player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+            last = next;
+        }
+    }
+
+    private static void icicle(ServerPlayer player, Vec3 center) {
+        swing(player);
+        sound(player, center, SoundEvents.GLASS_PLACE, 1.0F, 0.6F);
+        ring(player, ParticleTypes.SNOWFLAKE, center, 2.4D, 0.2D);
+        double power = power(player, 2, ICICLE_POWER);
+        // 天井が低いところでは、天井から落とす
+        Vec3 start = clip(player, center.add(0, 0.5D, 0), center.add(0, 8.0D, 0));
+        Entity ice = display(player, new ItemStack(Items.PACKED_ICE), start, 1.6F, 4.0F);
+        WeaponStates.get(player).shots.add(new WeaponShot(start, new Vec3(0, -0.9D, 0), 8.0D).ghost().display(ice).onEnd(p -> {
+            List<LivingEntity> targets = around(player, center, 2.8D);
+            hitAll(player, targets, power, "icicle");
+            targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1)));
+            burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 0.6D, 0), 50, 1.4D, 0.15D);
+            burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 2, 0.6D, 0.0D);
+            sound(player, center, SoundEvents.GLASS_BREAK, 1.4F, 0.7F);
+        }));
+    }
+
+    private static void blizzard(ServerPlayer player, Vec3 center) {
+        swing(player);
+        sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
+        double power = power(player, 3, BLIZZARD_POWER);
+        for (int i = 0; i < BLIZZARD_HITS; i++) {
+            int n = i;
+            later(player, 4 + i * BLIZZARD_GAP, () -> {
+                List<LivingEntity> targets = around(player, center, 4.0D);
+                hitAll(player, targets, power, "blizzard");
+                targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3)));
+                if (n % 2 == 0) sound(player, center, SoundEvents.SNOW_GOLEM_AMBIENT, 0.8F, 0.6F);
+            });
+        }
+        for (int i = 0; i < BLIZZARD_HITS * BLIZZARD_GAP; i += 4) {
+            int turn = i * 9;
+            later(player, 4 + i, () -> {
+                burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 1.4D, 0), 12, 2.4D, 0.05D);
+                for (int k = 0; k < 3; k++) {
+                    Vec3 p = center.add(Vec3.directionFromRotation(0, turn + k * 120).scale(3.8D)).add(0, 0.4D + k * 0.8D, 0);
+                    player.serverLevel().sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.0);
+                }
+            });
+        }
+    }
+}

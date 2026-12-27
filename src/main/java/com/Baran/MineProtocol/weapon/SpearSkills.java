@@ -1,0 +1,264 @@
+package com.Baran.MineProtocol.weapon;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.Baran.MineProtocol.weapon.SkillTools.*;
+
+// 槍のスキルと刻印（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
+public class SpearSkills {
+
+    static final double[] CHAIN_POWER = {0.8D, 0.4D, 1.2D, 1.8D};
+    private static final double[] EXPLODE_POWER = {0.6D, 1.4D, 2.5D};
+    private static final int MAX_MARKS = 3, MARK_TICKS = 400;
+    private static final double LEAP_POWER = 0.5D, THROW_POWER = 2.0D, DIVE_POWER = 1.5D;
+    private static final int LEAP_COOLDOWN = 120;
+    private static final double RAPID_POWER = 0.3D, RAPID_FINISH = 2.5D;
+    private static final int RAPID_COOLDOWN = 160;
+    private static final double[] UPPER_POWER = {0.7D, 1.0D, 2.5D};
+    private static final int UPPER_COOLDOWN = 300;
+    private static final double PILE_POWER = 2.5D;
+    private static final int PILE_COOLDOWN = 260;
+    private static final double STAB_POWER = 1.7D;
+    private static final int STAB_COOLDOWN = 200;
+
+    private record Mark(int count, long until) {
+    }
+
+    private static final Map<UUID, Mark> MARKS = new HashMap<>();
+
+    public static void press(ServerPlayer player, WeaponStates.State state, int skill) {
+        switch (skill) {
+            case 0 -> rapid(player);
+            case 1 -> upper(player);
+            case 2 -> pile(player);
+            case 3 -> stab(player);
+        }
+    }
+
+    // ---------- 刻印 ----------
+
+    public static int marks(Entity target) {
+        Mark mark = MARKS.get(target.getUUID());
+        return mark == null || target.level().getGameTime() >= mark.until ? 0 : mark.count;
+    }
+
+    public static void addMark(ServerPlayer player, LivingEntity target) {
+        if (!target.isAlive()) return;
+        int count = Math.min(MAX_MARKS, marks(target) + 1);
+        long until = now(player) + MARK_TICKS;
+        MARKS.put(target.getUUID(), new Mark(count, until));
+        WeaponStates.State state = WeaponStates.get(player);
+        state.marks = count;
+        state.marksUntil = until;
+        state.dirty = true;
+        sound(player, target.position(), SoundEvents.AMETHYST_BLOCK_HIT, 0.8F, 0.8F + count * 0.3F);
+    }
+
+    // 敵の頭の上に、刻印の数だけ光の粒を出す
+    public static void tickMarks(LivingEntity target) {
+        if (MARKS.isEmpty()) return;
+        Mark mark = MARKS.get(target.getUUID());
+        if (mark == null) return;
+        long now = target.level().getGameTime();
+        if (now >= mark.until || !target.isAlive()) {
+            MARKS.remove(target.getUUID());
+            return;
+        }
+        if (now % 5 != 0 || !(target.level() instanceof ServerLevel level)) return;
+        for (int i = 0; i < mark.count; i++) {
+            Vec3 p = Vec3.directionFromRotation(0, now * 6 + i * 120).scale(0.35D);
+            level.sendParticles(ParticleTypes.END_ROD, target.getX() + p.x, target.getY() + target.getBbHeight() + 0.5D, target.getZ() + p.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    public static void forget(Entity entity) {
+        if (!MARKS.isEmpty()) MARKS.remove(entity.getUUID());
+    }
+
+    // 刻印を爆発させる。まわりの敵にも当たる
+    private static void explode(ServerPlayer player, LivingEntity target) {
+        int count = marks(target);
+        if (count == 0) return;
+        MARKS.remove(target.getUUID());
+        Vec3 center = target.position();
+        hitAll(player, around(player, center, 2.6D), EXPLODE_POWER[count - 1], null);
+        burst(player, ParticleTypes.EXPLOSION, center.add(0, target.getBbHeight() / 2, 0), 1 + count, 0.5D, 0.0D);
+        ring(player, ParticleTypes.END_ROD, center, 2.2D, 0.8D);
+        sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.8F, 1.7F - count * 0.2F);
+        WeaponStates.State state = WeaponStates.get(player);
+        state.marksUntil = 0;
+        state.dirty = true;
+    }
+
+    // ---------- 右クリック ----------
+
+    public static void right(ServerPlayer player, WeaponStates.State state) {
+        long now = now(player);
+        // 押しっぱなしだと約4ティックごとに呼ばれるので、押し直したときだけ動く
+        boolean held = now - state.lastUse <= 6;
+        state.lastUse = now;
+        if (held) return;
+        if (player.onGround()) {
+            if (!state.ready(WeaponKind.SPEAR, 4, now)) return;
+            state.setCooldown(WeaponKind.SPEAR, 4, now + LEAP_COOLDOWN);
+            escape(player);
+        } else if (state.link != null && now < state.linkUntil) {
+            dive(player, state);
+        } else if (!state.thrown && state.onLand != null) {
+            // 普通のジャンプからは投げられない（エスケープリープかグランドパイルで跳んだときだけ）
+            state.thrown = true;
+            leapShot(player, state);
+        }
+    }
+
+    public static void tick(ServerPlayer player, WeaponStates.State state, long now) {
+        if (player.onGround() || player.isInWater()) state.thrown = false;
+        if (state.link != null && (now >= state.linkUntil || !state.link.isAlive())) state.link = null;
+    }
+
+    // エスケープリープ：蹴りながら真上に跳ぶ。後ろに動いていれば後ろに跳ぶ
+    private static void escape(ServerPlayer player) {
+        hitAll(player, front(player, 3.0D, 0.2D), LEAP_POWER, null);
+        Vec3 back = forward(player) < -0.03D ? WeaponCombat.flatLook(player).scale(-0.9D) : Vec3.ZERO;
+        leap(player, back.add(0, back == Vec3.ZERO ? 0.95D : 0.6D, 0), 0, () -> {
+        });
+        burst(player, ParticleTypes.CLOUD, player.position(), 12, 0.4D, 0.08D);
+        swing(player);
+        sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.3F);
+    }
+
+    // リープショット：空中から槍を投げる
+    private static void leapShot(ServerPlayer player, WeaponStates.State state) {
+        Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(look.scale(0.6D));
+        // 少しの間ふわっと止まって、狙いやすくする
+        push(player, new Vec3(0, 0.25D, 0));
+        state.noFallUntil = Math.max(state.noFallUntil, now(player) + 60);
+        state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D).particle(ParticleTypes.CRIT)
+                .display(display(player, player.getMainHandItem().copyWithCount(1), from, 1.2F, 1.2F)).onEnd(p -> {
+                    List<LivingEntity> targets = around(player, p, 2.4D);
+                    hitAll(player, targets, THROW_POWER, null);
+                    if (!targets.isEmpty()) {
+                        state.link = targets.stream().min((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p))).get();
+                        state.linkUntil = now(player) + 40;
+                    }
+                    burst(player, ParticleTypes.EXPLOSION, p, 2, 0.4D, 0.0D);
+                    sound(player, p, SoundEvents.TRIDENT_HIT_GROUND, 1.0F, 0.9F);
+                }));
+        swing(player);
+        sound(player, SoundEvents.TRIDENT_THROW, 1.0F);
+    }
+
+    // もう一度押すと、当てた敵に向かって急降下する
+    private static void dive(ServerPlayer player, WeaponStates.State state) {
+        Vec3 to = state.link.position().subtract(player.position());
+        state.link = null;
+        leap(player, to.normalize().scale(Math.min(2.2D, 0.6D + to.length() * 0.2D)), 0, () -> {
+            hitAll(player, around(player, player.position(), 2.8D), DIVE_POWER, null);
+            ring(player, ParticleTypes.CLOUD, player.position(), 2.4D, 0.2D);
+            burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 2, 0.6D, 0.0D);
+            swing(player);
+            sound(player, SoundEvents.GENERIC_EXPLODE, 1.4F);
+        });
+        sound(player, SoundEvents.TRIDENT_RIPTIDE_1, 1.4F);
+    }
+
+    // ---------- スキル ----------
+
+    private static List<LivingEntity> front(ServerPlayer player, double range, double angle) {
+        return WeaponCombat.targetsInFront(player, range, angle);
+    }
+
+    private static void thrust(ServerPlayer player, double range, float pitch) {
+        Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.4D, 0);
+        for (double d = 1.0D; d <= range; d += 0.5D) {
+            Vec3 p = from.add(look.scale(d));
+            player.serverLevel().sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
+        }
+        swing(player);
+        sound(player, SoundEvents.PLAYER_ATTACK_STRONG, pitch);
+    }
+
+    private static void rapid(ServerPlayer player) {
+        cooldown(player, 0, RAPID_COOLDOWN);
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            later(player, i * 3, () -> {
+                hitAll(player, front(player, 4.5D, 0.6D), power(player, 0, RAPID_POWER), "rapid_spear");
+                thrust(player, 4.0D, 1.2F + n * 0.08F);
+            });
+        }
+        later(player, 24, () -> {
+            List<LivingEntity> targets = front(player, 5.0D, 0.6D);
+            push(player, WeaponCombat.flatLook(player).scale(0.5D));
+            hitAll(player, targets, power(player, 0, RAPID_FINISH), "rapid_spear");
+            targets.forEach(e -> explode(player, e));
+            thrust(player, 5.0D, 0.7F);
+            sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F);
+        });
+    }
+
+    private static void upper(ServerPlayer player) {
+        cooldown(player, 1, UPPER_COOLDOWN);
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            later(player, i * 9, () -> {
+                push(player, WeaponCombat.flatLook(player).scale(n == 2 ? 0.3D : 0.7D));
+                later(player, 3, () -> {
+                    List<LivingEntity> targets = front(player, 4.0D, 0.3D);
+                    hitAll(player, targets, power(player, 1, UPPER_POWER[n]), "upper_dance");
+                    for (LivingEntity e : targets) {
+                        if (CrowdControl.isBoss(e)) continue;
+                        e.setDeltaMovement(0, n == 2 ? 0.85D : 0.25D, 0);
+                        e.hurtMarked = true;
+                    }
+                    Vec3 p = player.position().add(WeaponCombat.flatLook(player).scale(2.0D));
+                    for (int k = 0; k < 6; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.2D, 0.05D);
+                    burst(player, ParticleTypes.SWEEP_ATTACK, p.add(0, 1.0D + n * 0.3D, 0), 1, 0.0D, 0.0D);
+                    swing(player);
+                    sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F + n * 0.2F);
+                });
+            });
+        }
+    }
+
+    private static void pile(ServerPlayer player) {
+        cooldown(player, 2, PILE_COOLDOWN);
+        leap(player, WeaponCombat.flatLook(player).scale(0.45D).add(0, 0.85D, 0), 10, () -> {
+            List<LivingEntity> targets = around(player, player.position(), 3.6D);
+            hitAll(player, targets, power(player, 2, PILE_POWER), "grand_pile");
+            targets.forEach(e -> explode(player, e));
+            for (int i = 0; i < 8; i++) {
+                Vec3 p = player.position().add(Vec3.directionFromRotation(0, i * 45).scale(1.2D + i % 2 * 1.2D));
+                for (int k = 0; k < 4; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.1D, 0.02D);
+            }
+            burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 3, 1.2D, 0.0D);
+            swing(player);
+            sound(player, SoundEvents.TRIDENT_HIT_GROUND, 0.6F);
+            sound(player, SoundEvents.GENERIC_EXPLODE, 1.3F);
+        });
+        sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F);
+    }
+
+    private static void stab(ServerPlayer player) {
+        cooldown(player, 3, STAB_COOLDOWN);
+        Vec3 look = player.getLookAngle();
+        double power = power(player, 3, STAB_POWER);
+        WeaponStates.get(player).shots.add(new WeaponShot(player.getEyePosition().add(0, -0.3D, 0), look.scale(1.8D), 15.0D)
+                .radius(0.8D).pierce().particle(ParticleTypes.CLOUD).onHit(e -> {
+                    if (hitAll(player, List.of(e), power, "stab_impact") > 0) addMark(player, e);
+                }));
+        thrust(player, 3.0D, 0.8F);
+        sound(player, SoundEvents.TRIDENT_RIPTIDE_1, 1.6F);
+    }
+}

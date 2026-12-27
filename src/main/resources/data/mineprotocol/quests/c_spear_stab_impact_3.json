@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "貫く一突き・上級",
+  "flavor": "遠くの敵も、もう間合いの中ですね。",
+  "order": 1164,
+  "requires": [
+    "mineprotocol:c_spear_stab_impact_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:stab_impact",
+      "count": 100,
+      "text": "スタブインパクトを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 100,
+      "text": "槍で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_stab_impact",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

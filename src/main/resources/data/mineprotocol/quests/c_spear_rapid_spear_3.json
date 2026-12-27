@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 8,
+  "title": "連なる突き・上級",
+  "flavor": "もう、槍が何本もあるようにしか見えません。",
+  "order": 1161,
+  "requires": [
+    "mineprotocol:c_spear_rapid_spear_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rapid_spear",
+      "count": 300,
+      "text": "ラピッドスピアを敵に300回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:spear_kill",
+      "count": 80,
+      "text": "槍で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rapid_spear",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

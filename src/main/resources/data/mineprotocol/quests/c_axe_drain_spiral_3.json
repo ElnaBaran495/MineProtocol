@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "命を奪う渦・上級",
+  "flavor": "ここまで来れば、回復薬はいらないかもしれませんね。",
+  "order": 1110,
+  "requires": [
+    "mineprotocol:c_axe_drain_spiral_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:drain_spiral",
+      "count": 300,
+      "text": "ドレインスパイラルを敵に300回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 100,
+      "text": "斧で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_drain_spiral",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

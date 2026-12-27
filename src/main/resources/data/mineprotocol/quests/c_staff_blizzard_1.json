@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "吹雪の庭・初級",
+  "flavor": "寒いので、温かくして出かけてください。",
+  "order": 1130,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:blizzard",
+      "count": 20,
+      "text": "ブリザードを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_blizzard",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

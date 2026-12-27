@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/bow_stinger",
+  "textures": {
+    "layer0": "mineprotocol:item/bow_stinger_pulling_1"
+  }
+}

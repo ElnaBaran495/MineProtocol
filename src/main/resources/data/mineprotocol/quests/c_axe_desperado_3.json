@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "捨て身の一撃・上級",
+  "flavor": "無茶はいけませんと、何度も言いましたのに……お見事です。",
+  "order": 1112,
+  "requires": [
+    "mineprotocol:c_axe_desperado_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:desperado",
+      "count": 60,
+      "text": "デスペラードを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:axe_kill",
+      "count": 100,
+      "text": "斧で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_desperado",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

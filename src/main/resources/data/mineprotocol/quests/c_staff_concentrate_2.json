@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "集中の作法・中級",
+  "flavor": "忙しいときほど、落ち着くことが大切です。",
+  "order": 1132,
+  "requires": [
+    "mineprotocol:c_staff_concentrate_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:concentrate",
+      "count": 6,
+      "text": "コンセントレイトを6回使う"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:staff_kill",
+      "count": 40,
+      "text": "杖で敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_concentrate",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

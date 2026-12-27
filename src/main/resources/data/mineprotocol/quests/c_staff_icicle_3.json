@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "落ちる氷柱・上級",
+  "flavor": "夏にも来ていただけませんか？ 涼しそうで。",
+  "order": 1137,
+  "requires": [
+    "mineprotocol:c_staff_icicle_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:icicle",
+      "count": 100,
+      "text": "アイシクルを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:staff_kill",
+      "count": 80,
+      "text": "杖で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_icicle",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "砂塵の渦・上級",
+  "flavor": "掃除にも使えそうですね。……冗談です。",
+  "order": 1150,
+  "requires": [
+    "mineprotocol:c_hammer_dust_vortex_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:dust_vortex",
+      "count": 150,
+      "text": "ダストボルテックスを敵に150回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 80,
+      "text": "ハンマーで敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_dust_vortex",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

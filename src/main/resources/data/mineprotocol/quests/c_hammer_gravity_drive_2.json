@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "引き寄せる玉・中級",
+  "flavor": "引き寄せたら、もう一度。忘れずに叩いてください。",
+  "order": 1147,
+  "requires": [
+    "mineprotocol:c_hammer_gravity_drive_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:gravity_drive",
+      "count": 25,
+      "text": "グラビティドライブを敵に25回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:hammer_kill",
+      "count": 30,
+      "text": "ハンマーで敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_gravity_drive",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

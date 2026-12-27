@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "落ちる氷柱・中級",
+  "flavor": "落ちるまでに少し間があります。先を読んでください。",
+  "order": 1133,
+  "requires": [
+    "mineprotocol:c_staff_icicle_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:icicle",
+      "count": 40,
+      "text": "アイシクルを敵に40回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:staff_kill",
+      "count": 30,
+      "text": "杖で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_icicle",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}
