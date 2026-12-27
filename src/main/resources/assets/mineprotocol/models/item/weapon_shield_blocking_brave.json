@@ -1,0 +1,6 @@
+{
+  "parent": "mineprotocol:item/weapon_shield_blocking_base",
+  "textures": {
+    "shield": "mineprotocol:item/weapon_shield_brave"
+  }
+}

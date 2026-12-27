@@ -3,17 +3,18 @@
   "category": "misc",
   "pattern": [
     "x x",
-    "xyx"
+    " y ",
+    "x x"
   ],
   "key": {
     "x": {
-      "item": "mineprotocol:tokoyo"
+      "item": "mineprotocol:kanjyouseki"
     },
     "y": {
-      "item": "minecraft:crafting_table"
+      "item": "minecraft:iron_ingot"
     }
   },
   "result": {
     "item": "mineprotocol:kenkyujo_summon"
   }
-}
+}

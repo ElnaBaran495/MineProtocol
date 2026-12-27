@@ -1,0 +1,30 @@
+{
+  "series": "brave",
+  "rank": 7,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 6
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:suisyou_genseki",
+      "count": 10
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 10
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

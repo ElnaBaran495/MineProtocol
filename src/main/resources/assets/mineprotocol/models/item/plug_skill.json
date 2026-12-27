@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mineprotocol:item/plug_frame",
+    "layer1": "mineprotocol:item/plug_gem",
+    "layer2": "mineprotocol:item/plug_shine",
+    "layer3": "mineprotocol:item/plug_skill_mark"
+  }
+}

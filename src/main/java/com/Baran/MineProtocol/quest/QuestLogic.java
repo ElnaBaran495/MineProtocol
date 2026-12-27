@@ -3,6 +3,7 @@ package com.Baran.MineProtocol.quest;
 import com.Baran.MineProtocol.entity.NpcEntity;
 import com.Baran.MineProtocol.imagine.ImagineLab;
 import com.Baran.MineProtocol.imagine.ImagineRecipeManager;
+import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.ImagineRecipesPacket;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.QuestDefsPacket;
@@ -57,7 +58,7 @@ public class QuestLogic {
         if (!data.completed.containsAll(quest.requires())) return false;
         if (!quest.unlock().isEmpty() && !data.flags.contains("UNLOCK|" + quest.unlock())) return false;
         return switch (quest.category()) {
-            case NORMAL, HIDDEN -> quest.rank() <= data.rank;
+            case NORMAL, HIDDEN, CLASS -> quest.rank() <= data.rank;
             case PROMOTION -> quest.rank() == data.rank && data.rank < PlayerQuestData.MAX_RANK
                     && data.clears >= PlayerQuestData.promotionClears(data.rank);
             case TUTORIAL, FISHING -> true;
@@ -289,6 +290,13 @@ public class QuestLogic {
 
     public static void onId(ServerPlayer player, QuestObjective.Type type, ResourceLocation id) {
         record(player, type, o -> o.matchesId(id), 1, type.name() + "|" + id);
+    }
+
+    // 武器の行動（剣で倒した、スキルを当てた、防いだ）を数える
+    public static void onWeapon(ServerPlayer player, String action, int amount) {
+        if (amount <= 0) return;
+        ResourceLocation id = new ResourceLocation(MineProtocol.MOD_ID, action);
+        record(player, QuestObjective.Type.WEAPON, o -> o.matchesId(id), amount, "WEAPON|" + id);
     }
 
     // 交換所で買った物は「手に入れる」に数える（拾ったことにはならないので自前で数える）

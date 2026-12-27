@@ -1,0 +1,101 @@
+package com.Baran.MineProtocol.client.weapon;
+
+import com.Baran.MineProtocol.network.WeaponStatePacket;
+import com.Baran.MineProtocol.weapon.WeaponRecipe;
+import com.Baran.MineProtocol.weapon.WeaponSeries;
+import com.Baran.MineProtocol.weapon.WeaponStates;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+// サーバーから届いたゲージ・クールタイム・レシピ。残り時間は毎ティック自分で減らす
+public class ClientWeaponData {
+
+    private static float shield = WeaponStates.MAX_SHIELD;
+    private static int broken, counter, rampart;
+    private static final int[] cooldowns = new int[4];
+    private static final int[] cooldownMax = new int[4];
+    private static Map<WeaponSeries, WeaponRecipe> recipes = Map.of();
+    private static int[] pity = new int[WeaponSeries.values().length];
+
+    public static void setState(WeaponStatePacket msg) {
+        shield = msg.shield();
+        broken = msg.broken();
+        counter = msg.counter();
+        rampart = msg.rampart();
+        for (int i = 0; i < 4; i++) {
+            int value = msg.cooldowns()[i];
+            // 残りが増えたら新しく使ったということなので、全体の長さとして覚える
+            if (value > cooldowns[i] + 5 || cooldowns[i] == 0) cooldownMax[i] = value;
+            cooldowns[i] = value;
+        }
+        WeaponStates.clientBroken = broken > 0;
+    }
+
+    public static void setRecipes(List<WeaponRecipe> list) {
+        Map<WeaponSeries, WeaponRecipe> map = new EnumMap<>(WeaponSeries.class);
+        list.forEach(r -> map.put(r.series(), r));
+        recipes = map;
+    }
+
+    public static void openRenseigi(BlockPos pos, int[] values) {
+        pity = values;
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.screen instanceof RenseigiScreen)) mc.setScreen(new RenseigiScreen(pos));
+    }
+
+    public static void tick() {
+        if (broken > 0 && --broken == 0) WeaponStates.clientBroken = false;
+        if (counter > 0) counter--;
+        if (rampart > 0) rampart--;
+        for (int i = 0; i < 4; i++) if (cooldowns[i] > 0) cooldowns[i]--;
+    }
+
+    public static void clear() {
+        shield = WeaponStates.MAX_SHIELD;
+        broken = counter = rampart = 0;
+        for (int i = 0; i < 4; i++) cooldowns[i] = cooldownMax[i] = 0;
+        WeaponStates.clientBroken = false;
+        recipes = Map.of();
+    }
+
+    public static float shield() {
+        return shield;
+    }
+
+    public static int broken() {
+        return broken;
+    }
+
+    public static boolean counterReady() {
+        return counter > 0;
+    }
+
+    public static void useCounter() {
+        counter = 0;
+    }
+
+    public static boolean rampart() {
+        return rampart > 0;
+    }
+
+    public static int cooldown(int skill) {
+        return cooldowns[skill];
+    }
+
+    // 1 が使った直後、0 が使える状態
+    public static float cooldownRatio(int skill) {
+        return cooldownMax[skill] <= 0 ? 0 : Math.min(1.0F, (float) cooldowns[skill] / cooldownMax[skill]);
+    }
+
+    public static WeaponRecipe recipe(WeaponSeries series) {
+        return recipes.get(series);
+    }
+
+    public static int pity(WeaponSeries series) {
+        return series.ordinal() < pity.length ? pity[series.ordinal()] : 0;
+    }
+}

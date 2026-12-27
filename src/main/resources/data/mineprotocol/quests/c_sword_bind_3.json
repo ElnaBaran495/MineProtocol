@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "縛りの一閃・上級",
+  "flavor": "敵の動きが、止まって見えるころではありませんか？",
+  "order": 1011,
+  "requires": [
+    "mineprotocol:c_sword_bind_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bind_slash",
+      "count": 100,
+      "text": "バインドスラッシュを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:counter_slash",
+      "count": 30,
+      "text": "カウンタースラッシュを敵に30回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_bind_slash",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

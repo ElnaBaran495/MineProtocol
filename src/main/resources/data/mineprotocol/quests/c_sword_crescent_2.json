@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "三日月の太刀・中級",
+  "flavor": "群れを相手にするほど、この技は輝きます。",
+  "order": 1006,
+  "requires": [
+    "mineprotocol:c_sword_crescent_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:crescent_light",
+      "count": 80,
+      "text": "クレセントライトを敵に80回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_kill",
+      "count": 40,
+      "text": "剣で敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_crescent_light",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

@@ -35,6 +35,7 @@ public class QuestUi {
             case PROMOTION -> GOLD;
             case FISHING -> 0xFF5FD3D0;
             case HIDDEN -> 0xFFE88FC0;
+            case CLASS -> 0xFFE8834F;
         };
     }
 
@@ -113,9 +114,13 @@ public class QuestUi {
         g.drawString(font, title, x + 7, y + (h - 8) / 2, textColor, false);
     }
 
-    // 通常依頼の行の右端に「★3」のようにランクを出す
+    public static boolean hasRankBadge(QuestDefinition quest) {
+        return quest.category() == QuestDefinition.Category.NORMAL || quest.category() == QuestDefinition.Category.CLASS;
+    }
+
+    // 通常依頼とクラス依頼の行の右端に「★3」のようにランクを出す
     public static int drawRankBadge(GuiGraphics g, Font font, int rowRight, int y, int h, QuestDefinition quest) {
-        if (quest.category() != QuestDefinition.Category.NORMAL) return 0;
+        if (!hasRankBadge(quest)) return 0;
         String text = "★" + quest.rank();
         int w = font.width(text) + 6;
         int x = rowRight - 4 - w;
@@ -160,7 +165,7 @@ public class QuestUi {
         g.fill(x, y, x + chipW, y + 11, (color & 0x00FFFFFF) | 0x50000000);
         g.fill(x, y, x + 2, y + 11, color);
         g.drawString(font, chip, x + 5, y + 2, color, false);
-        if (quest.category() == QuestDefinition.Category.NORMAL || quest.category() == QuestDefinition.Category.PROMOTION) {
+        if (hasRankBadge(quest) || quest.category() == QuestDefinition.Category.PROMOTION) {
             g.drawString(font, Component.translatable("quest.mineprotocol.ui.rank_label", quest.rank()),
                     x + chipW + 6, y + 2, TEXT_DIM, false);
         }

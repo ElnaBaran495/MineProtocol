@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModNetwork {
 
-    private static final String VERSION = "5";
+    private static final String VERSION = "7";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MineProtocol.MOD_ID, "main"),
@@ -44,6 +44,31 @@ public class ModNetwork {
                 .encoder(ImagineCraftPacket::encode)
                 .decoder(ImagineCraftPacket::decode)
                 .consumerMainThread(ImagineCraftPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(WeaponActionPacket.class, 7, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(WeaponActionPacket::encode)
+                .decoder(WeaponActionPacket::decode)
+                .consumerMainThread(WeaponActionPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(WeaponStatePacket.class, 8, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WeaponStatePacket::encode)
+                .decoder(WeaponStatePacket::decode)
+                .consumerMainThread(WeaponStatePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(WeaponRecipesPacket.class, 9, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(WeaponRecipesPacket::encode)
+                .decoder(WeaponRecipesPacket::decode)
+                .consumerMainThread(WeaponRecipesPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(OpenRenseigiPacket.class, 10, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenRenseigiPacket::encode)
+                .decoder(OpenRenseigiPacket::decode)
+                .consumerMainThread(OpenRenseigiPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(RenseigiActionPacket.class, 11, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RenseigiActionPacket::encode)
+                .decoder(RenseigiActionPacket::decode)
+                .consumerMainThread(RenseigiActionPacket::handle)
                 .add();
         CHANNEL.messageBuilder(QuestStatePacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(QuestStatePacket::encode)

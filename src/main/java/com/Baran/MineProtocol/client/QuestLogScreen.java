@@ -155,7 +155,7 @@ public class QuestLogScreen extends Screen {
             g.fill(bx, by, bx + 10, by + 10, QuestUi.GOLD_DARK);
             g.fill(bx + 1, by + 1, bx + 9, by + 9, 0xFF15111C);
             if (ClientQuestData.isPinned(id)) g.fill(bx + 2, by + 2, bx + 8, by + 8, QuestUi.GOLD);
-            int badge = quest.category() == QuestDefinition.Category.NORMAL ? font.width("★" + quest.rank()) + 10 : 0;
+            int badge = QuestUi.hasRankBadge(quest) ? font.width("★" + quest.rank()) + 10 : 0;
             g.drawString(font, QuestUi.fit(font, quest.title(), LIST_W - 26 - badge), listX + 19, y + 4, color, false);
             QuestUi.drawRankBadge(g, font, listX + LIST_W - 2, y, ROW_H - 1, quest);
         }

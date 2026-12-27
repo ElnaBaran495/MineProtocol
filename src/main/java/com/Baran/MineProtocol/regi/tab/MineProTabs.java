@@ -1,5 +1,9 @@
 package com.Baran.MineProtocol.regi.tab;
 
+import com.Baran.MineProtocol.weapon.PlugItem;
+import com.Baran.MineProtocol.weapon.PlugType;
+import com.Baran.MineProtocol.weapon.WeaponData;
+import com.Baran.MineProtocol.weapon.WeaponDefs;
 import com.Baran.MineProtocol.imagine.EImagineItem;
 import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -24,6 +28,13 @@ public class MineProTabs {
                     .displayItems((param,output)->{
                         for(Item item:MineProMain.items){
                             output.accept(item);
+                        }
+                        // 剣はソケット4個のものを、プラグは G1〜G4 を並べる
+                        for (RegistryObject<Item> sword : WeaponDefs.SWORDS.values()) {
+                            output.accept(WeaponData.withSockets(new ItemStack(sword.get()), WeaponData.MAX_SOCKETS));
+                        }
+                        for (PlugType plug : PlugType.values()) {
+                            for (int grade = 1; grade <= plug.maxGrade; grade++) output.accept(PlugItem.create(plug, grade));
                         }
                         // Eイマジンは★1〜3を並べる
                         for (RegistryObject<Item> imagine : ImagineDefs.ITEMS.values()) {

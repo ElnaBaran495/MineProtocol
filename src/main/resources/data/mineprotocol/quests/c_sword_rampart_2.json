@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "不動の盾・中級",
+  "flavor": "あなたの後ろなら安心だと、みなさん言っていますよ。",
+  "order": 1008,
+  "requires": [
+    "mineprotocol:c_sword_rampart_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rampart",
+      "count": 20,
+      "text": "ランパートで攻撃を20回防ぐ"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_guard",
+      "count": 30,
+      "text": "盾で攻撃を30回防ぐ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rampart",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

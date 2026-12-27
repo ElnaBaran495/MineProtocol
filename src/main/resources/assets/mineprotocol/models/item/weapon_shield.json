@@ -1,0 +1,145 @@
+{
+  "parent": "mineprotocol:item/weapon_shield_adventurers",
+  "overrides": [
+    {
+      "predicate": {
+        "mineprotocol:series": 0.0,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_adventurers"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.0,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_adventurers"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.1,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_dragon_nail"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.1,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_dragon_nail"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.2,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_kami_no_kayoiji"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.2,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_kami_no_kayoiji"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.3,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_stinger"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.3,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_stinger"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.4,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_muon_no_nagori"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.4,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_muon_no_nagori"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.5,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_hornet"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.5,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_hornet"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.6,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_brave"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.6,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_brave"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.7,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_taidoko"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.7,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_taidoko"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.8,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_muko_no_seigan"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.8,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_muko_no_seigan"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.9,
+        "mineprotocol:blocking": 0
+      },
+      "model": "mineprotocol:item/weapon_shield_refuge"
+    },
+    {
+      "predicate": {
+        "mineprotocol:series": 0.9,
+        "mineprotocol:blocking": 1
+      },
+      "model": "mineprotocol:item/weapon_shield_blocking_refuge"
+    }
+  ]
+}

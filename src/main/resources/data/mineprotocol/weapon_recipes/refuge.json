@@ -1,0 +1,30 @@
+{
+  "series": "refuge",
+  "rank": 10,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 15
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 24
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 12
+    }
+  ]
+}

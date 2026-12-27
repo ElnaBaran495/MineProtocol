@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "盾の突撃・初級",
+  "flavor": "盾は守るだけではありません。構えたまま、敵に突っ込んでみてください。",
+  "order": 1001,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shield_charge",
+      "count": 10,
+      "text": "シールドチャージを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shield_charge",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

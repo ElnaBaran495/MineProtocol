@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.regi;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.Baran.MineProtocol.block.*;
 import com.Baran.MineProtocol.main.MineProtocol;
 import net.minecraft.world.item.BlockItem;
@@ -28,6 +29,7 @@ public class MineProtocolBlocks {
         public static final RegistryObject<Block>GREEN_NAPPO_BLOCK = BLOCKS.register("green_nappo_block", BlockGreenNappo::new);
         public static final RegistryObject<Block>GOLD_NAPPO_BLOCK = BLOCKS.register("gold_nappo_block", BlockGoldNappo::new);
         public static final RegistryObject<Block>SILVER_NAPPO_BLOCK = BLOCKS.register("silver_nappo_block", BlockSilverNappo::new);
+        public static final RegistryObject<Block>TENKYU_RENSEIGI = BLOCKS.register("tenkyu_renseigi", BlockTenkyuRenseigi::new);
 
 
     }
@@ -61,6 +63,16 @@ public class MineProtocolBlocks {
                 , () -> new BlockItem(Blocks.GOLD_NAPPO_BLOCK.get(), new Item.Properties().fireResistant()));
         public static final RegistryObject<Item> SILVER_NAPPO_BLOCK_ITEM = BLOCK_ITEMS.register("silver_nappo_block"
                 , () -> new BlockItem(Blocks.SILVER_NAPPO_BLOCK.get(), new Item.Properties().fireResistant()));
+        public static final RegistryObject<Item> TENKYU_RENSEIGI_ITEM = BLOCK_ITEMS.register("tenkyu_renseigi"
+                , () -> new BlockItem(Blocks.TENKYU_RENSEIGI.get(), new Item.Properties().fireResistant()));
 
+    }
+
+    public static class BlockEntities {
+
+        public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MineProtocol.MOD_ID);
+
+        public static final RegistryObject<BlockEntityType<TenkyuRenseigiBlockEntity>> TENKYU_RENSEIGI = BLOCK_ENTITIES.register("tenkyu_renseigi",
+                () -> BlockEntityType.Builder.of(TenkyuRenseigiBlockEntity::new, Blocks.TENKYU_RENSEIGI.get()).build(null));
     }
 }

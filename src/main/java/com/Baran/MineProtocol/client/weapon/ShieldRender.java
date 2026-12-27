@@ -1,0 +1,93 @@
+package com.Baran.MineProtocol.client.weapon;
+
+import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.weapon.SwordWeaponItem;
+import com.Baran.MineProtocol.weapon.WeaponDefs;
+import com.Baran.MineProtocol.weapon.WeaponSeries;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+// 剣を持っている間、左手に武器と同じ色の盾を出す（見た目だけ。本物の持ち物は変えない）
+@Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, value = Dist.CLIENT)
+public class ShieldRender {
+
+    private static final String SERIES_KEY = "Series";
+    private static final Map<WeaponSeries, ItemStack> SHIELDS = new EnumMap<>(WeaponSeries.class);
+    private static final Map<UUID, ItemStack> HIDDEN = new HashMap<>();
+
+    public static void registerProperties() {
+        ItemProperties.register(WeaponDefs.SHIELD.get(), new ResourceLocation(MineProtocol.MOD_ID, "series"),
+                (stack, level, entity, seed) -> stack.getTag() == null ? 0.0F : stack.getTag().getInt(SERIES_KEY) / 10.0F);
+        ItemProperties.register(WeaponDefs.SHIELD.get(), new ResourceLocation(MineProtocol.MOD_ID, "blocking"),
+                (stack, level, entity, seed) -> entity != null && isGuarding(entity) ? 1.0F : 0.0F);
+    }
+
+    private static ItemStack shield(WeaponSeries series) {
+        return SHIELDS.computeIfAbsent(series, s -> {
+            ItemStack stack = new ItemStack(WeaponDefs.SHIELD.get());
+            stack.getOrCreateTag().putInt(SERIES_KEY, s.ordinal());
+            return stack;
+        });
+    }
+
+    private static boolean isGuarding(LivingEntity entity) {
+        return entity.isUsingItem() && entity.getUseItem().getItem() instanceof SwordWeaponItem
+                || entity == Minecraft.getInstance().player && ClientWeaponData.rampart();
+    }
+
+    // 三人称：描く間だけ左手の持ち物を盾に入れ替え、終わったら戻す
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        Player player = event.getEntity();
+        if (player.isSpectator() || !(player.getMainHandItem().getItem() instanceof SwordWeaponItem sword)) return;
+        HIDDEN.put(player.getUUID(), player.getInventory().offhand.get(0));
+        player.getInventory().offhand.set(0, shield(sword.series()));
+        HumanoidModel.ArmPose pose = isGuarding(player) ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
+        if (player.getMainArm() == HumanoidArm.RIGHT) event.getRenderer().getModel().leftArmPose = pose;
+        else event.getRenderer().getModel().rightArmPose = pose;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+        ItemStack original = HIDDEN.remove(event.getEntity().getUUID());
+        if (original != null) event.getEntity().getInventory().offhand.set(0, original);
+    }
+
+    // 一人称：左手の描画を盾に置き換える
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (event.getHand() != InteractionHand.OFF_HAND || player == null
+                || !(player.getMainHandItem().getItem() instanceof SwordWeaponItem sword)) return;
+        event.setCanceled(true);
+        boolean left = player.getMainArm() == HumanoidArm.RIGHT;
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate((left ? -1 : 1) * 0.56F, -0.52F + event.getEquipProgress() * -0.6F, -0.72F);
+        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, shield(sword.series()),
+                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, left,
+                pose, event.getMultiBufferSource(), event.getPackedLight());
+        pose.popPose();
+    }
+}

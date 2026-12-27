@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "縛りの一閃・中級",
+  "flavor": "縛る技と返す技。どちらも使いこなしてください。",
+  "order": 1007,
+  "requires": [
+    "mineprotocol:c_sword_bind_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bind_slash",
+      "count": 40,
+      "text": "バインドスラッシュを敵に40回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:counter_slash",
+      "count": 10,
+      "text": "カウンタースラッシュを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_bind_slash",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

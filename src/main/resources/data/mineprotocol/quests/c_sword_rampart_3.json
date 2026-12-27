@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "不動の盾・上級",
+  "flavor": "剣と盾の道の、最後の依頼です。ここまでよく来てくれました。",
+  "order": 1012,
+  "requires": [
+    "mineprotocol:c_sword_rampart_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rampart",
+      "count": 50,
+      "text": "ランパートで攻撃を50回防ぐ"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_guard",
+      "count": 100,
+      "text": "盾で攻撃を100回防ぐ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rampart",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

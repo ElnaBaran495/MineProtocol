@@ -1,5 +1,13 @@
 package com.Baran.MineProtocol.client;
 
+import com.Baran.MineProtocol.client.weapon.RenseigiRenderer;
+import com.Baran.MineProtocol.client.weapon.ShieldRender;
+import com.Baran.MineProtocol.client.weapon.WeaponHud;
+import com.Baran.MineProtocol.regi.MineProtocolBlocks;
+import com.Baran.MineProtocol.weapon.PlugItem;
+import com.Baran.MineProtocol.weapon.WeaponDefs;
+import net.minecraft.client.KeyMapping;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.imagine.EImagineItem;
 import com.Baran.MineProtocol.imagine.ImagineDefs;
@@ -29,12 +37,14 @@ public class ModClientEvents {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.KOAZI.get(), KoaziRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), NpcRenderer::new);
+        event.registerBlockEntityRenderer(MineProtocolBlocks.BlockEntities.TENKYU_RENSEIGI.get(), RenseigiRenderer::new);
     }
 
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ModKeyBindings.QUEST_LOG);
         event.register(ModKeyBindings.IMAGINE);
+        for (KeyMapping skill : ModKeyBindings.SKILLS) event.register(skill);
     }
 
     // Eイマジンの地の色と模様の色（スポーンエッグと同じ仕組み）
@@ -43,17 +53,23 @@ public class ModClientEvents {
         for (RegistryObject<Item> imagine : ImagineDefs.ITEMS.values()) {
             event.register((stack, tint) -> ((EImagineItem) stack.getItem()).color(tint), imagine.get());
         }
+        for (RegistryObject<Item> plug : WeaponDefs.PLUGS.values()) {
+            event.register((stack, tint) -> ((PlugItem) stack.getItem()).color(stack, tint), plug.get());
+        }
     }
 
     @SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("quest_hud", QuestHud::render);
+        // 防具の表示のすぐ上に出すので、防具のあとに描く
+        event.registerAbove(VanillaGuiOverlay.ARMOR_LEVEL.id(), "weapon_hud", WeaponHud::render);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.IMAGINE.get(), ImagineScreen::new);
+            ShieldRender.registerProperties();
 
             ItemProperties.register(MineProtocolItems.DRAGON_BOW.get(),
                     new ResourceLocation("pull"),
@@ -78,4 +94,4 @@ public class ModClientEvents {
                     });
         });
     }
-}
+}

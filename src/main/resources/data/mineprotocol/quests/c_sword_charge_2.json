@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "盾の突撃・中級",
+  "flavor": "突撃のあとが肝心です。ひるんだ敵を、しっかり倒しましょう。",
+  "order": 1005,
+  "requires": [
+    "mineprotocol:c_sword_charge_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shield_charge",
+      "count": 40,
+      "text": "シールドチャージを敵に40回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_kill",
+      "count": 30,
+      "text": "剣で敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shield_charge",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

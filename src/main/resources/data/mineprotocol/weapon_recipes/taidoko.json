@@ -1,0 +1,30 @@
+{
+  "series": "taidoko",
+  "rank": 8,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 12
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 15
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 14
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

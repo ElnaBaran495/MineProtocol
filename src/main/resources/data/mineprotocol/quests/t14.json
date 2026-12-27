@@ -1,0 +1,24 @@
+{
+  "category": "tutorial",
+  "title": "チューニング・トレーニング",
+  "flavor": "プラグ装着に☆はありません！付け外し自由！",
+  "order": 10,
+  "requires": [
+    "mineprotocol:t13"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:plug_attach",
+      "count": 1,
+      "text": "プラグを1回装着する"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_yumo",
+      "grade": 2,
+      "count": 1
+    }
+  ]
+}

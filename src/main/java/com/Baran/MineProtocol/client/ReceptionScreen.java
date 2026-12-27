@@ -30,9 +30,9 @@ public class ReceptionScreen extends Screen {
     private static final int LIST_Y = 46;
     private static final int FILTER_Y = 45;
 
-    // タブ：チュートリアル／通常（隠しも含む）／昇格／釣り
-    private static final Category[] TABS = {Category.TUTORIAL, Category.NORMAL, Category.PROMOTION, Category.FISHING};
-    private static final int[] TAB_W = {78, 46, 46, 46};
+    // タブ：チュートリアル／通常（隠しも含む）／クラス／昇格／釣り
+    private static final Category[] TABS = {Category.TUTORIAL, Category.NORMAL, Category.CLASS, Category.PROMOTION, Category.FISHING};
+    private static final int[] TAB_W = {78, 46, 46, 46, 46};
 
     // 背景の猫の模様のうち、1匹だけがボタン（下から2段目の左から4匹目）。5回押すと隠し依頼が出る
     private static final int SECRET_ROW = 8;
@@ -277,7 +277,7 @@ public class ReceptionScreen extends Screen {
             } else if (ClientQuestData.isAccepted(id)) {
                 color = QuestUi.TEXT_DIM;
             }
-            int badge = quest.category() == QuestDefinition.Category.NORMAL ? font.width("★" + quest.rank()) + 10 : 0;
+            int badge = QuestUi.hasRankBadge(quest) ? font.width("★" + quest.rank()) + 10 : 0;
             QuestUi.drawRow(g, font, listX, y, LIST_W, ROW_H - 1,
                     mark + QuestUi.fit(font, quest.title(), LIST_W - 14 - badge - font.width(mark)),
                     QuestUi.categoryColor(quest.category()), id.equals(selected), hovered, color);

@@ -20,7 +20,9 @@ import java.util.List;
 public record QuestObjective(Type type, List<String> targets, int count, String label, String text) {
 
     public enum Type {
-        KILL, MINE, CRAFT, SMELT, FISH, BREW, LOOT, VISIT, DIMENSION, PET, TAME, BREED, TRADE, OBTAIN, SHOP, RANK;
+        KILL, MINE, CRAFT, SMELT, FISH, BREW, LOOT, VISIT, DIMENSION, PET, TAME, BREED, TRADE, OBTAIN, SHOP, RANK,
+        // クラスクエスト用。target は「mineprotocol:sword_kill（剣で倒した）」や「mineprotocol:shield_charge（スキルを当てた）」など
+        WEAPON;
 
         // 数ではなく「達成したかどうか」だけの目標
         public boolean isFlag() {

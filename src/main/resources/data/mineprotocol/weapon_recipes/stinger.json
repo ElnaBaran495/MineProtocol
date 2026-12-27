@@ -1,0 +1,30 @@
+{
+  "series": "stinger",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 5
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 8
+    },
+    {
+      "item": "minecraft:pointed_dripstone",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

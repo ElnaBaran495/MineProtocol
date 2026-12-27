@@ -5,6 +5,7 @@ import com.Baran.MineProtocol.loot.ImagineLootModifier;
 import com.Baran.MineProtocol.loot.QuestLootTracker;
 import com.Baran.MineProtocol.loot.ReplaceLootTableModifier;
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.weapon.PlugLootModifier;
 import com.mojang.serialization.Codec;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.registries.DeferredRegister;
@@ -27,4 +28,7 @@ public class ModLootModifiers {
 
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> IMAGINE_LOOT =
             LOOT_MODIFIERS.register("imagine_loot", ImagineLootModifier.CODEC);
+
+    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> PLUG_LOOT =
+            LOOT_MODIFIERS.register("plug_loot", PlugLootModifier.CODEC);
 }

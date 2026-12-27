@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.main;
 
+import com.Baran.MineProtocol.weapon.WeaponDefs;
 import com.Baran.MineProtocol.effect.ModEffects;
 import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.imagine.ImagineAttributes;
@@ -24,12 +25,14 @@ public class MineProtocol {
 
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ImagineDefs.init();
+        WeaponDefs.init();
         ModEntities.ENTITY_TYPES.register(bus);
         MineProtocolItems.ITEMS.register(bus);
         MineProtocolBlocks.Blocks.BLOCKS.register(bus);
         MineProtocolBlocks.BlockItems.BLOCK_ITEMS.register(bus);
         MineProTabs.MOD_TABS.register(bus);
         ModEnchantments.ENCHANTMENTS.register(bus);
+        MineProtocolBlocks.BlockEntities.BLOCK_ENTITIES.register(bus);
         ModEffects.register();
         ModLootModifiers.LOOT_MODIFIERS.register(bus);
         ModMenus.MENUS.register(bus);

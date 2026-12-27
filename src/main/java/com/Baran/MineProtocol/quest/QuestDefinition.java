@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.quest;
 
+import com.Baran.MineProtocol.weapon.PlugItem;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +20,7 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
                               List<ResourceLocation> unlockRecipes) {
 
     public enum Category {
-        TUTORIAL, NORMAL, PROMOTION, FISHING, HIDDEN;
+        TUTORIAL, NORMAL, PROMOTION, FISHING, HIDDEN, CLASS;
 
         // 昇格に必要なクリア数に入るかどうか。チュートリアルはランク1（ランク2への昇格）のときだけ数える
         public boolean countsForPromotion(int rank) {
@@ -38,7 +39,11 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
             for (JsonElement e : GsonHelper.getAsJsonArray(json, "rewards")) {
                 JsonObject r = e.getAsJsonObject();
                 Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(GsonHelper.getAsString(r, "item")));
-                if (item != null) rewards.add(new ItemStack(item, GsonHelper.getAsInt(r, "count", 1)));
+                if (item == null) continue;
+                // アビリティプラグは "grade" で G1〜G4 を決める
+                ItemStack reward = item instanceof PlugItem plug ? PlugItem.create(plug.type(), GsonHelper.getAsInt(r, "grade", 1)) : new ItemStack(item);
+                reward.setCount(GsonHelper.getAsInt(r, "count", 1));
+                rewards.add(reward);
             }
         }
 
@@ -70,7 +75,7 @@ public record QuestDefinition(ResourceLocation id, Category category, int rank, 
     public Kind kind() {
         if (objectives.isEmpty()) return Kind.OTHER;
         return switch (objectives.get(0).type()) {
-            case KILL -> Kind.BATTLE;
+            case KILL, WEAPON -> Kind.BATTLE;
             case MINE, OBTAIN, FISH -> Kind.GATHER;
             case CRAFT, SMELT, BREW -> Kind.CRAFT;
             case VISIT, DIMENSION, LOOT -> Kind.EXPLORE;

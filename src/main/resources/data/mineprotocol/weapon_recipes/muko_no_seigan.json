@@ -1,0 +1,30 @@
+{
+  "series": "muko_no_seigan",
+  "rank": 9,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 14
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:suisyou_genseki",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 18
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 6
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "不動の盾・初級",
+  "flavor": "大きな盾で、攻撃を受け止めてください。無理はしないでくださいね。",
+  "order": 1004,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:rampart",
+      "count": 5,
+      "text": "ランパートで攻撃を5回防ぐ"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_rampart",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

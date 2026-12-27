@@ -1,11 +1,14 @@
 package com.Baran.MineProtocol.quest;
 
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.weapon.WeaponItem;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -99,6 +102,12 @@ public class QuestEvents {
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide || target.getServer() == null) return;
+
+        // 新しい武器で敵にとどめを刺した数（クラスクエスト用）
+        if (target instanceof Enemy && event.getSource().is(DamageTypes.PLAYER_ATTACK) && event.getSource().getEntity() instanceof ServerPlayer killer
+                && killer.getMainHandItem().getItem() instanceof WeaponItem weapon) {
+            QuestLogic.onWeapon(killer, weapon.kind().id + "_kill", 1);
+        }
 
         for (Tag t : target.getPersistentData().getList(DAMAGERS, Tag.TAG_INT_ARRAY)) {
             UUID uuid = NbtUtils.loadUUID(t);

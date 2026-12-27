@@ -1,0 +1,26 @@
+{
+  "series": "dragon_nail",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "mineprotocol:asteriaingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:kanjyouseki",
+      "count": 5
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "series": "adventurers",
+  "rank": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 4
+    }
+  ]
+}

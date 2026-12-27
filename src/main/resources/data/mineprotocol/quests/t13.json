@@ -1,0 +1,37 @@
+{
+  "category": "tutorial",
+  "title": "新たな可能性を開け！",
+  "flavor": "ソケット数はランダムです",
+  "order": 10,
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:renseigi_open",
+      "count": 1,
+      "text": "転球練成儀を開く"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:plug_yumo",
+      "grade": 1,
+      "count": 1
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 package com.Baran.MineProtocol.shop;
 
+import com.Baran.MineProtocol.regi.ModEnchantments;
+import com.Baran.MineProtocol.weapon.PlugItem;
+import com.Baran.MineProtocol.weapon.PlugType;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks.BlockItems;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
@@ -73,6 +79,16 @@ public class ShopCatalog {
         add(list, c, MineProtocolItems.FISH_STICK, 1, rose, 1);
         add(list, c, MineProtocolItems.TORANOMAKI_G1, 1, rose, 4);
         add(list, c, MineProtocolItems.TORANOMAKI_G3, 1, bpp, 1);
+        // 単体ステータス系のプラグ。値段は G1〜G4 の順
+        int[] plugPrices = {2, 5, 16, 48};
+        for (PlugType plug : PlugType.of(PlugType.Group.SINGLE)) {
+            for (int grade = 1; grade <= plug.maxGrade; grade++) list.add(new ShopEntry(c, PlugItem.create(plug, grade), rose, plugPrices[grade - 1]));
+        }
+        // ヤギの角笛のエンチャント（虎の巻から出なくなったので、ここで売る）
+        for (RegistryObject<Enchantment> horn : List.of(ModEnchantments.BRAVE_NOTE, ModEnchantments.HALCYON_NOTE,
+                ModEnchantments.SOLID_GAIN, ModEnchantments.BREAKING_BEAT)) {
+            list.add(new ShopEntry(c, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(horn.get(), 1)), rose, 4));
+        }
 
         c = "decor";
         add(list, c, BlockItems.ITYAN_BLOCK_ITEM, 1, gc, 20);

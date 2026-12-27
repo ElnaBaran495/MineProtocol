@@ -1,0 +1,120 @@
+package com.Baran.MineProtocol.weapon;
+
+import com.Baran.MineProtocol.entity.NpcEntity;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+// 武器の攻撃で共通の処理（当ててよい相手、スキルのダメージ、属性の追加効果）
+public class WeaponCombat {
+
+    private static final int ELEMENT_COOLDOWN = 100;
+    private static final String ELEMENT_KEY = "MineProtocolElement";
+    private static final String EARTH_KEY = "MineProtocolEarth";
+    private static boolean chaining;
+
+    // 武器の攻撃を当てない相手：ほかのプレイヤー、村人、NPC、飼っている動物
+    public static boolean isProtected(Entity target) {
+        return target instanceof Player || target instanceof AbstractVillager || target instanceof NpcEntity
+                || target instanceof OwnableEntity pet && pet.getOwnerUUID() != null
+                || target instanceof AbstractHorse horse && horse.isTamed();
+    }
+
+    // スキルが当たる相手：敵と、自分を狙っている生き物（近くの牛などは巻き込まない）
+    public static boolean canHit(Player player, LivingEntity target) {
+        if (target == player || !target.isAlive() || target instanceof ArmorStand || isProtected(target)) return false;
+        return target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player;
+    }
+
+    public static List<LivingEntity> targets(Player player, AABB area) {
+        return player.level().getEntitiesOfClass(LivingEntity.class, area, e -> canHit(player, e));
+    }
+
+    // 正面の範囲。angle は cos の値（小さいほど広い）
+    public static List<LivingEntity> targetsInFront(Player player, double range, double angle) {
+        Vec3 look = flatLook(player);
+        return targets(player, player.getBoundingBox().inflate(range, 1.5D, range)).stream().filter(e -> {
+            Vec3 to = e.position().subtract(player.position()).multiply(1, 0, 1);
+            double reach = range + e.getBbWidth() / 2;
+            return to.lengthSqr() <= reach * reach && (to.lengthSqr() < 1.0D || to.normalize().dot(look) >= angle) && player.hasLineOfSight(e);
+        }).toList();
+    }
+
+    public static Vec3 flatLook(Player player) {
+        return Vec3.directionFromRotation(0, player.getYRot());
+    }
+
+    // power は攻撃力に対する倍率（150% なら 1.5）。連続で当たるように無敵時間を消してから当てる
+    public static boolean skillHit(ServerPlayer player, LivingEntity target, double power) {
+        target.invulnerableTime = 0;
+        return target.hurt(player.damageSources().playerAttack(player), (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * power));
+    }
+
+    // 武器で当てたときのダメージを直し、属性の追加効果を出す。同じ敵には5秒に1回
+    public static float onHit(ServerPlayer player, WeaponSeries series, LivingEntity target, float amount) {
+        long now = target.level().getGameTime();
+        if (target.getPersistentData().getLong(EARTH_KEY) > now) amount *= 1.15F;
+        if (chaining || now < target.getPersistentData().getLong(ELEMENT_KEY)) return amount;
+        target.getPersistentData().putLong(ELEMENT_KEY, now + ELEMENT_COOLDOWN);
+        ServerLevel level = player.serverLevel();
+        double x = target.getX(), y = target.getY(0.6D), z = target.getZ();
+        switch (series.element) {
+            case FIRE -> target.setSecondsOnFire(3);
+            case ICE -> {
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+                level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 12, 0.3, 0.4, 0.3, 0.02);
+            }
+            case EARTH -> {
+                target.getPersistentData().putLong(EARTH_KEY, now + 60);
+                level.sendParticles(ParticleTypes.CRIT, x, y, z, 12, 0.3, 0.4, 0.3, 0.1);
+            }
+            case DARK -> {
+                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+                level.sendParticles(ParticleTypes.WITCH, x, y, z, 12, 0.3, 0.4, 0.3, 0.02);
+            }
+            case LIGHT -> {
+                if (target.getMobType() == MobType.UNDEAD) amount *= 1.3F;
+                level.sendParticles(ParticleTypes.END_ROD, x, y, z, 10, 0.3, 0.4, 0.3, 0.05);
+            }
+            case THUNDER -> chain(player, target, amount * 0.3F);
+        }
+        return amount;
+    }
+
+    // 雷：近くの敵1体に小さなダメージ
+    private static void chain(ServerPlayer player, LivingEntity from, float damage) {
+        LivingEntity next = null;
+        for (LivingEntity e : targets(player, from.getBoundingBox().inflate(4.0D))) {
+            if (e != from && (next == null || e.distanceToSqr(from) < next.distanceToSqr(from))) next = e;
+        }
+        if (next == null) return;
+        Vec3 a = from.position().add(0, from.getBbHeight() * 0.6, 0), b = next.position().add(0, next.getBbHeight() * 0.6, 0);
+        for (int i = 0; i <= 8; i++) {
+            Vec3 p = a.lerp(b, i / 8.0D);
+            player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.0);
+        }
+        chaining = true;
+        try {
+            next.hurt(player.damageSources().playerAttack(player), damage);
+        } finally {
+            chaining = false;
+        }
+    }
+}

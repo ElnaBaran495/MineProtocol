@@ -33,7 +33,7 @@ public class MineProMain {
             MineProtocolBlocks.BlockItems.KAIHUKU_BLOCK_ITEM.get(),
             MineProtocolItems.ASTERIAINGOT.get(),
             MineProtocolItems.KAIHUKUINGOT.get(),
-            MineProtocolItems.DRAGON_EDGE.get(),
+            MineProtocolBlocks.BlockItems.TENKYU_RENSEIGI_ITEM.get(),
             MineProtocolItems.DRAGON_AXE.get(),
             MineProtocolItems.DRAGON_PICKAXE.get(),
             MineProtocolItems.DRAGON_SHOVEL.get(),

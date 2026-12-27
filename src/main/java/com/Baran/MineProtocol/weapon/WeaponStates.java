@@ -1,0 +1,128 @@
+package com.Baran.MineProtocol.weapon;
+
+import com.Baran.MineProtocol.network.ModNetwork;
+import com.Baran.MineProtocol.network.WeaponStatePacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.PacketDistributor;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+// プレイヤーごとのゲージとクールタイム（サーバー側）。ログアウトすると消える。時間はすべて getGameTime() の値
+public class WeaponStates {
+
+    public static final float MAX_SHIELD = 100.0F;
+    public static final int BREAK_TICKS = 160;
+    private static final int REGEN_WAIT = 40;
+    private static final float REGEN = MAX_SHIELD / 160.0F;
+
+    public static class State {
+        public float shield = MAX_SHIELD;
+        public long breakUntil;      // シールドブレイクが終わる時刻（0 なら割れていない）
+        public long lastGuard;
+        public long counterUntil;    // カウンターを出せる時刻の終わり
+        public long crescentUntil;   // クレセントライトの2段目を出せる時刻の終わり
+        public long chargeUntil;     // シールドチャージの突進が終わる時刻
+        public long rampartUntil;
+        public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
+        public final Set<Integer> chargeHit = new HashSet<>();
+        public boolean dirty = true;
+        private final Map<WeaponKind, long[]> cooldowns = new EnumMap<>(WeaponKind.class);
+
+        public long[] cooldowns(WeaponKind kind) {
+            return cooldowns.computeIfAbsent(kind, k -> new long[4]);
+        }
+
+        public boolean ready(WeaponKind kind, int skill, long now) {
+            return now >= cooldowns(kind)[skill];
+        }
+
+        public void setCooldown(WeaponKind kind, int skill, long until) {
+            cooldowns(kind)[skill] = until;
+            dirty = true;
+        }
+
+        public boolean broken() {
+            return breakUntil != 0;
+        }
+    }
+
+    private static final Map<UUID, State> STATES = new HashMap<>();
+    // クライアント側で、自分の盾が割れているか（WeaponStatePacket が書き込む）
+    public static boolean clientBroken;
+
+    public static State get(Player player) {
+        return STATES.computeIfAbsent(player.getUUID(), id -> new State());
+    }
+
+    public static void remove(Player player) {
+        STATES.remove(player.getUUID());
+    }
+
+    public static boolean shieldBroken(Player player) {
+        return player.level().isClientSide ? clientBroken : get(player).broken();
+    }
+
+    // 盾で防いだとき。受けるはずだったダメージ1につき5減らし、0になったらシールドブレイク
+    public static void onGuard(ServerPlayer player, float damage, float multiplier) {
+        State state = get(player);
+        long now = player.level().getGameTime();
+        state.lastGuard = now;
+        state.shield -= damage * 5.0F * multiplier;
+        state.dirty = true;
+        if (state.shield <= 0) {
+            state.shield = 0;
+            state.breakUntil = now + BREAK_TICKS;
+            state.counterUntil = 0;
+            state.chargeUntil = 0;
+            player.stopUsingItem();
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
+        } else {
+            openCounter(state, now);
+        }
+    }
+
+    public static void openCounter(State state, long now) {
+        state.counterUntil = now + SwordSkills.COUNTER_WINDOW;
+        state.dirty = true;
+    }
+
+    public static void tick(ServerPlayer player, State state) {
+        long now = player.level().getGameTime();
+        if (state.broken()) {
+            if (now >= state.breakUntil) {
+                state.breakUntil = 0;
+                state.shield = MAX_SHIELD;
+                state.dirty = true;
+            }
+        } else {
+            if (player.isUsingItem() && player.getUseItem().getItem() instanceof SwordWeaponItem) state.lastGuard = now;
+            if (state.shield < MAX_SHIELD && now - state.lastGuard >= REGEN_WAIT) {
+                state.shield = Math.min(MAX_SHIELD, state.shield + REGEN);
+                state.dirty = true;
+            }
+        }
+    }
+
+    public static void syncIfDirty(ServerPlayer player, State state) {
+        if (!state.dirty) return;
+        state.dirty = false;
+        long now = player.level().getGameTime();
+        WeaponKind kind = player.getMainHandItem().getItem() instanceof WeaponItem w ? w.kind() : WeaponKind.SWORD;
+        int[] cooldowns = new int[4];
+        for (int i = 0; i < 4; i++) cooldowns[i] = remain(state.cooldowns(kind)[i], now);
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WeaponStatePacket(state.shield, remain(state.breakUntil, now),
+                remain(state.counterUntil, now), remain(state.rampartUntil, now), cooldowns));
+    }
+
+    private static int remain(long until, long now) {
+        return (int) Math.max(0, until - now);
+    }
+}

@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 8,
+  "title": "盾の突撃・上級",
+  "flavor": "もう、あなたの突撃を止められる敵は少ないでしょう。",
+  "order": 1009,
+  "requires": [
+    "mineprotocol:c_sword_charge_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shield_charge",
+      "count": 100,
+      "text": "シールドチャージを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_kill",
+      "count": 80,
+      "text": "剣で敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_shield_charge",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

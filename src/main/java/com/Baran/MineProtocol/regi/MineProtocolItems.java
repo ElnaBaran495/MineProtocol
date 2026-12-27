@@ -7,6 +7,8 @@ import com.Baran.MineProtocol.item.armor.ArmorKaihukuHelmet;
 import com.Baran.MineProtocol.item.armor.ArmorKaihukuLeggings;
 import com.Baran.MineProtocol.item.fish.*;
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.weapon.SwordWeaponItem;
+import com.Baran.MineProtocol.weapon.WeaponSeries;
 import net.minecraft.world.item.ArmorItem;
 import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.entity.NpcEntity;
@@ -43,7 +45,7 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> KAIHUKU_G2 = ITEMS.register("kaihuku_g2", ItemKaihuku_G2::new);
     public static final RegistryObject<Item> KAIHUKU_G3 = ITEMS.register("kaihuku_g3", ItemKaihuku_G3::new);
     public static final RegistryObject<Item> KAIHUKU_G4 = ITEMS.register("kaihuku_g4", ItemKaihuku_G4::new);
-    public static final RegistryObject<Item> DRAGON_EDGE = ITEMS.register("doragon_edge",ItemDragonEdge::new);
+    public static final RegistryObject<Item> DRAGON_EDGE = ITEMS.register("doragon_edge", () -> new SwordWeaponItem(WeaponSeries.DRAGON_NAIL));
     public static final RegistryObject<Item> DRAGON_AXE = ITEMS.register("dragon_axe",ItemDragonAxe::new);
     public static final RegistryObject<Item> DRAGON_PICKAXE = ITEMS.register("dragon_pickaxe",ItemDragonPickaxe::new);
     public static final RegistryObject<Item> DRAGON_SHOVEL = ITEMS.register("dragon_shovel",ItemDragonShovel::new);

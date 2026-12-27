@@ -1,23 +1,24 @@
 package com.Baran.MineProtocol.item;
 
-import com.Baran.MineProtocol.regi.ModEnchantments;
+import com.Baran.MineProtocol.weapon.PlugItem;
+import com.Baran.MineProtocol.weapon.PlugType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+// 使うと、複合ステータス系のアビリティプラグが1つ出る。G1が80%、G2が20%
 public class ItemToranomakiG1 extends Item {
 
     public ItemToranomakiG1(Properties properties) {
@@ -28,99 +29,22 @@ public class ItemToranomakiG1 extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        if (!level.isClientSide && player instanceof ServerPlayer) {
+        if (player instanceof ServerPlayer) {
+            ItemStack plug = PlugItem.random(player.getRandom(), PlugType.of(PlugType.Group.COMPOSITE), player.getRandom().nextInt(100) < 80 ? 1 : 2);
+            player.displayClientMessage(Component.translatable("weapon.mineprotocol.plug.got", plug.getHoverName()), true);
+            if (!player.addItem(plug)) player.drop(plug, false);
 
-            List<GachaEntry> entries = List.of(
-                    new GachaEntry(createEnchantedBook(ModEnchantments.CRESCENT_LIGHT.get(), 1), 20),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BIND_SLASH.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DESPERADO.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DRAIN_SPIRAL.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BRUTAL_BLOW.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HEALING_ARROW.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.TWIN_FLASH.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BREAKING_BEAT.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SOLID_GAIN.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HALCYON_NOTE.get(), 1), 25),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BRAVE_NOTE.get(), 1), 30),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SHIELD_DASH.get(), 1), 30),
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1.0f, 1.0f);
 
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BIND_SLASH.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DESPERADO.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DRAIN_SPIRAL.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HEALING_ARROW.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.TWIN_FLASH.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BREAKING_BEAT.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SOLID_GAIN.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HALCYON_NOTE.get(), 2), 5),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BRAVE_NOTE.get(), 2), 10),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SHIELD_DASH.get(), 2), 10),
-
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BIND_SLASH.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DESPERADO.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.DRAIN_SPIRAL.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HEALING_ARROW.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.TWIN_FLASH.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BREAKING_BEAT.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SOLID_GAIN.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.HALCYON_NOTE.get(), 3), 2),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.BRAVE_NOTE.get(), 3), 3),
-                    new GachaEntry(createEnchantedBook(ModEnchantments.SHIELD_DASH.get(), 3), 3)
-
-            );
-
-            ItemStack result = getRandomItem(entries, level.random);
-            if (!player.addItem(result)) {
-                player.drop(result, false);
-            }
-
-            level.playSound(
-                    null,
-                    player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.EXPERIENCE_ORB_PICKUP,
-                    SoundSource.PLAYERS,
-                    1.0f,
-                    1.0f
-            );
-
-            if (!player.isCreative()) {
-                stack.shrink(1);
-            }
+            if (!player.isCreative()) stack.shrink(1);
         }
 
         return InteractionResultHolder.success(stack);
     }
 
-    private ItemStack getRandomItem(List<GachaEntry> entries, net.minecraft.util.RandomSource random) {
-        int totalWeight = entries.stream().mapToInt(e -> e.weight).sum();
-        int roll = random.nextInt(totalWeight);
-        int cumulative = 0;
-
-        for (GachaEntry entry : entries) {
-            cumulative += entry.weight;
-            if (roll < cumulative) {
-                return entry.stack.copy();
-            }
-        }
-
-        return new ItemStack(Items.STONE);
-    }
-
-    private static ItemStack createEnchantedBook(Enchantment enchantment, int level) {
-        return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level));
-    }
-
-    private static class GachaEntry {
-        public final ItemStack stack;
-        public final int weight;
-
-        public GachaEntry(ItemStack stack, int weight) {
-            this.stack = stack;
-            this.weight = weight;
-        }
-    }
-
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level p_41422_, List<Component> list, TooltipFlag flag){
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag flag) {
         list.add(Component.translatable(this.getDescriptionId() + ".text1").withStyle(ChatFormatting.AQUA));
     }
 }

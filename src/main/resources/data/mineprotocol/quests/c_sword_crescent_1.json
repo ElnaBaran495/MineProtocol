@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "三日月の太刀・初級",
+  "flavor": "正面をまとめて斬る技です。二段目も忘れずに。",
+  "order": 1002,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:crescent_light",
+      "count": 20,
+      "text": "クレセントライトを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_crescent_light",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "縛りの一閃・初級",
+  "flavor": "動きを止めてしまえば、強い敵も怖くありませんよ。",
+  "order": 1003,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bind_slash",
+      "count": 10,
+      "text": "バインドスラッシュを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_bind_slash",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

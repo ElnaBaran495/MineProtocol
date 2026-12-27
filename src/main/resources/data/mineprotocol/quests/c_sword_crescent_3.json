@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "三日月の太刀・上級",
+  "flavor": "三日月を何度も描いた人だけが、たどり着ける場所があります。",
+  "order": 1010,
+  "requires": [
+    "mineprotocol:c_sword_crescent_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:crescent_light",
+      "count": 200,
+      "text": "クレセントライトを敵に200回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_kill",
+      "count": 100,
+      "text": "剣で敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_crescent_light",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

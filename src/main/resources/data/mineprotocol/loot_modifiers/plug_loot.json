@@ -1,0 +1,5 @@
+{
+  "type": "mineprotocol:plug_loot",
+  "conditions": [],
+  "chance": 0.12
+}
