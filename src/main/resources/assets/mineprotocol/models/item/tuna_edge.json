@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "mineprotocol:item/handheld_rod"
+    "layer0": "mineprotocol:item/tuna_edge"
   }
 }

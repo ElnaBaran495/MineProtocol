@@ -3,11 +3,11 @@
   "criteria": {
     "get_fighter": {
       "conditions": {
-        "items": {
+        "items": [{
           "items": [
             "mineprotocol:doragon_edge"
           ]
-        }
+        }]
       },
       "trigger": "minecraft:inventory_changed"
     }
