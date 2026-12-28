@@ -38,9 +38,11 @@ public class WeaponStates {
         public long crescentUntil;   // クレセントライトの2段目を出せる時刻の終わり
         public long chargeUntil;     // シールドチャージの突進が終わる時刻
         public long rampartUntil;
+        public long guardPowerUntil;  // ランパートG4：防いだあと、与えるダメージが上がる時間の終わり
         public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
         public final Set<Integer> chargeHit = new HashSet<>();
         public boolean dirty = true;
+        public Map<String, Integer> grades;   // スキルの段階（SkillGrades が読み書きする。null ならまだ読んでいない）
 
         // ---------- どの武器でも使うもの ----------
         public WeaponKind kind;            // 今持っている武器種（持ち替えたら、途中のスキルは止まる）
@@ -77,6 +79,7 @@ public class WeaponStates {
         public float ep = -1.0F;           // 杖（-1 は、まだ持ったことがない）
         public int cartridge = MAX_CARTRIDGE;   // ハンマー
         public boolean reloaded;
+        public boolean ballOut;            // 右クリックの玉がまだ残っている（消えるまで次を撃てない）
         public long swingReady;            // ハンマー：次に全力で振れる時刻
         public long rockUntil;
         public float rockLeft;

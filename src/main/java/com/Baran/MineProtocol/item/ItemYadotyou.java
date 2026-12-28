@@ -1,20 +1,23 @@
 package com.Baran.MineProtocol.item;
 
+import com.Baran.MineProtocol.client.YadotyouBook;
+import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,8 +26,24 @@ import java.util.List;
 
 @Mod.EventBusSubscriber
 public class ItemYadotyou extends Item {
+
+    // 1ページ目に出す名前
+    private static final String OWNER = "Owner";
+
     public ItemYadotyou() {
         super(new Properties().stacksTo(1));
+    }
+
+    public static String owner(ItemStack stack) {
+        return stack.getTag() == null ? "" : stack.getTag().getString(OWNER);
+    }
+
+    // 右クリックで、本のように開く
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (level.isClientSide) DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> YadotyouBook.open(stack));
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @SubscribeEvent
@@ -44,20 +63,8 @@ public class ItemYadotyou extends Item {
     }
 
     private static void giveBookToPlayer(Player player) {
-        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        CompoundTag tag = book.getOrCreateTag();
-        ListTag pages = new ListTag();
-
-        pages.add(StringTag.valueOf("\n\n\n\n\n\n" + "{" + player.getName().getString() + "}"));
-        pages.add(StringTag.valueOf("{\"text\":\"フハハハハ、よっしゃあ！\n宿帳とは仮の姿、これはワシとの下僕契約書じゃ！\"}"));
-        pages.add(StringTag.valueOf("{\"text\":\"これで、お主は今日からワシの下僕じゃ！\nキリキリ働いて、ワシの借金を減らしてもらうぞ!\"}"));
-        pages.add(StringTag.valueOf("{\"text\":\"※この宿帳は今のところ入手手段がありません。\"}"));
-
-        tag.put("pages", pages);
-        tag.putString("author", "フェステ");
-        tag.putString("title", "宿帳?");
-
-        book.setTag(tag);
+        ItemStack book = new ItemStack(MineProtocolItems.YADOTYOU.get());
+        book.getOrCreateTag().putString(OWNER, player.getName().getString());
 
         if (!player.getInventory().add(book)) {
             player.drop(book, false);

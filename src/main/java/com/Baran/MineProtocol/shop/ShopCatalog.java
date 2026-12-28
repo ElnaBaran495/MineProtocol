@@ -45,9 +45,9 @@ public class ShopCatalog {
 
         c = "material";
         add(list, c, MineProtocolItems.TOKOYO, 8, gc, 4);
-        add(list, c, MineProtocolItems.SAZANAMI, 8, gc, 4);
-        add(list, c, MineProtocolItems.BASECLAY, 8, gc, 4);
-        add(list, c, MineProtocolItems.KANJYOUSEKI, 8, gc, 4);
+        add(list, c, MineProtocolItems.SAZANAMI, 8, gc, 3);
+        add(list, c, MineProtocolItems.BASECLAY, 8, gc, 3);
+        add(list, c, MineProtocolItems.KANJYOUSEKI, 8, gc, 3);
         add(list, c, MineProtocolItems.SEWAYAKU_G1, 4, gc, 8);
         add(list, c, MineProtocolItems.YAKUZAI_G1, 4, gc, 8);
 
@@ -75,6 +75,7 @@ public class ShopCatalog {
         add(list, c, MineProtocolItems.MAGUNIA, 1, rose, 1);
 
         c = "gear";
+        add(list, c, MineProtocolItems.UNION_PASTE, 4, gc, 8);
         add(list, c, MineProtocolItems.ASTERIA_FISHING_ROD, 1, gc, 30);
         add(list, c, MineProtocolItems.FISH_STICK, 1, rose, 1);
         add(list, c, MineProtocolItems.TORANOMAKI_G1, 1, rose, 4);

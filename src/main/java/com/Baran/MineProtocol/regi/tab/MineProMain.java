@@ -53,6 +53,8 @@ public class MineProMain {
             MineProtocolItems.TAIRAI.get(),
             MineProtocolItems.TAIAN.get(),
             MineProtocolItems.GC.get(),
+            MineProtocolItems.UNION_PASTE.get(),
+            MineProtocolItems.YADOTYOU.get(),
             MineProtocolItems.ROSE.get(),
             MineProtocolItems.BPP.get(),
             MineProtocolItems.TORANOMAKI_G1.get(),

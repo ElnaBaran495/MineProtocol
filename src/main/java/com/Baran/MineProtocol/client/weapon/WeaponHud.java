@@ -76,7 +76,7 @@ public class WeaponHud {
         g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + kind.skills[skill] + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
         int remain = ClientWeaponData.cooldown(skill);
         // EPやカートリッジが足りないとき、盾が割れているときは暗くする
-        boolean lack = kind.cost(skill) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0;
+        boolean lack = kind.cost(skill, ClientWeaponData.grade(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0;
         if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);

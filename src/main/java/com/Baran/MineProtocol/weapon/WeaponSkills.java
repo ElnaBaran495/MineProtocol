@@ -30,14 +30,15 @@ public class WeaponSkills {
         if (kind == WeaponKind.HAMMER && skill == 3 && HammerSkills.smash(player, state)) return;
         // ほかのスキルの途中（ためている間、跳んでいる間）は出せない
         if (!state.ready(kind, skill, SkillTools.now(player)) || state.holding != -1 || state.onLand != null && kind != WeaponKind.SPEAR) return;
-        if (kind == WeaponKind.HAMMER && !HammerSkills.spend(player, state, kind.cost(skill))) return;
-        if (kind == WeaponKind.STAFF && kind.cost(skill) > 0) {
-            if (state.ep < kind.cost(skill)) {
+        int cost = kind.cost(skill, SkillTools.grade(player, skill));
+        if (kind == WeaponKind.HAMMER && !HammerSkills.spend(player, state, cost)) return;
+        if (kind == WeaponKind.STAFF && cost > 0) {
+            if (state.ep < cost) {
                 player.displayClientMessage(Component.translatable("weapon.mineprotocol.no_ep"), true);
                 player.playNotifySound(SoundEvents.DISPENSER_FAIL, player.getSoundSource(), 0.8F, 1.2F);
                 return;
             }
-            StaffSkills.addEp(player, state, -kind.cost(skill));
+            StaffSkills.addEp(player, state, -cost);
         }
         switch (kind) {
             case AXE -> AxeSkills.press(player, state, skill);
@@ -211,9 +212,11 @@ public class WeaponSkills {
         state.meleeMult = 1.0F;
         state.armorUntil = 0;
         state.warCryUntil = 0;
+        state.guardPowerUntil = 0;
         state.concentrateUntil = 0;
         state.rockUntil = 0;
         state.thrown = false;
+        state.ballOut = false;
         state.skillDraw = false;
         state.primaryQueued = false;
     }

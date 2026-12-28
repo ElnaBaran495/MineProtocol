@@ -23,14 +23,18 @@ public class SpearSkills {
     private static final int MAX_MARKS = 3, MARK_TICKS = 400;
     private static final double LEAP_POWER = 0.5D, THROW_POWER = 2.0D, DIVE_POWER = 1.5D;
     private static final int LEAP_COOLDOWN = 120;
-    private static final double RAPID_POWER = 0.3D, RAPID_FINISH = 2.5D;
+    // 配列は {G1, G2, G3, G4} の値
+    private static final double[] RAPID_POWER = {0.3D, 0.3D, 0.3D, 0.36D}, RAPID_FINISH = {2.5D, 2.5D, 2.5D, 3.0D}, RAPID_RANGE = {4.5D, 4.5D, 4.5D, 5.5D};
+    private static final int[] RAPID_HITS = {6, 10, 10, 10};
     private static final int RAPID_COOLDOWN = 160;
-    private static final double[] UPPER_POWER = {0.7D, 1.0D, 2.5D};
+    private static final double[][] UPPER_POWER = {{0.7D, 1.0D, 2.5D}, {0.7D, 1.0D, 2.5D}, {0.7D, 1.0D, 3.25D}, {0.9D, 1.3D, 4.0D}};
+    private static final double[] UPPER_LIFT = {0.85D, 1.1D, 1.1D, 1.1D};
     private static final int UPPER_COOLDOWN = 300;
     private static final double PILE_POWER = 2.5D;
-    private static final int PILE_COOLDOWN = 260;
-    private static final double STAB_POWER = 1.7D;
-    private static final int STAB_COOLDOWN = 200;
+    private static final int[] PILE_COOLDOWN = {260, 200, 200, 160};
+    private static final double[] PILE_RADIUS = {3.6D, 3.6D, 4.6D, 4.6D};
+    private static final double[] STAB_POWER = {1.7D, 2.1D, 2.1D, 2.1D}, STAB_SPEED = {1.8D, 1.8D, 2.6D, 2.6D}, STAB_RANGE = {15.0D, 15.0D, 22.0D, 22.0D};
+    private static final int[] STAB_COOLDOWN = {200, 200, 200, 140};
 
     private record Mark(int count, long until) {
     }
@@ -191,19 +195,22 @@ public class SpearSkills {
 
     private static void rapid(ServerPlayer player) {
         cooldown(player, 0, RAPID_COOLDOWN);
-        for (int i = 0; i < 6; i++) {
+        int hits = at(player, 0, RAPID_HITS);
+        double range = at(player, 0, RAPID_RANGE);
+        for (int i = 0; i < hits; i++) {
             int n = i;
             later(player, i * 3, () -> {
-                hitAll(player, front(player, 4.5D, 0.6D), power(player, 0, RAPID_POWER), "rapid_spear");
-                thrust(player, 4.0D, 1.2F + n * 0.08F);
+                hitAll(player, front(player, range, 0.6D), power(player, 0, at(player, 0, RAPID_POWER)), "rapid_spear");
+                thrust(player, range - 0.5D, 1.2F + n * 0.08F);
             });
         }
-        later(player, 24, () -> {
-            List<LivingEntity> targets = front(player, 5.0D, 0.6D);
+        later(player, hits * 3 + 6, () -> {
+            List<LivingEntity> targets = front(player, range + 0.5D, 0.6D);
             push(player, WeaponCombat.flatLook(player).scale(0.5D));
-            hitAll(player, targets, power(player, 0, RAPID_FINISH), "rapid_spear");
+            hitAll(player, targets, power(player, 0, at(player, 0, RAPID_FINISH)), "rapid_spear");
             targets.forEach(e -> explode(player, e));
-            thrust(player, 5.0D, 0.7F);
+            if (grade(player, 0) >= 3) targets.forEach(CrowdControl::stagger);
+            thrust(player, range + 0.5D, 0.7F);
             sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F);
         });
     }
@@ -216,10 +223,10 @@ public class SpearSkills {
                 push(player, WeaponCombat.flatLook(player).scale(n == 2 ? 0.3D : 0.7D));
                 later(player, 3, () -> {
                     List<LivingEntity> targets = front(player, 4.0D, 0.3D);
-                    hitAll(player, targets, power(player, 1, UPPER_POWER[n]), "upper_dance");
+                    hitAll(player, targets, power(player, 1, UPPER_POWER[grade(player, 1) - 1][n]), "upper_dance");
                     for (LivingEntity e : targets) {
                         if (CrowdControl.isBoss(e)) continue;
-                        e.setDeltaMovement(0, n == 2 ? 0.85D : 0.25D, 0);
+                        e.setDeltaMovement(0, n == 2 ? at(player, 1, UPPER_LIFT) : 0.25D, 0);
                         e.hurtMarked = true;
                     }
                     Vec3 p = player.position().add(WeaponCombat.flatLook(player).scale(2.0D));
@@ -233,13 +240,14 @@ public class SpearSkills {
     }
 
     private static void pile(ServerPlayer player) {
-        cooldown(player, 2, PILE_COOLDOWN);
+        cooldown(player, 2, at(player, 2, PILE_COOLDOWN));
         leap(player, WeaponCombat.flatLook(player).scale(0.45D).add(0, 0.85D, 0), 10, () -> {
-            List<LivingEntity> targets = around(player, player.position(), 3.6D);
+            List<LivingEntity> targets = around(player, player.position(), at(player, 2, PILE_RADIUS));
             hitAll(player, targets, power(player, 2, PILE_POWER), "grand_pile");
             targets.forEach(e -> explode(player, e));
+            if (grade(player, 2) >= 4) targets.forEach(CrowdControl::stagger);
             for (int i = 0; i < 8; i++) {
-                Vec3 p = player.position().add(Vec3.directionFromRotation(0, i * 45).scale(1.2D + i % 2 * 1.2D));
+                Vec3 p = player.position().add(Vec3.directionFromRotation(0, i * 45).scale((1.0D + i % 2) * at(player, 2, PILE_RADIUS) / 3.0D));
                 for (int k = 0; k < 4; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.1D, 0.02D);
             }
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 3, 1.2D, 0.0D);
@@ -251,10 +259,10 @@ public class SpearSkills {
     }
 
     private static void stab(ServerPlayer player) {
-        cooldown(player, 3, STAB_COOLDOWN);
+        cooldown(player, 3, at(player, 3, STAB_COOLDOWN));
         Vec3 look = player.getLookAngle();
-        double power = power(player, 3, STAB_POWER);
-        WeaponStates.get(player).shots.add(new WeaponShot(player.getEyePosition().add(0, -0.3D, 0), look.scale(1.8D), 15.0D)
+        double power = power(player, 3, at(player, 3, STAB_POWER));
+        WeaponStates.get(player).shots.add(new WeaponShot(player.getEyePosition().add(0, -0.3D, 0), look.scale(at(player, 3, STAB_SPEED)), at(player, 3, STAB_RANGE))
                 .radius(0.8D).pierce().particle(ParticleTypes.CLOUD).onHit(e -> {
                     if (hitAll(player, List.of(e), power, "stab_impact") > 0) addMark(player, e);
                 }));

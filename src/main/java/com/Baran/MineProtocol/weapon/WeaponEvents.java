@@ -12,6 +12,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +36,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
@@ -151,6 +153,7 @@ public class WeaponEvents {
         state.combatAt = now;
         if (normal) event.setAmount(event.getAmount() * state.meleeMult);
         if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state));
+        if (weapon.kind() == WeaponKind.SWORD && now < state.guardPowerUntil) event.setAmount(event.getAmount() * 1.2F);
         float amount = event.getAmount();
         event.setAmount(WeaponCombat.onHit(player, weapon.series(), target, amount));
         // 雷の追加効果で当たった分は、コンボや刻印に数えない
@@ -187,6 +190,13 @@ public class WeaponEvents {
     public static void onKnockBack(LivingKnockBackEvent event) {
         if (WeaponCombat.noKnockback) event.setCanceled(true);
         if (event.getEntity() instanceof ServerPlayer player && player.level().getGameTime() < WeaponStates.get(player).armorUntil) event.setCanceled(true);
+    }
+
+    // ウォークライG4：効果中は、悪いポーション効果を受けない
+    @SubscribeEvent
+    public static void onEffect(MobEffectEvent.Applicable event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) return;
+        if (AxeSkills.immune(player, WeaponStates.get(player))) event.setResult(Event.Result.DENY);
     }
 
     @SubscribeEvent
@@ -235,6 +245,7 @@ public class WeaponEvents {
         event.setCanceled(true);
         if (rampart) {
             WeaponStates.openCounter(state, now);
+            SwordSkills.rampartBlocked(player, state, now);
             // 触れ続ける敵で数が増えすぎないように、0.5秒に1回だけ数える
             if (now - state.lastRampartBlock >= 10) {
                 state.lastRampartBlock = now;
@@ -319,6 +330,7 @@ public class WeaponEvents {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         WeaponStates.get(event.getEntity()).dirty = true;
+        if (event.getEntity() instanceof ServerPlayer player) SkillGrades.send(player);
     }
 
     @SubscribeEvent

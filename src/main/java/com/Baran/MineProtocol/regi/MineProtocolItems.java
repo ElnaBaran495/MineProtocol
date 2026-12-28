@@ -95,6 +95,8 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> COOKED_TUNA = ITEMS.register("cooked_tuna", CookedTuna::new);
     public static final RegistryObject<Item> COOKED_OOTUNA = ITEMS.register("cooked_ootuna", CookedOoTuna::new);
     public static final RegistryObject<Item> GC = ITEMS.register("gc", ItemGC::new);
+    public static final RegistryObject<Item> UNION_PASTE = ITEMS.register("union_paste", ItemUnionPaste::new);
+    public static final RegistryObject<Item> YADOTYOU = ITEMS.register("yadotyou", ItemYadotyou::new);
     public static final RegistryObject<Item> ROSE = ITEMS.register("rose", ItemRose::new);
     public static final RegistryObject<Item> BPP = ITEMS.register("bpp", ItemBPP::new);
     public static final RegistryObject<Item> KOAZI_BUCKET = ITEMS.register("koazi_bucket",

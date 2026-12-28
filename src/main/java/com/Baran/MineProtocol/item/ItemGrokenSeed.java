@@ -18,7 +18,7 @@ public class ItemGrokenSeed extends Item {
         super(new Properties()
                 .stacksTo(64)
                 .rarity(Rarity.COMMON)
-                .food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().fast().build())
+                .food(new FoodProperties.Builder().nutrition(5).saturationMod(0.3F).meat().fast().build())
         );
     }
 
@@ -27,4 +27,4 @@ public class ItemGrokenSeed extends Item {
         list.add(Component.translatable(this.getDescriptionId() + ".text1").withStyle(ChatFormatting.AQUA));
         list.add(Component.translatable(this.getDescriptionId() + ".text2").withStyle(ChatFormatting.GREEN));
     }
-}
+}

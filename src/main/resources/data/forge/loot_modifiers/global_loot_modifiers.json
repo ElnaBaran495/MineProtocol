@@ -6,10 +6,7 @@
     "mineprotocol:grokenseed_from_leaves",
     "mineprotocol:asteria_fishing",
     "mineprotocol:quest_loot_tracker",
-    "mineprotocol:sazanami_from_sand",
-    "mineprotocol:kanjyouseki_from_gravel",
-    "mineprotocol:baseclay_from_clay",
     "mineprotocol:imagine_loot",
     "mineprotocol:plug_loot"
   ]
-}
+}

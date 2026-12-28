@@ -18,13 +18,16 @@ public class SwordSkills {
 
     public static final int COUNTER_WINDOW = 10;      // ガード成功から0.5秒
     private static final double COUNTER_POWER = 2.0D;
+    // 配列は {G1, G2, G3, G4} の値
     private static final double CHARGE_POWER = 1.5D;
-    private static final int CHARGE_TICKS = 8, CHARGE_COOLDOWN = 200, CHARGE_STUN = 30;
-    private static final double CRESCENT_POWER = 1.5D;
-    private static final int CRESCENT_COOLDOWN = 120, CRESCENT_WINDOW = 25;
-    private static final int RAMPART_TICKS = 100, RAMPART_COOLDOWN = 500;
-    private static final double BIND_POWER = 1.2D, BIND_RANGE = 12.0D;
-    private static final int BIND_COOLDOWN = 240, BIND_TICKS = 60;
+    private static final int[] CHARGE_TICKS = {8, 8, 12, 12}, CHARGE_COOLDOWN = {200, 200, 200, 140}, CHARGE_STUN = {30, 50, 50, 50};
+    private static final double[] CRESCENT_POWER = {1.5D, 1.5D, 1.8D, 2.1D};
+    private static final int CRESCENT_COOLDOWN = 120, CRESCENT_WINDOW = 25, CRESCENT_EXPOSE = 100;
+    private static final int[] RAMPART_TICKS = {100, 100, 200, 200}, RAMPART_COOLDOWN = {500, 400, 400, 400};
+    private static final int RAMPART_POWER_TICKS = 200;
+    private static final double[] BIND_POWER = {1.2D, 1.2D, 1.2D, 1.6D}, BIND_RANGE = {12.0D, 12.0D, 12.0D, 18.0D}, BIND_WIDTH = {0.8D, 0.8D, 1.6D, 1.6D};
+    private static final int BIND_COOLDOWN = 240;
+    private static final int[] BIND_TICKS = {60, 90, 90, 90};
 
     public static void press(ServerPlayer player, int skill) {
         WeaponStates.State state = WeaponStates.get(player);
@@ -41,8 +44,8 @@ public class SwordSkills {
             case 0 -> {
                 player.stopUsingItem();
                 state.chargeHit.clear();
-                state.chargeUntil = now + CHARGE_TICKS;
-                startCooldown(player, state, 0, now, CHARGE_COOLDOWN);
+                state.chargeUntil = now + SkillTools.at(player, 0, CHARGE_TICKS);
+                startCooldown(player, state, 0, now, SkillTools.at(player, 0, CHARGE_COOLDOWN));
                 sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7F);
             }
             case 1 -> {
@@ -51,8 +54,8 @@ public class SwordSkills {
                 crescent(player, false);
             }
             case 2 -> {
-                state.rampartUntil = now + RAMPART_TICKS;
-                startCooldown(player, state, 2, now, RAMPART_COOLDOWN);
+                state.rampartUntil = now + SkillTools.at(player, 2, RAMPART_TICKS);
+                startCooldown(player, state, 2, now, SkillTools.at(player, 2, RAMPART_COOLDOWN));
                 sound(player, SoundEvents.ARMOR_EQUIP_NETHERITE, 0.7F);
             }
             case 3 -> {
@@ -113,7 +116,13 @@ public class SwordSkills {
     private static void crescent(ServerPlayer player, boolean second) {
         int hits = 0;
         for (LivingEntity e : WeaponCombat.targetsInFront(player, 4.0D, 0.3D)) {
-            if (WeaponCombat.skillHit(player, e, power(player, 1, CRESCENT_POWER))) hits++;
+            if (!WeaponCombat.skillHit(player, e, power(player, 1, SkillTools.at(player, 1, CRESCENT_POWER)))) continue;
+            hits++;
+            // G2から：光が残り、武器で受けるダメージが増える
+            if (SkillTools.grade(player, 1) >= 2) {
+                e.getPersistentData().putLong(WeaponCombat.EXPOSED, player.level().getGameTime() + CRESCENT_EXPOSE);
+                SkillTools.burst(player, ParticleTypes.END_ROD, e.position().add(0, e.getBbHeight() / 2, 0), 8, 0.3D, 0.05D);
+            }
         }
         QuestLogic.onWeapon(player, "crescent_light", hits);
         ServerLevel level = player.serverLevel();
@@ -135,10 +144,17 @@ public class SwordSkills {
         for (LivingEntity e : WeaponCombat.targets(player, player.getBoundingBox().expandTowards(look).inflate(0.7D, 0.3D, 0.7D))) {
             if (!state.chargeHit.add(e.getId())) continue;
             if (WeaponCombat.skillHit(player, e, power(player, 0, CHARGE_POWER))) QuestLogic.onWeapon(player, "shield_charge", 1);
-            CrowdControl.apply(e, CrowdControl.Type.STUN, CHARGE_STUN);
+            CrowdControl.apply(e, CrowdControl.Type.STUN, SkillTools.at(player, 0, CHARGE_STUN));
             sound(player, SoundEvents.SHIELD_BLOCK, 0.7F);
         }
         player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3D, player.getZ(), 3, 0.2, 0.1, 0.2, 0.02);
+    }
+
+    // ランパートで防いだとき。G4なら10秒間、与えるダメージが1.2倍になる
+    public static void rampartBlocked(ServerPlayer player, WeaponStates.State state, long now) {
+        if (SkillTools.grade(player, 2) < 4) return;
+        if (now >= state.guardPowerUntil) SkillTools.ring(player, ParticleTypes.WAX_ON, player.position(), 1.2D, 1.0D);
+        state.guardPowerUntil = now + RAMPART_POWER_TICKS;
     }
 
     private static void rampartTick(ServerPlayer player, long now) {
@@ -160,19 +176,20 @@ public class SwordSkills {
         ServerLevel level = player.serverLevel();
         Vec3 from = player.getEyePosition().add(0, -0.3D, 0);
         Vec3 look = player.getLookAngle();
-        Vec3 to = level.clip(new ClipContext(from, from.add(look.scale(BIND_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+        Vec3 to = level.clip(new ClipContext(from, from.add(look.scale(SkillTools.at(player, 3, BIND_RANGE))), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
         int hits = 0;
-        for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(1.5D))) {
-            if (e.getBoundingBox().inflate(0.8D).clip(from, to).isEmpty() && !e.getBoundingBox().inflate(0.8D).contains(from)) continue;
-            if (WeaponCombat.skillHit(player, e, power(player, 3, BIND_POWER))) hits++;
-            CrowdControl.apply(e, CrowdControl.Type.BIND, BIND_TICKS);
+        double width = SkillTools.at(player, 3, BIND_WIDTH);
+        for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(width + 0.7D))) {
+            if (e.getBoundingBox().inflate(width).clip(from, to).isEmpty() && !e.getBoundingBox().inflate(width).contains(from)) continue;
+            if (WeaponCombat.skillHit(player, e, power(player, 3, SkillTools.at(player, 3, BIND_POWER)))) hits++;
+            CrowdControl.apply(e, CrowdControl.Type.BIND, SkillTools.at(player, 3, BIND_TICKS));
         }
         QuestLogic.onWeapon(player, "bind_slash", hits);
         double length = from.distanceTo(to);
         for (double d = 1.0D; d < length; d += 1.0D) {
             Vec3 p = from.add(look.scale(d));
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.x, p.y, p.z, 3, 0.3, 0.2, 0.3, 0.0);
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.x, p.y, p.z, 3, 0.4 * width, 0.2, 0.4 * width, 0.0);
         }
         player.swing(InteractionHand.MAIN_HAND, true);
         sound(player, SoundEvents.PLAYER_ATTACK_STRONG, 0.7F);

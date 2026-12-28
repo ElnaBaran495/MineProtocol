@@ -20,31 +20,36 @@ import static com.Baran.MineProtocol.weapon.SkillTools.*;
 // ハンマーのスキル（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
 public class HammerSkills {
 
-    // 通常攻撃は約6秒に1回（間隔は WeaponKind の speed）。そのぶん1発が重く、まわりの敵にも当たる
-    static final double[] SWING_POWER = {4.0D, 6.0D};
+    // 通常攻撃は約3.5秒に1回（間隔は WeaponKind の speed）。そのぶん1発が重く、まわりの敵にも当たる
+    static final double[] SWING_POWER = {2.4D, 3.6D};
     private static final double SWING_SIDE = 0.5D;
     // 振る動きの長さと、振り下ろして地面に響くまでの時間
-    public static final int SWING_TICKS = 24;
-    private static final int IMPACT_TICKS = 5;
+    public static final int SWING_TICKS = 16;
+    private static final int IMPACT_TICKS = 4;
     private static final double ROUND_POWER = 0.25D;
     private static final int ROUND_HITS = 6;
     private static final int TAP_TICKS = 7, RELOAD_TICKS = 30, QUICK_TICKS = 14, QUICK_CARTRIDGE = 12;
-    private static final double FALL_POWER = 4.0D;
-    private static final int FALL_COOLDOWN = 340;
-    private static final int ROCK_TICKS = 420, ROCK_COOLDOWN = 900;
+    // 配列は {G1, G2, G3, G4} の値
+    private static final double[] FALL_POWER = {4.0D, 4.8D, 4.8D, 4.8D}, FALL_RADIUS = {4.0D, 4.8D, 4.8D, 4.8D};
+    private static final int[] FALL_COOLDOWN = {340, 340, 340, 260};
+    private static final int[] ROCK_TICKS = {420, 600, 600, 600}, ROCK_COOLDOWN = {900, 900, 900, 720};
+    private static final double[] ROCK_LIMIT = {0.5D, 0.5D, 0.8D, 0.8D};
+    private static final double[] VORTEX_RADIUS = {3.6D, 4.4D, 5.2D, 5.2D};   // G4は使う弾が2になる（WeaponKind の cost）
     private static final double VORTEX_POWER = 0.4D;
     private static final int VORTEX_TICKS = 100, VORTEX_COOLDOWN = 200;
-    private static final double GRAVITY_POWER = 1.2D, SMASH_POWER = 3.0D;
-    private static final int GRAVITY_COOLDOWN = 400, GRAVITY_STUN = 60;
+    private static final double GRAVITY_POWER = 1.2D;
+    private static final double[] SMASH_POWER = {3.0D, 3.8D, 3.8D, 3.8D}, GRAVITY_RANGE = {16.0D, 16.0D, 24.0D, 24.0D};
+    private static final int[] GRAVITY_COOLDOWN = {400, 400, 400, 300};
+    private static final int GRAVITY_STUN = 60;
 
     public static void press(ServerPlayer player, WeaponStates.State state, int skill) {
         player.stopUsingItem();
         switch (skill) {
             case 0 -> strikeFall(player);
             case 1 -> {
-                cooldown(player, 1, ROCK_COOLDOWN);
-                state.rockUntil = now(player) + ROCK_TICKS;
-                state.rockLeft = player.getMaxHealth() * 0.5F;
+                cooldown(player, 1, at(player, 1, ROCK_COOLDOWN));
+                state.rockUntil = now(player) + at(player, 1, ROCK_TICKS);
+                state.rockLeft = (float) (player.getMaxHealth() * at(player, 1, ROCK_LIMIT));
                 state.armorUntil = Math.max(state.armorUntil, state.rockUntil);
                 ring(player, ParticleTypes.CRIT, player.position(), 1.0D, 1.0D);
                 burst(player, ParticleTypes.CLOUD, player.position().add(0, 0.5D, 0), 20, 0.6D, 0.05D);
@@ -103,8 +108,14 @@ public class HammerSkills {
 
     public static void released(ServerPlayer player, WeaponStates.State state, int used) {
         if (state.reloaded || used >= TAP_TICKS) return;
+        // 前の玉が消えるまで、次は撃てない
+        if (state.ballOut) {
+            player.playNotifySound(SoundEvents.DISPENSER_FAIL, player.getSoundSource(), 0.6F, 1.2F);
+            return;
+        }
         if (!spend(player, state, 1)) return;
-        roundShot(player);
+        state.ballOut = true;
+        roundShot(player, state);
     }
 
     // カートリッジを使う。足りなければ何もしない
@@ -129,7 +140,7 @@ public class HammerSkills {
     }
 
     // 玉が当たった場所で6回ぶつかり、最後に敵を引き寄せる
-    private static void roundShot(ServerPlayer player) {
+    private static void roundShot(ServerPlayer player, WeaponStates.State state) {
         WeaponStates.get(player).shots.add(ball(player, 1.2D, 12.0D).onEnd(p -> {
             var ball = display(player, new ItemStack(Items.IRON_BLOCK), p, 0.9F, 0.9F);
             WeaponStates.get(player).fx.add(ball);
@@ -143,6 +154,7 @@ public class HammerSkills {
                     if (n < ROUND_HITS - 1) return;
                     targets.forEach(e -> pull(e, player.position(), 1.3D));
                     ball.discard();
+                    state.ballOut = false;
                 });
             }
         }));
@@ -151,12 +163,14 @@ public class HammerSkills {
     // ---------- スキル ----------
 
     private static void strikeFall(ServerPlayer player) {
-        cooldown(player, 0, FALL_COOLDOWN);
-        double power = power(player, 0, FALL_POWER);
+        cooldown(player, 0, at(player, 0, FALL_COOLDOWN));
+        double power = power(player, 0, at(player, 0, FALL_POWER)), radius = at(player, 0, FALL_RADIUS);
         leap(player, WeaponCombat.flatLook(player).scale(0.35D).add(0, 1.15D, 0), 14, () -> {
-            hitAll(player, around(player, player.position(), 4.0D), power, "strike_fall");
+            List<LivingEntity> targets = around(player, player.position(), radius);
+            hitAll(player, targets, power, "strike_fall");
+            if (grade(player, 0) >= 3) targets.forEach(CrowdControl::stagger);
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 6, 1.6D, 0.0D);
-            ring(player, ParticleTypes.CLOUD, player.position(), 3.6D, 0.2D);
+            ring(player, ParticleTypes.CLOUD, player.position(), radius - 0.4D, 0.2D);
             swing(player);
             sound(player, SoundEvents.GENERIC_EXPLODE, 0.8F);
             sound(player, SoundEvents.ANVIL_LAND, 0.6F);
@@ -189,7 +203,7 @@ public class HammerSkills {
             return;
         }
         if (held % 4 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 0, false, false));
-        Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * 40).scale(2.4D)).add(0, 0.9D, 0);
+        Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * 40).scale(at(player, 2, VORTEX_RADIUS) - 1.2D)).add(0, 0.9D, 0);
         burst(player, ParticleTypes.CLOUD, p, 3, 0.2D, 0.02D);
         burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D);
         if (held % 5 == 0) {
@@ -197,15 +211,15 @@ public class HammerSkills {
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
         }
         if (held % 10 != 0) return;
-        List<LivingEntity> targets = around(player, player.position(), 3.6D);
+        List<LivingEntity> targets = around(player, player.position(), at(player, 2, VORTEX_RADIUS));
         hitAll(player, targets, power(player, 2, VORTEX_POWER), "dust_vortex");
         targets.forEach(e -> pull(e, player.position(), 0.5D));
     }
 
     // 玉を当てた敵を引き寄せてスタンさせる。もう一度押すと叩きつける
     private static void gravity(ServerPlayer player, WeaponStates.State state) {
-        cooldown(player, 3, GRAVITY_COOLDOWN);
-        state.shots.add(ball(player, 1.6D, 16.0D).onHit(e -> {
+        cooldown(player, 3, at(player, 3, GRAVITY_COOLDOWN));
+        state.shots.add(ball(player, 1.6D, at(player, 3, GRAVITY_RANGE)).onHit(e -> {
             hitAll(player, List.of(e), power(player, 3, GRAVITY_POWER), "gravity_drive");
             state.link = e;
             state.linkUntil = now(player) + GRAVITY_STUN + 10;
@@ -222,7 +236,7 @@ public class HammerSkills {
         LivingEntity target = state.link;
         state.link = null;
         Vec3 center = target.distanceToSqr(player) < 25.0D ? target.position() : player.position().add(WeaponCombat.flatLook(player).scale(1.6D));
-        hitAll(player, around(player, center, 2.8D), power(player, 3, SMASH_POWER), "gravity_drive");
+        hitAll(player, around(player, center, 2.8D), power(player, 3, at(player, 3, SMASH_POWER)), "gravity_drive");
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 4, 0.8D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, 2.4D, 0.2D);
         swing(player);

@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.client.ClientQuestData;
 import com.Baran.MineProtocol.client.QuestUi;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.RenseigiActionPacket;
+import com.Baran.MineProtocol.regi.MineProtocolItems;
 import com.Baran.MineProtocol.weapon.PlugItem;
 import com.Baran.MineProtocol.weapon.WeaponData;
 import com.Baran.MineProtocol.weapon.WeaponDefs;
@@ -199,7 +200,7 @@ public class RenseigiScreen extends Screen {
             ItemStack plug = minecraft.player.getInventory().items.get(slots.get(scroll + i));
             int y = listY + i * ROW_H;
             PlugItem item = (PlugItem) plug.getItem();
-            boolean can = !weapon.isEmpty() && WeaponData.canAttach(weapon, item.type(), PlugItem.grade(plug));
+            boolean can = !weapon.isEmpty() && WeaponForge.hasPaste(minecraft.player) && WeaponData.canAttach(weapon, item.type(), PlugItem.grade(plug));
             boolean over = inside(mouseX, mouseY, listX, y, LIST_W, ROW_H - 1);
             QuestUi.drawRow(g, font, listX, y, LIST_W, ROW_H - 1, "", 0xFF000000 | item.type().color, false, over && can, QuestUi.TEXT);
             g.renderItem(plug, listX + 4, y);
@@ -207,6 +208,11 @@ public class RenseigiScreen extends Screen {
             g.drawString(font, QuestUi.fit(font, PlugItem.shortName(item.type(), PlugItem.grade(plug)).getString(), LIST_W - 28), listX + 24, y + 4, can ? QuestUi.TEXT : QuestUi.TEXT_DIM, false);
             if (over) hovered = plug;
         }
+
+        // プラグを1つ着けるたびに1個使うユニオンペーストの残り
+        g.renderItem(new ItemStack(MineProtocolItems.UNION_PASTE.get()), listX, top + PANEL_H - 17);
+        g.drawString(font, Component.translatable("weapon.mineprotocol.ui.paste", WeaponForge.pasteCount(minecraft.player)), listX + 19, top + PANEL_H - 12,
+                WeaponForge.hasPaste(minecraft.player) ? QuestUi.TEXT : 0xFFFF7070, false);
 
         int x = left + LIST_W + 18, y = top + LIST_Y, w = PANEL_W - LIST_W - 26;
         if (weapon.isEmpty()) {

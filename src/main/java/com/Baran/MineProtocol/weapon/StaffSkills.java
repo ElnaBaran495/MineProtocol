@@ -26,14 +26,19 @@ public class StaffSkills {
     private static final int SHOT_GAP = 7, SHOT_RESET = 40;
     private static final double BLAST_POWER = 0.6D, BLAST_RADIUS = 2.6D;
     private static final float CHARGE_FIRST = 10.0F, CHARGE_TICK = 2.5F;
-    private static final double LIGHTNING_POWER = 0.75D;
+    // 配列は {G1, G2, G3, G4} の値
+    private static final double[] LIGHTNING_POWER = {0.75D, 0.85D, 0.85D, 0.85D};
     private static final float LIGHTNING_ANGLE = 12.0F;
-    private static final int LIGHTNING_RAYS = 7, EP_SKILL_GAP = 10;
-    private static final int CONCENTRATE_SECONDS = 15, CONCENTRATE_COOLDOWN = 1200;
-    private static final float CONCENTRATE_RATE = 0.18F;
-    private static final double ICICLE_POWER = 2.0D;
-    private static final double BLIZZARD_POWER = 0.35D;
-    private static final int BLIZZARD_COOLDOWN = 500, BLIZZARD_HITS = 14, BLIZZARD_GAP = 14;
+    private static final int EP_SKILL_GAP = 10;
+    private static final int[] LIGHTNING_RAYS = {7, 7, 9, 9}, LIGHTNING_SAME = {2, 2, 2, 3};
+    private static final int[] CONCENTRATE_SECONDS = {15, 15, 20, 20}, CONCENTRATE_COOLDOWN = {1200, 1000, 1000, 1000};
+    private static final double[] CONCENTRATE_RATE = {0.18D, 0.18D, 0.18D, 0.25D};
+    private static final double ICICLE_POWER = 2.0D, ICICLE_NEXT_POWER = 1.0D;   // 2つ目からは威力が半分
+    private static final int[] ICICLE_COUNT = {1, 2, 3, 3}, ICICLE_SLOW = {40, 40, 40, 80};
+    private static final double[] ICICLE_RADIUS = {2.8D, 2.8D, 2.8D, 3.6D};
+    private static final double[] BLIZZARD_POWER = {0.35D, 0.35D, 0.35D, 0.45D}, BLIZZARD_RADIUS = {4.0D, 5.0D, 5.0D, 5.0D};
+    private static final int BLIZZARD_COOLDOWN = 500, BLIZZARD_GAP = 14;
+    private static final int[] BLIZZARD_HITS = {14, 14, 20, 20};
 
     public static void addEp(ServerPlayer player, WeaponStates.State state, float amount) {
         float before = state.ep;
@@ -48,11 +53,13 @@ public class StaffSkills {
                 lightning(player);
             }
             case 1 -> {
-                cooldown(player, 1, CONCENTRATE_COOLDOWN);
-                state.concentrateUntil = now(player) + CONCENTRATE_SECONDS * 20;
-                for (int i = 1; i <= CONCENTRATE_SECONDS; i++) {
+                cooldown(player, 1, at(player, 1, CONCENTRATE_COOLDOWN));
+                int seconds = at(player, 1, CONCENTRATE_SECONDS);
+                float ep = (float) (WeaponStates.MAX_EP * at(player, 1, CONCENTRATE_RATE));
+                state.concentrateUntil = now(player) + seconds * 20;
+                for (int i = 1; i <= seconds; i++) {
                     later(player, i * 20, () -> {
-                        addEp(player, state, WeaponStates.MAX_EP * CONCENTRATE_RATE);
+                        addEp(player, state, ep);
                         ring(player, ParticleTypes.ENCHANT, player.position(), 1.0D, 1.6D);
                     });
                 }
@@ -134,19 +141,20 @@ public class StaffSkills {
         return true;
     }
 
-    // 横に大きく広がる雷。同じ敵には2本まで当たる
+    // 横に大きく広がる雷。同じ敵には2本（G4は3本）まで当たる
     private static void lightning(ServerPlayer player) {
         Vec3 from = player.getEyePosition().add(0, -0.25D, 0);
-        double power = power(player, 0, LIGHTNING_POWER);
+        double power = power(player, 0, at(player, 0, LIGHTNING_POWER));
+        int rays = at(player, 0, LIGHTNING_RAYS), same = at(player, 0, LIGHTNING_SAME);
         Map<Integer, Integer> count = new HashMap<>();
         int hits = 0;
-        for (int i = 0; i < LIGHTNING_RAYS; i++) {
-            Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - LIGHTNING_RAYS / 2) * LIGHTNING_ANGLE);
+        for (int i = 0; i < rays; i++) {
+            Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - rays / 2) * LIGHTNING_ANGLE);
             Vec3 to = clip(player, from, from.add(look.scale(16.0D)));
             for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(1.5D))) {
                 var box = e.getBoundingBox().inflate(0.9D);
                 if (!box.contains(from) && box.clip(from, to).isEmpty()) continue;
-                if (count.merge(e.getId(), 1, Integer::sum) > 2) continue;
+                if (count.merge(e.getId(), 1, Integer::sum) > same) continue;
                 if (WeaponCombat.hit(player, e, power) >= 0) hits++;
                 burst(player, ParticleTypes.ELECTRIC_SPARK, e.position().add(0, e.getBbHeight() / 2, 0), 15, 0.3D, 0.4D);
             }
@@ -181,16 +189,24 @@ public class StaffSkills {
 
     private static void icicle(ServerPlayer player, Vec3 center) {
         swing(player);
+        for (int i = 0; i < at(player, 2, ICICLE_COUNT); i++) {
+            double power = power(player, 2, i == 0 ? ICICLE_POWER : ICICLE_NEXT_POWER);
+            later(player, i * 7, () -> iceDrop(player, center, power));
+        }
+    }
+
+    private static void iceDrop(ServerPlayer player, Vec3 center, double power) {
+        double radius = at(player, 2, ICICLE_RADIUS);
+        int slow = at(player, 2, ICICLE_SLOW);
         sound(player, center, SoundEvents.GLASS_PLACE, 1.0F, 0.6F);
-        ring(player, ParticleTypes.SNOWFLAKE, center, 2.4D, 0.2D);
-        double power = power(player, 2, ICICLE_POWER);
+        ring(player, ParticleTypes.SNOWFLAKE, center, radius - 0.4D, 0.2D);
         // 天井が低いところでは、天井から落とす
         Vec3 start = clip(player, center.add(0, 0.5D, 0), center.add(0, 8.0D, 0));
         Entity ice = display(player, new ItemStack(Items.PACKED_ICE), start, 1.6F, 4.0F);
         WeaponStates.get(player).shots.add(new WeaponShot(start, new Vec3(0, -0.9D, 0), 8.0D).ghost().display(ice).onEnd(p -> {
-            List<LivingEntity> targets = around(player, center, 2.8D);
+            List<LivingEntity> targets = around(player, center, radius);
             hitAll(player, targets, power, "icicle");
-            targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1)));
+            targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow, 1)));
             burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 0.6D, 0), 50, 1.4D, 0.15D);
             burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 2, 0.6D, 0.0D);
             sound(player, center, SoundEvents.GLASS_BREAK, 1.4F, 0.7F);
@@ -200,22 +216,23 @@ public class StaffSkills {
     private static void blizzard(ServerPlayer player, Vec3 center) {
         swing(player);
         sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
-        double power = power(player, 3, BLIZZARD_POWER);
-        for (int i = 0; i < BLIZZARD_HITS; i++) {
+        double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS);
+        int count = at(player, 3, BLIZZARD_HITS);
+        for (int i = 0; i < count; i++) {
             int n = i;
             later(player, 4 + i * BLIZZARD_GAP, () -> {
-                List<LivingEntity> targets = around(player, center, 4.0D);
+                List<LivingEntity> targets = around(player, center, radius);
                 hitAll(player, targets, power, "blizzard");
                 targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3)));
                 if (n % 2 == 0) sound(player, center, SoundEvents.SNOW_GOLEM_AMBIENT, 0.8F, 0.6F);
             });
         }
-        for (int i = 0; i < BLIZZARD_HITS * BLIZZARD_GAP; i += 4) {
+        for (int i = 0; i < count * BLIZZARD_GAP; i += 4) {
             int turn = i * 9;
             later(player, 4 + i, () -> {
-                burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 1.4D, 0), 12, 2.4D, 0.05D);
+                burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 1.4D, 0), 12, radius * 0.6D, 0.05D);
                 for (int k = 0; k < 3; k++) {
-                    Vec3 p = center.add(Vec3.directionFromRotation(0, turn + k * 120).scale(3.8D)).add(0, 0.4D + k * 0.8D, 0);
+                    Vec3 p = center.add(Vec3.directionFromRotation(0, turn + k * 120).scale(radius - 0.2D)).add(0, 0.4D + k * 0.8D, 0);
                     player.serverLevel().sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.0);
                 }
             });

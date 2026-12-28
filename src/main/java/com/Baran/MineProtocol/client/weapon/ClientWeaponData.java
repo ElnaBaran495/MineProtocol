@@ -21,6 +21,7 @@ public class ClientWeaponData {
     private static final int[] cooldowns = new int[4];
     private static final int[] cooldownMax = new int[4];
     private static Map<WeaponSeries, WeaponRecipe> recipes = Map.of();
+    private static Map<String, Integer> grades = Map.of();
     private static int[] pity = new int[WeaponSeries.values().length];
 
     public static void setState(WeaponStatePacket msg) {
@@ -43,6 +44,15 @@ public class ClientWeaponData {
         recipes = map;
     }
 
+    public static void setGrades(Map<String, Integer> map) {
+        grades = map;
+    }
+
+    // スキルの段階（1〜4）
+    public static int grade(String skill) {
+        return grades.getOrDefault(skill, 1);
+    }
+
     public static void openRenseigi(BlockPos pos, int[] values) {
         pity = values;
         Minecraft mc = Minecraft.getInstance();
@@ -62,6 +72,7 @@ public class ClientWeaponData {
         for (int i = 0; i < 4; i++) cooldowns[i] = cooldownMax[i] = 0;
         WeaponStates.clientBroken = false;
         recipes = Map.of();
+        grades = Map.of();
     }
 
     // 今持っている武器のゲージ（剣は盾、斧はコンボ、弓は回復、杖はEP、ハンマーはカートリッジ、槍は刻印）

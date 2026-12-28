@@ -32,6 +32,10 @@
       "item": "mineprotocol:plug_yumo",
       "grade": 1,
       "count": 1
+    },
+    {
+      "item": "mineprotocol:union_paste",
+      "count": 2
     }
   ]
 }

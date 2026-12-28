@@ -36,6 +36,22 @@ public class SkillTools {
         WeaponStates.get(player).tasks.add(new WeaponStates.Task(now(player) + ticks, run));
     }
 
+    // ---------- スキルの段階 ----------
+
+    public static int grade(ServerPlayer player, int skill) {
+        WeaponKind kind = WeaponStates.get(player).kind;
+        return kind == null ? 1 : SkillGrades.get(player, kind.skills[skill]);
+    }
+
+    // {G1, G2, G3, G4} の並びから、今の段階の値を選ぶ
+    public static double at(ServerPlayer player, int skill, double[] values) {
+        return values[grade(player, skill) - 1];
+    }
+
+    public static int at(ServerPlayer player, int skill, int[] values) {
+        return values[grade(player, skill) - 1];
+    }
+
     // ---------- プラグ ----------
 
     public static double power(ServerPlayer player, int skill, double base) {

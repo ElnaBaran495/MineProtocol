@@ -30,6 +30,10 @@ public class WeaponCombat {
     private static final String ELEMENT_KEY = "MineProtocolElement";
     private static final String EARTH_KEY = "MineProtocolEarth";
     public static final String ATTACK_UP = "MineProtocolAttackUp", WEAK_POINT = "MineProtocolWeak";
+    // 効果の強さ（書いてなければ10%）。ツインフラッシュの段階で変わる
+    public static final String ATTACK_UP_RATE = "MineProtocolAttackUpRate", WEAK_POINT_RATE = "MineProtocolWeakRate";
+    // クレセントライトG2：武器で受けるダメージ+10%
+    public static final String EXPOSED = "MineProtocolExposed";
     private static boolean chaining;
     // スキルで当てている間は true。通常攻撃の倍率と、ノックバックを重ねないために使う
     public static boolean skill, noKnockback;
@@ -115,15 +119,20 @@ public class WeaponCombat {
     // ツインフラッシュの効果：味方の与ダメージ+10%、敵の被ダメージ+10%
     public static float buffs(Entity attacker, LivingEntity target, float amount) {
         long now = target.level().getGameTime();
-        if (attacker != null && attacker.getPersistentData().getLong(ATTACK_UP) > now) amount *= 1.1F;
-        if (target.getPersistentData().getLong(WEAK_POINT) > now) amount *= 1.1F;
+        if (attacker != null && attacker.getPersistentData().getLong(ATTACK_UP) > now) amount *= rate(attacker, ATTACK_UP_RATE);
+        if (target.getPersistentData().getLong(WEAK_POINT) > now) amount *= rate(target, WEAK_POINT_RATE);
         return amount;
+    }
+
+    private static float rate(Entity entity, String key) {
+        return 1.0F + (entity.getPersistentData().contains(key) ? entity.getPersistentData().getFloat(key) : 0.1F);
     }
 
     // 武器で当てたときのダメージを直し、属性の追加効果を出す。同じ敵には5秒に1回
     public static float onHit(ServerPlayer player, WeaponSeries series, LivingEntity target, float amount) {
         long now = target.level().getGameTime();
         if (target.getPersistentData().getLong(EARTH_KEY) > now) amount *= 1.15F;
+        if (target.getPersistentData().getLong(EXPOSED) > now) amount *= 1.1F;
         if (chaining || now < target.getPersistentData().getLong(ELEMENT_KEY)) return amount;
         target.getPersistentData().putLong(ELEMENT_KEY, now + ELEMENT_COOLDOWN);
         ServerLevel level = player.serverLevel();

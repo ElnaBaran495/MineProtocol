@@ -35,7 +35,7 @@ public class AimCircle {
         float partial = event.getPartialTick();
         Vec3 center = SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.AREA_RANGE[skill]);
         Vec3 offset = center.subtract(event.getCamera().getPosition());
-        float radius = (float) BowSkills.AREA_RADIUS[skill];
+        float radius = (float) BowSkills.areaRadius(skill, ClientWeaponData.grade("lethal_shower"));
         int color = COLORS[skill];
 
         PoseStack pose = event.getPoseStack();

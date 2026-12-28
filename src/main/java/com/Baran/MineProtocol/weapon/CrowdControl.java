@@ -50,6 +50,14 @@ public class CrowdControl {
         return true;
     }
 
+    // 怯み：0.5秒だけ止める。回数は数えない。もっと長いスタンや拘束は上書きしない
+    public static void stagger(LivingEntity target) {
+        if (isBoss(target) || !target.isAlive()) return;
+        long until = target.level().getGameTime() + 10;
+        Hold old = HELD.get(target.getUUID());
+        if (old == null || old.until < until) HELD.put(target.getUUID(), new Hold(Type.STUN, until));
+    }
+
     public static boolean isBoss(Entity entity) {
         return BOSSES.contains(entity.getType());
     }

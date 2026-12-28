@@ -6,6 +6,7 @@ import com.Baran.MineProtocol.network.OpenRenseigiPacket;
 import com.Baran.MineProtocol.quest.PlayerQuestData;
 import com.Baran.MineProtocol.quest.QuestLogic;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
+import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -81,11 +82,31 @@ public class WeaponForge {
         return ItemStack.EMPTY;
     }
 
+    public static int pasteCount(Player player) {
+        int n = 0;
+        for (ItemStack stack : player.getInventory().items) if (stack.is(MineProtocolItems.UNION_PASTE.get())) n += stack.getCount();
+        return n;
+    }
+
+    // クリエイティブでは、なくても着けられる
+    public static boolean hasPaste(Player player) {
+        return player.getAbilities().instabuild || pasteCount(player) > 0;
+    }
+
     public static void attach(ServerPlayer player, BlockPos pos, int slot) {
         ItemStack weapon = hotbarWeapon(player);
         if (!isNear(player, pos) || weapon.isEmpty() || slot < 0 || slot >= player.getInventory().items.size()) return;
         ItemStack plug = player.getInventory().items.get(slot);
         if (!(plug.getItem() instanceof PlugItem item) || !WeaponData.canAttach(weapon, item.type(), PlugItem.grade(plug))) return;
+        // ユニオンペーストを1個使う（はずしても戻らない）
+        if (!hasPaste(player)) {
+            player.displayClientMessage(Component.translatable("weapon.mineprotocol.no_paste"), true);
+            player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8F, 1.0F);
+            return;
+        }
+        if (!player.getAbilities().instabuild) {
+            player.getInventory().clearOrCountMatchingItems(s -> s.is(MineProtocolItems.UNION_PASTE.get()), 1, player.inventoryMenu.getCraftSlots());
+        }
         WeaponData.attach(weapon, item.type(), PlugItem.grade(plug));
         plug.shrink(1);
         QuestLogic.onWeapon(player, "plug_attach", 1);
