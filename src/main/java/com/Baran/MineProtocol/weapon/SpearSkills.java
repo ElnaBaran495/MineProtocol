@@ -69,6 +69,11 @@ public class SpearSkills {
         sound(player, target.position(), SoundEvents.AMETHYST_BLOCK_HIT, 0.8F, 0.8F + count * 0.3F);
     }
 
+    // 刻印を最大まで付ける
+    static void fillMarks(ServerPlayer player, LivingEntity target) {
+        for (int i = 0; i < MAX_MARKS; i++) addMark(player, target);
+    }
+
     // 敵の頭の上に、刻印の数だけ光の粒を出す
     public static void tickMarks(LivingEntity target) {
         if (MARKS.isEmpty()) return;
@@ -91,7 +96,7 @@ public class SpearSkills {
     }
 
     // 刻印を爆発させる。まわりの敵にも当たる
-    private static void explode(ServerPlayer player, LivingEntity target) {
+    static void explode(ServerPlayer player, LivingEntity target) {
         int count = marks(target);
         if (count == 0) return;
         MARKS.remove(target.getUUID());

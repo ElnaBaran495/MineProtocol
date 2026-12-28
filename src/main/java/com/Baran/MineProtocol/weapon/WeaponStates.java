@@ -38,6 +38,8 @@ public class WeaponStates {
         public long crescentUntil;   // クレセントライトの2段目を出せる時刻の終わり
         public long chargeUntil;     // シールドチャージの突進が終わる時刻
         public long rampartUntil;
+        public long glitterUntil;     // 剣の必殺技が終わる時刻
+        public boolean glitterShare;  // もう一度押して、味方に効果を配れるか
         public long guardPowerUntil;  // ランパートG4：防いだあと、与えるダメージが上がる時間の終わり
         public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
         public final Set<Integer> chargeHit = new HashSet<>();
@@ -93,7 +95,7 @@ public class WeaponStates {
         private final Map<WeaponKind, long[]> cooldowns = new EnumMap<>(WeaponKind.class);
 
         public long[] cooldowns(WeaponKind kind) {
-            return cooldowns.computeIfAbsent(kind, k -> new long[5]);
+            return cooldowns.computeIfAbsent(kind, k -> new long[6]);
         }
 
         public boolean ready(WeaponKind kind, int skill, long now) {
@@ -155,7 +157,7 @@ public class WeaponStates {
             state.counterUntil = 0;
             state.chargeUntil = 0;
             player.stopUsingItem();
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, SkillTools.VOLUME, 0.8F);
         } else {
             openCounter(state, now);
         }
@@ -190,8 +192,9 @@ public class WeaponStates {
         state.gaugeDirty = false;
         long now = player.level().getGameTime();
         WeaponKind kind = player.getMainHandItem().getItem() instanceof WeaponItem w ? w.kind() : WeaponKind.SWORD;
-        int[] cooldowns = new int[4];
+        int[] cooldowns = new int[5];
         for (int i = 0; i < 4; i++) cooldowns[i] = remain(state.cooldowns(kind)[i], now);
+        cooldowns[4] = remain(state.cooldowns(kind)[UltSkills.SLOT], now);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WeaponStatePacket(state.gauge(kind, now), remain(state.breakUntil, now),
                 remain(state.counterUntil, now), remain(Math.max(state.rampartUntil, state.rootUntil), now), cooldowns));
     }

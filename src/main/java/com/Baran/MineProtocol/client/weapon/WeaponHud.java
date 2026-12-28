@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 
-// HPと防具の上に、スキルのアイコン4つと武器のゲージを出す。leftHeight を使うので、ハートの段が増えても重ならない
+// HPと防具の上に、スキルのアイコン4つと必殺技と武器のゲージを出す。leftHeight を使うので、ハートの段が増えても重ならない
 public class WeaponHud {
 
     private static final int ICON = 16;
@@ -29,6 +29,10 @@ public class WeaponHud {
 
         int y = screenHeight - gui.leftHeight - ICON + 7;
         for (int i = 0; i < 4; i++) drawSkill(g, font, weapon.kind(), i, left + i * (ICON + GAP), y);
+        // 必殺技。使えるときは金色のふちが光る
+        int x = left + 4 * (ICON + GAP) + 3;
+        g.fill(x - 2, y - 2, x + ICON + 2, y + ICON + 2, ClientWeaponData.cooldown(4) <= 0 && mc.player.tickCount / 8 % 2 == 0 ? 0xFFFFE9A0 : 0xFFB8892E);
+        drawSkill(g, font, weapon.kind(), 4, x, y);
         gui.leftHeight += ICON + 3;
 
         int barY = screenHeight - gui.leftHeight + 3;
@@ -73,10 +77,10 @@ public class WeaponHud {
 
     private static void drawSkill(GuiGraphics g, Font font, WeaponKind kind, int skill, int x, int y) {
         g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, 0xC0201A28);
-        g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + kind.skills[skill] + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
+        g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + (skill == 4 ? kind.ult() : kind.skills[skill]) + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
         int remain = ClientWeaponData.cooldown(skill);
         // EPやカートリッジが足りないとき、盾が割れているときは暗くする
-        boolean lack = kind.cost(skill, ClientWeaponData.grade(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0;
+        boolean lack = skill < 4 && (kind.cost(skill, ClientWeaponData.grade(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0);
         if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
@@ -88,7 +92,7 @@ public class WeaponHud {
             g.drawString(font, text, x + (ICON - font.width(text)) / 2 + 1, y + 4, 0xFFFFFFFF, true);
         } else {
             // 使えるときは、右下に小さくキーの名前を出す
-            String key = ModKeyBindings.SKILLS[skill].getTranslatedKeyMessage().getString();
+            String key = (skill == 4 ? ModKeyBindings.ULT : ModKeyBindings.SKILLS[skill]).getTranslatedKeyMessage().getString();
             if (key.length() <= 2) {
                 g.pose().translate(x + ICON - font.width(key) * 0.6F, y + ICON - 5, 0);
                 g.pose().scale(0.6F, 0.6F, 1.0F);

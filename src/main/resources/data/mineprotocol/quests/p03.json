@@ -21,6 +21,10 @@
     {
       "item": "mineprotocol:gc",
       "count": 30
+    },
+    {
+      "item": "mineprotocol:toranomaki_g1",
+      "count": 2
     }
   ]
-}
+}

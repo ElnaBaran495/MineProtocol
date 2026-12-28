@@ -78,8 +78,8 @@ public class ShopCatalog {
         add(list, c, MineProtocolItems.UNION_PASTE, 4, gc, 8);
         add(list, c, MineProtocolItems.ASTERIA_FISHING_ROD, 1, gc, 30);
         add(list, c, MineProtocolItems.FISH_STICK, 1, rose, 1);
-        add(list, c, MineProtocolItems.TORANOMAKI_G1, 1, rose, 4);
-        add(list, c, MineProtocolItems.TORANOMAKI_G3, 1, bpp, 1);
+        add(list, c, MineProtocolItems.TORANOMAKI_G1, 1, rose, 2);
+        add(list, c, MineProtocolItems.TORANOMAKI_G3, 1, rose, 24);
         // 単体ステータス系のプラグ。値段は G1〜G4 の順
         int[] plugPrices = {2, 5, 16, 48};
         for (PlugType plug : PlugType.of(PlugType.Group.SINGLE)) {

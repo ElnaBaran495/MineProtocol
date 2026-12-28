@@ -21,6 +21,18 @@ public enum WeaponKind {
         this.skills = skills;
     }
 
+    // 必殺技のID
+    public String ult() {
+        return switch (this) {
+            case SWORD -> "glitter_mode";
+            case AXE -> "vortex_impact";
+            case BOW -> "mortal_gravity";
+            case STAFF -> "meteor_inferno";
+            case HAMMER -> "grand_buster";
+            case SPEAR -> "end_of_javelin";
+        };
+    }
+
     // 0.5きざみに丸めた攻撃力
     public double attack(WeaponSeries series) {
         return Math.round(series.attack * mult * 2.0D) / 2.0D;

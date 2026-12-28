@@ -47,6 +47,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID)
 public class WeaponEvents {
@@ -108,8 +109,22 @@ public class WeaponEvents {
         return player.getMainHandItem().getItem() instanceof WeaponItem w ? w : null;
     }
 
+    // このMODの武器（魚の剣も含む）か
+    private static boolean isModWeapon(ItemStack stack) {
+        return MineProtocol.MOD_ID.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()).getNamespace());
+    }
+
+    // PVPがオンでも、このMODの武器ではほかのプレイヤーにダメージを与えられない
+    private static boolean blocksPvp(Entity attacker, Entity target) {
+        return attacker instanceof Player player && target instanceof Player && attacker != target && isModWeapon(player.getMainHandItem());
+    }
+
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
+        if (blocksPvp(event.getEntity(), event.getTarget())) {
+            event.setCanceled(true);
+            return;
+        }
         WeaponItem weapon = weapon(event.getEntity());
         if (weapon == null) return;
         // 弓と杖は殴れない（左クリックは撃つ操作になる）
@@ -182,6 +197,7 @@ public class WeaponEvents {
         if (weapon(player).kind() == WeaponKind.AXE) {
             event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? 0.9F : 1.0F));
         }
+        if (now < state.glitterUntil) event.setAmount(event.getAmount() * UltSkills.GLITTER_GUARD);
         if (weapon(player).kind() == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
     }
 
@@ -232,6 +248,11 @@ public class WeaponEvents {
     @SubscribeEvent
     public static void onAttacked(LivingAttackEvent event) {
         DamageSource source = event.getSource();
+        // なぎ払いなどで巻き込んだとき
+        if (source.is(DamageTypes.PLAYER_ATTACK) && blocksPvp(source.getEntity(), event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         if (CrowdControl.isStunned(source.getEntity())) {
             event.setCanceled(true);
             return;
@@ -253,7 +274,7 @@ public class WeaponEvents {
             }
         }
         else WeaponStates.onGuard(player, event.getAmount(), 1.5F);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 0.8F);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, SkillTools.VOLUME, 0.8F);
     }
 
     // 右クリックで構えた盾で防いだとき

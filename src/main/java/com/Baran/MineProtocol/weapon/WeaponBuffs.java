@@ -10,6 +10,7 @@ public class WeaponBuffs {
 
     public static void tick(ServerPlayer player, WeaponStates.State state) {
         show(player, "rampart", Math.max(state.rampartUntil, state.guardPowerUntil));
+        show(player, "glitter_mode", state.glitterUntil);
         show(player, "war_cry", state.warCryUntil);
         show(player, "concentrate", state.concentrateUntil);
         show(player, "rock_body", state.rockUntil);

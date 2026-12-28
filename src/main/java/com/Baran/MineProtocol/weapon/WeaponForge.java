@@ -113,6 +113,31 @@ public class WeaponForge {
         player.playNotifySound(SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
     }
 
+    // 同じGの複合プラグ2つを、クラス虎の巻1冊に替える（G1・G2はG1の虎の巻、G3・G4はG3の虎の巻）。a と b は持ち物の番号
+    public static void exchange(ServerPlayer player, BlockPos pos, int a, int b) {
+        var items = player.getInventory().items;
+        if (!isNear(player, pos) || a < 0 || b < 0 || a >= items.size() || b >= items.size()) return;
+        ItemStack first = items.get(a), second = items.get(b);
+        if (!canExchange(first, second) || a == b && first.getCount() < 2) return;
+        ItemStack result = exchangeResult(PlugItem.grade(first));
+        first.shrink(1);
+        second.shrink(1);
+        ItemHandlerHelper.giveItemToPlayer(player, result);
+        player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.3F);
+    }
+
+    public static boolean isComposite(ItemStack stack) {
+        return stack.getItem() instanceof PlugItem plug && plug.type().group == PlugType.Group.COMPOSITE;
+    }
+
+    public static boolean canExchange(ItemStack a, ItemStack b) {
+        return isComposite(a) && isComposite(b) && PlugItem.grade(a) == PlugItem.grade(b);
+    }
+
+    public static ItemStack exchangeResult(int grade) {
+        return new ItemStack(grade <= 2 ? MineProtocolItems.TORANOMAKI_G1.get() : MineProtocolItems.TORANOMAKI_G3.get());
+    }
+
     public static void detach(ServerPlayer player, BlockPos pos, int index) {
         ItemStack weapon = hotbarWeapon(player);
         if (!isNear(player, pos) || weapon.isEmpty()) return;

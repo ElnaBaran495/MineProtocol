@@ -10,10 +10,10 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// クライアント → サーバー：武器を作る（a：武器種、b：シリーズ）、プラグを着ける（a：持ち物の番号）、はずす（a：何番目か）
+// クライアント → サーバー：武器を作る（a：武器種、b：シリーズ）、プラグを着ける（a：持ち物の番号）、はずす（a：何番目か）、プラグ2つを虎の巻に替える（a と b：持ち物の番号）
 public record RenseigiActionPacket(Action action, BlockPos pos, int a, int b) {
 
-    public enum Action { CRAFT, ATTACH, DETACH }
+    public enum Action { CRAFT, ATTACH, DETACH, EXCHANGE }
 
     public static void encode(RenseigiActionPacket msg, FriendlyByteBuf buf) {
         buf.writeEnum(msg.action);
@@ -36,6 +36,7 @@ public record RenseigiActionPacket(Action action, BlockPos pos, int a, int b) {
                     }
                 }
                 case ATTACH -> WeaponForge.attach(player, msg.pos, msg.a);
+                case EXCHANGE -> WeaponForge.exchange(player, msg.pos, msg.a, msg.b);
                 case DETACH -> WeaponForge.detach(player, msg.pos, msg.a);
             }
         }

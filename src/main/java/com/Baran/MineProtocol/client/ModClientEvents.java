@@ -48,6 +48,7 @@ public class ModClientEvents {
         event.register(ModKeyBindings.QUEST_LOG);
         event.register(ModKeyBindings.IMAGINE);
         event.register(ModKeyBindings.SKILL_INFO);
+        event.register(ModKeyBindings.ULT);
         for (KeyMapping skill : ModKeyBindings.SKILLS) event.register(skill);
     }
 

@@ -21,6 +21,9 @@ public class ModKeyBindings {
             skill(3, InputConstants.KEY_G), skill(4, InputConstants.KEY_Z)
     };
 
+    public static final KeyMapping ULT = new KeyMapping("key.mineprotocol.ult",
+            InputConstants.Type.KEYSYM, InputConstants.KEY_X, "key.categories.mineprotocol");
+
     private static KeyMapping skill(int number, int key) {
         return new KeyMapping("key.mineprotocol.skill" + number, InputConstants.Type.KEYSYM, key, "key.categories.mineprotocol");
     }

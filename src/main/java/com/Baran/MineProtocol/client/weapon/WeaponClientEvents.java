@@ -69,6 +69,9 @@ public class WeaponClientEvents {
             }
         }
         boolean usable = mc.screen == null && !mc.player.isSpectator() && mc.player.getMainHandItem().getItem() instanceof WeaponItem;
+        boolean ult = false;
+        while (ModKeyBindings.ULT.consumeClick()) ult = true;
+        if (ult && usable) send(WeaponActionPacket.Action.ULT, 0);
         for (int i = 0; i < 4; i++) {
             boolean pressed = false;
             while (ModKeyBindings.SKILLS[i].consumeClick()) pressed = true;

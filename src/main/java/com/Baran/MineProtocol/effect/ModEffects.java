@@ -43,7 +43,7 @@ public class ModEffects {
     public static final Map<String, RegistryObject<MobEffect>> WEAPON_BUFFS = new LinkedHashMap<>();
 
     static {
-        for (String skill : new String[]{"rampart", "war_cry", "concentrate", "rock_body", "twin_flash"}) {
+        for (String skill : new String[]{"rampart", "glitter_mode", "war_cry", "concentrate", "rock_body", "twin_flash"}) {
             WEAPON_BUFFS.put(skill, EFFECTS.register("buff_" + skill, () -> new WeaponBuffEffect(skill)));
         }
     }

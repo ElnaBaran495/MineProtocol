@@ -21,20 +21,21 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-// 転球練成儀の画面。タブは「武器を作る」と「プラグ」の2つ
+// 転球練成儀の画面。タブは「武器を作る」「プラグ」「交換」の3つ
 public class RenseigiScreen extends Screen {
 
     private static final int PANEL_W = 340, PANEL_H = 232;
     private static final int LIST_W = 140, ROW_H = 17, LIST_Y = 46, PLUG_ROWS = 10;
-    private static final int TAB_W = 70;
+    private static final int TAB_W = 56;
 
     private final BlockPos pos;
-    private boolean plugTab;
+    private int tab;    // 0：武器を作る、1：プラグ、2：交換
+    private final List<Integer> picked = new ArrayList<>();    // 交換に出すプラグの、持ち物の番号（2つまで）
     private WeaponSeries selected = WeaponSeries.ADVENTURERS;
     private WeaponKind kind = WeaponKind.SWORD;
     private int scroll;
     private int left, top;
-    private QuestUi.QuestButton craftButton;
+    private QuestUi.QuestButton craftButton, exchangeButton;
 
     public RenseigiScreen(BlockPos pos) {
         super(Component.translatable("block.mineprotocol.tenkyu_renseigi"));
@@ -48,6 +49,19 @@ public class RenseigiScreen extends Screen {
         craftButton = addRenderableWidget(new QuestUi.QuestButton(left + PANEL_W - 98, top + PANEL_H - 24, 90, 18,
                 Component.translatable("weapon.mineprotocol.ui.craft"),
                 b -> send(RenseigiActionPacket.Action.CRAFT, kind.ordinal(), selected.ordinal())));
+        exchangeButton = addRenderableWidget(new QuestUi.QuestButton(left + PANEL_W - 98, top + PANEL_H - 24, 90, 18,
+                Component.translatable("weapon.mineprotocol.ui.exchange"), b -> {
+            send(RenseigiActionPacket.Action.EXCHANGE, picked.get(0), picked.get(1));
+            picked.clear();
+            updateButton();
+        }));
+        updateButton();
+    }
+
+    private void open(int next) {
+        tab = next;
+        scroll = 0;
+        picked.clear();
         updateButton();
     }
 
@@ -63,8 +77,10 @@ public class RenseigiScreen extends Screen {
 
     private void updateButton() {
         WeaponRecipe recipe = ClientWeaponData.recipe(selected);
-        craftButton.visible = !plugTab;
-        craftButton.active = !plugTab && recipe != null && ClientQuestData.rank() >= recipe.rank()
+        exchangeButton.visible = tab == 2;
+        exchangeButton.active = tab == 2 && picked.size() == 2;
+        craftButton.visible = tab == 0;
+        craftButton.active = tab == 0 && recipe != null && ClientQuestData.rank() >= recipe.rank()
                 && recipe.ingredients().stream().allMatch(s -> have(s) >= s.getCount());
     }
 
@@ -75,6 +91,10 @@ public class RenseigiScreen extends Screen {
             return;
         }
         scroll = Math.max(0, Math.min(scroll, plugSlots().size() - PLUG_ROWS));
+        // 選んだあとに持ち物が変わったら、選び直してもらう
+        var items = minecraft.player.getInventory().items;
+        if (picked.stream().anyMatch(i -> !WeaponForge.isComposite(items.get(i)))
+                || picked.size() == 2 && (!WeaponForge.canExchange(items.get(picked.get(0)), items.get(picked.get(1))) || picked.get(0).equals(picked.get(1)) && items.get(picked.get(0)).getCount() < 2)) picked.clear();
         updateButton();
     }
 
@@ -83,11 +103,13 @@ public class RenseigiScreen extends Screen {
         return false;
     }
 
-    // 持ち物の中でプラグが入っている番号
+    // 持ち物の中でプラグが入っている番号（交換のタブでは複合プラグだけ）
     private List<Integer> plugSlots() {
         List<Integer> slots = new ArrayList<>();
         var items = minecraft.player.getInventory().items;
-        for (int i = 0; i < items.size(); i++) if (items.get(i).getItem() instanceof PlugItem) slots.add(i);
+        for (int i = 0; i < items.size(); i++) {
+            if (tab == 2 ? WeaponForge.isComposite(items.get(i)) : items.get(i).getItem() instanceof PlugItem) slots.add(i);
+        }
         return slots;
     }
 
@@ -98,10 +120,11 @@ public class RenseigiScreen extends Screen {
         QuestUi.drawCatPattern(g, left, top + 22, PANEL_W, PANEL_H - 22);
         Component rank = Component.translatable("quest.mineprotocol.ui.rank_short", ClientQuestData.rank());
         g.drawString(font, rank, left + PANEL_W - 16 - font.width(rank), top + 6, QuestUi.GOLD, true);
-        QuestUi.drawTab(g, font, left + 6, top + 26, TAB_W, Component.translatable("weapon.mineprotocol.ui.tab_craft"), !plugTab, false, QuestUi.GOLD);
-        QuestUi.drawTab(g, font, left + 8 + TAB_W, top + 26, TAB_W, Component.translatable("weapon.mineprotocol.ui.tab_plug"), plugTab, false, QuestUi.GOLD);
+        QuestUi.drawTab(g, font, left + 6, top + 26, TAB_W, Component.translatable("weapon.mineprotocol.ui.tab_craft"), tab == 0, false, QuestUi.GOLD);
+        QuestUi.drawTab(g, font, left + 8 + TAB_W, top + 26, TAB_W, Component.translatable("weapon.mineprotocol.ui.tab_plug"), tab == 1, false, QuestUi.GOLD);
+        QuestUi.drawTab(g, font, left + 10 + TAB_W * 2, top + 26, TAB_W, Component.translatable("weapon.mineprotocol.ui.tab_exchange"), tab == 2, false, QuestUi.GOLD);
 
-        ItemStack hovered = plugTab ? renderPlugs(g, mouseX, mouseY) : renderCraft(g, mouseX, mouseY);
+        ItemStack hovered = tab == 2 ? renderExchange(g, mouseX, mouseY) : tab == 1 ? renderPlugs(g, mouseX, mouseY) : renderCraft(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partialTick);
         if (!hovered.isEmpty()) g.renderTooltip(font, hovered, mouseX, mouseY);
     }
@@ -113,7 +136,7 @@ public class RenseigiScreen extends Screen {
     // ---------- 武器を作る ----------
 
     private int kindX(WeaponKind k) {
-        return left + 14 + TAB_W * 2 + k.ordinal() * 22;
+        return left + 16 + TAB_W * 3 + k.ordinal() * 22;
     }
 
     private ItemStack renderCraft(GuiGraphics g, int mouseX, int mouseY) {
@@ -253,6 +276,76 @@ public class RenseigiScreen extends Screen {
         return hovered;
     }
 
+    // ---------- 交換：同じGの複合プラグ2つを、虎の巻1冊に ----------
+
+    private int pickX(int i) {
+        return left + LIST_W + 34 + i * 34;
+    }
+
+    private void pick(int slot) {
+        var items = minecraft.player.getInventory().items;
+        if (picked.size() == 2) picked.clear();
+        // 同じ番号をもう一度押したとき、1つしかなければ選ぶのをやめる
+        if (picked.contains(slot) && items.get(slot).getCount() < 2) picked.clear();
+        // Gがちがうものを押したら、そちらから選び直す
+        else {
+            if (!picked.isEmpty() && !WeaponForge.canExchange(items.get(picked.get(0)), items.get(slot))) picked.clear();
+            picked.add(slot);
+        }
+        updateButton();
+    }
+
+    private ItemStack renderExchange(GuiGraphics g, int mouseX, int mouseY) {
+        int listX = left + 6, listY = top + LIST_Y;
+        ItemStack hovered = ItemStack.EMPTY;
+        var items = minecraft.player.getInventory().items;
+        List<Integer> slots = plugSlots();
+        g.fill(listX - 1, listY - 1, listX + LIST_W + 1, listY + PLUG_ROWS * ROW_H, 0x50000000);
+        if (slots.isEmpty()) g.drawString(font, Component.translatable("weapon.mineprotocol.ui.no_composite"), listX + 6, listY + 6, QuestUi.TEXT_DIM, false);
+        for (int i = 0; i < PLUG_ROWS && scroll + i < slots.size(); i++) {
+            int slot = slots.get(scroll + i), y = listY + i * ROW_H;
+            ItemStack plug = items.get(slot);
+            PlugItem item = (PlugItem) plug.getItem();
+            boolean over = inside(mouseX, mouseY, listX, y, LIST_W, ROW_H - 1);
+            // 1つ目と違うGのものは暗くする
+            boolean match = picked.size() != 1 || WeaponForge.canExchange(items.get(picked.get(0)), plug);
+            QuestUi.drawRow(g, font, listX, y, LIST_W, ROW_H - 1, "", 0xFF000000 | item.type().color, picked.contains(slot), over, QuestUi.TEXT);
+            g.renderItem(plug, listX + 4, y);
+            g.renderItemDecorations(font, plug, listX + 4, y);
+            g.drawString(font, QuestUi.fit(font, PlugItem.shortName(item.type(), PlugItem.grade(plug)).getString(), LIST_W - 28), listX + 24, y + 4, match ? QuestUi.TEXT : QuestUi.TEXT_DIM, false);
+            if (over) hovered = plug;
+        }
+
+        int x = left + LIST_W + 18, y = top + LIST_Y, w = PANEL_W - LIST_W - 26;
+        for (var line : font.split(Component.translatable("weapon.mineprotocol.ui.exchange_hint"), w)) {
+            g.drawString(font, line, x, y, QuestUi.TEXT, false);
+            y += 11;
+        }
+        y = top + LIST_Y + 43;
+        for (int i = 0; i < 2; i++) {
+            int px = pickX(i);
+            g.fill(px - 3, y - 3, px + 19, y + 19, QuestUi.GOLD_DARK);
+            g.fill(px - 2, y - 2, px + 18, y + 18, 0xFF201A28);
+            if (i >= picked.size()) continue;
+            ItemStack plug = items.get(picked.get(i));
+            g.renderItem(plug, px, y);
+            if (inside(mouseX, mouseY, px, y, 16, 16)) hovered = plug;
+        }
+        g.drawString(font, "+", pickX(0) + 23, y + 4, QuestUi.TEXT, false);
+        g.drawString(font, "→", pickX(1) + 24, y + 4, QuestUi.GOLD, false);
+        if (!picked.isEmpty()) {
+            ItemStack result = WeaponForge.exchangeResult(PlugItem.grade(items.get(picked.get(0))));
+            g.renderItem(result, pickX(1) + 40, y);
+            if (inside(mouseX, mouseY, pickX(1) + 40, y, 16, 16)) hovered = result;
+        }
+        y += 30;
+        for (String key : new String[]{"weapon.mineprotocol.ui.exchange_low", "weapon.mineprotocol.ui.exchange_high"}) {
+            g.drawString(font, Component.translatable(key), x, y, QuestUi.HEADER, false);
+            y += 12;
+        }
+        return hovered;
+    }
+
     private int plugRowY() {
         return top + LIST_Y + 26;
     }
@@ -260,16 +353,34 @@ public class RenseigiScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (inside(mouseX, mouseY, left + 6, top + 26, TAB_W, 16)) {
-            plugTab = false;
-            updateButton();
+            open(0);
             return true;
         }
         if (inside(mouseX, mouseY, left + 8 + TAB_W, top + 26, TAB_W, 16)) {
-            plugTab = true;
-            updateButton();
+            open(1);
             return true;
         }
-        if (!plugTab) {
+        if (inside(mouseX, mouseY, left + 10 + TAB_W * 2, top + 26, TAB_W, 16)) {
+            open(2);
+            return true;
+        }
+        if (tab == 2) {
+            List<Integer> slots = plugSlots();
+            int row = (int) Math.floor((mouseY - top - LIST_Y) / ROW_H);
+            if (inside(mouseX, mouseY, left + 6, top + LIST_Y, LIST_W, PLUG_ROWS * ROW_H) && scroll + row < slots.size()) {
+                pick(slots.get(scroll + row));
+                return true;
+            }
+            for (int i = 0; i < picked.size(); i++) {
+                if (inside(mouseX, mouseY, pickX(i) - 3, top + LIST_Y + 40, 22, 22)) {
+                    picked.remove(i);
+                    updateButton();
+                    return true;
+                }
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        if (tab == 0) {
             for (WeaponKind k : WeaponKind.values()) {
                 if (!inside(mouseX, mouseY, kindX(k), top + 25, 20, 18)) continue;
                 kind = k;
@@ -280,7 +391,7 @@ public class RenseigiScreen extends Screen {
         int listX = left + 6, listY = top + LIST_Y;
         if (inside(mouseX, mouseY, listX, listY, LIST_W, 10 * ROW_H)) {
             int index = (int) ((mouseY - listY) / ROW_H);
-            if (!plugTab) {
+            if (tab == 0) {
                 if (index < WeaponSeries.values().length) selected = WeaponSeries.values()[index];
                 updateButton();
             } else {
@@ -289,7 +400,7 @@ public class RenseigiScreen extends Screen {
             }
             return true;
         }
-        if (plugTab) {
+        if (tab == 1) {
             ItemStack weapon = WeaponForge.hotbarWeapon(minecraft.player);
             int x = left + LIST_W + 18, w = PANEL_W - LIST_W - 26;
             for (int i = 0; i < WeaponData.plugs(weapon).size(); i++) {
@@ -304,7 +415,7 @@ public class RenseigiScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (plugTab) scroll = Math.max(0, Math.min(scroll - (int) Math.signum(delta), plugSlots().size() - PLUG_ROWS));
+        if (tab != 0) scroll = Math.max(0, Math.min(scroll - (int) Math.signum(delta), plugSlots().size() - PLUG_ROWS));
         return true;
     }
 }

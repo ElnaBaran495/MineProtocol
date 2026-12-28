@@ -29,7 +29,8 @@ public class SkillScreen extends Screen {
     private WeaponKind kind = WeaponKind.SWORD;
     private WeaponSeries series = WeaponSeries.DRAGON_NAIL;
     private int left, top;
-    private int detail = -1;    // 開いているスキル（0〜3）。-1 なら一覧
+    private static final int ULT = 4;
+    private int detail = -1;    // 開いているスキル（0〜3、必殺技は4）。-1 なら一覧
     private QuestUi.QuestButton upgradeButton, backButton;
 
     public SkillScreen(ItemStack held) {
@@ -68,8 +69,9 @@ public class SkillScreen extends Screen {
     }
 
     private void updateButtons() {
-        upgradeButton.visible = backButton.visible = detail >= 0;
-        if (detail < 0) return;
+        backButton.visible = detail >= 0;
+        upgradeButton.visible = detail >= 0 && detail < ULT;
+        if (!upgradeButton.visible) return;
         int grade = ClientWeaponData.grade(kind.skills[detail]), cost = SkillGrades.cost(grade);
         upgradeButton.setMessage(cost == 0 ? Component.translatable("skillgrade.mineprotocol.max") : Component.translatable("skillgrade.mineprotocol.upgrade", grade + 1));
         upgradeButton.active = cost > 0 && (minecraft.player.getAbilities().instabuild || orbs() >= cost);
@@ -100,6 +102,12 @@ public class SkillScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    private static final int ULT_W = 60;
+
+    private int ultX() {
+        return left + PANEL_W - 8 - ULT_W;
+    }
+
     private int kindX(WeaponKind k) {
         return left + 8 + k.ordinal() * 24;
     }
@@ -115,14 +123,15 @@ public class SkillScreen extends Screen {
             g.renderItem(new ItemStack(WeaponDefs.weapon(k, series)), x + 3, y + 1);
         }
         g.drawString(font, Component.translatable("weapon.mineprotocol.kind." + kind.id), kindX(WeaponKind.SPEAR) + 32, top + 31, QuestUi.GOLD, true);
+        QuestUi.drawTab(g, font, ultX(), top + 26, ULT_W, Component.translatable("skillinfo.mineprotocol.ult"), detail == ULT, false, 0xFFFFD34D);
 
         if (detail >= 0) {
-            renderDetail(g);
+            if (detail == ULT) renderUlt(g); else renderDetail(g);
             super.render(g, mouseX, mouseY, partialTick);
             return;
         }
         Component hint = Component.translatable("skillinfo.mineprotocol.hint");
-        g.drawString(font, hint, left + PANEL_W - 8 - font.width(hint), top + 31, QuestUi.TEXT_DIM, false);
+        g.drawString(font, hint, left + PANEL_W - 18 - font.width(hint), top + 6, QuestUi.TEXT_DIM, false);
         for (int i = 0; i < 6; i++) row(g, i, i >= 2 && rowAt(mouseX, mouseY) == i);
 
         int y = top + LIST_Y + ROW_H * 6 + 2;
@@ -223,6 +232,24 @@ public class SkillScreen extends Screen {
         g.drawString(font, Component.translatable("skillgrade.mineprotocol.orbs", orbs()), left + 76, top + PANEL_H - 20, QuestUi.HEADER, false);
     }
 
+    // 必殺技のページ
+    private void renderUlt(GuiGraphics g) {
+        String key = "skillinfo.mineprotocol." + kind.id + ".ult";
+        int x = left + 10, y = top + LIST_Y + 6;
+        g.fill(left + 6, top + LIST_Y, left + PANEL_W - 6, top + LIST_Y + 104, QuestUi.ROW);
+        g.fill(x - 2, y - 2, x + 50, y + 50, 0xFFB8892E);
+        g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + kind.ult() + ".png"), x, y, 48, 48, 0, 0, 32, 32, 32, 32);
+        Component name = Component.translatable("skill.mineprotocol." + kind.ult());
+        g.drawString(font, name, x + 60, y, QuestUi.GOLD, true);
+        g.drawString(font, Component.literal("[").append(ModKeyBindings.ULT.getTranslatedKeyMessage()).append("]"), x + 66 + font.width(name), y, QuestUi.TEXT_DIM, false);
+        g.drawString(font, Component.translatable(key + ".stat"), x + 60, y + 12, QuestUi.READY, false);
+        int ty = y + 26;
+        for (var line : font.split(Component.translatable(key + ".desc"), PANEL_W - 86)) {
+            g.drawString(font, line, x + 60, ty, QuestUi.TEXT, false);
+            ty += 11;
+        }
+    }
+
     // マウスが乗っている行（一覧のとき）
     private int rowAt(double mouseX, double mouseY) {
         if (detail >= 0 || mouseX < left + 6 || mouseX >= left + PANEL_W - 6 || mouseY < top + LIST_Y) return -1;
@@ -248,6 +275,10 @@ public class SkillScreen extends Screen {
                 updateButtons();
                 return true;
             }
+        }
+        if (mouseX >= ultX() && mouseX < ultX() + ULT_W && mouseY >= top + 26 && mouseY < top + 42) {
+            open(detail == ULT ? -1 : ULT);
+            return true;
         }
         int row = rowAt(mouseX, mouseY);
         if (row >= 2) {

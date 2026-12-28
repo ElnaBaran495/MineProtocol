@@ -179,8 +179,14 @@ public class SkillTools {
         sound(player, player.position(), event, 1.0F, pitch);
     }
 
+    // 武器の効果音全体の大きさ。うるさい・小さいと感じたら、ここだけ変えればよい（1.0 で元の大きさ）
+    public static final float VOLUME = 0.45F;
+
     public static void sound(ServerPlayer player, Vec3 pos, SoundEvent event, float volume, float pitch) {
-        player.level().playSound(null, pos.x, pos.y, pos.z, event, SoundSource.PLAYERS, volume, pitch);
+        // 1より大きい音は遠くまで届かせるためのもの。大きくする代わりに、遠いときは自分の近くで鳴らす
+        Vec3 to = pos.subtract(player.getEyePosition());
+        if (volume > 1.0F && to.length() > 8.0D) pos = player.getEyePosition().add(to.normalize().scale(8.0D));
+        player.level().playSound(null, pos.x, pos.y, pos.z, event, SoundSource.PLAYERS, Math.min(1.0F, volume) * VOLUME, pitch);
     }
 
     public static void burst(ServerPlayer player, ParticleOptions particle, Vec3 pos, int count, double spread, double speed) {

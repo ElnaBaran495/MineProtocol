@@ -18,8 +18,8 @@ public class ClientWeaponData {
     private static int broken, counter, root;
     // 弓：スキルで引いている間は、引く動きを速くする
     public static boolean skillDraw;
-    private static final int[] cooldowns = new int[4];
-    private static final int[] cooldownMax = new int[4];
+    private static final int[] cooldowns = new int[5];
+    private static final int[] cooldownMax = new int[5];
     private static Map<WeaponSeries, WeaponRecipe> recipes = Map.of();
     private static Map<String, Integer> grades = Map.of();
     private static int[] pity = new int[WeaponSeries.values().length];
@@ -29,7 +29,7 @@ public class ClientWeaponData {
         broken = msg.broken();
         counter = msg.counter();
         root = msg.root();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             int value = msg.cooldowns()[i];
             // 残りが増えたら新しく使ったということなので、全体の長さとして覚える
             if (value > cooldowns[i] + 5 || cooldowns[i] == 0) cooldownMax[i] = value;
@@ -63,13 +63,13 @@ public class ClientWeaponData {
         if (broken > 0 && --broken == 0) WeaponStates.clientBroken = false;
         if (counter > 0) counter--;
         if (root > 0) root--;
-        for (int i = 0; i < 4; i++) if (cooldowns[i] > 0) cooldowns[i]--;
+        for (int i = 0; i < 5; i++) if (cooldowns[i] > 0) cooldowns[i]--;
     }
 
     public static void clear() {
         gauge = 0;
         broken = counter = root = 0;
-        for (int i = 0; i < 4; i++) cooldowns[i] = cooldownMax[i] = 0;
+        for (int i = 0; i < 5; i++) cooldowns[i] = cooldownMax[i] = 0;
         WeaponStates.clientBroken = false;
         recipes = Map.of();
         grades = Map.of();

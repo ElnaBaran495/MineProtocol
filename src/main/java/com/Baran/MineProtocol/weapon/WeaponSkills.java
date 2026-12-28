@@ -174,6 +174,7 @@ public class WeaponSkills {
             for (WeaponShot shot : List.copyOf(state.shots)) if (shot.tick(player)) state.shots.remove(shot);
         }
         if (state.onLand != null) landing(player, state, now);
+        UltSkills.tick(player, state, now);
 
         switch (kind) {
             case AXE -> AxeSkills.tick(player, state, now);
@@ -213,6 +214,8 @@ public class WeaponSkills {
         state.armorUntil = 0;
         state.warCryUntil = 0;
         state.guardPowerUntil = 0;
+        state.glitterUntil = 0;
+        state.glitterShare = false;
         state.concentrateUntil = 0;
         state.rockUntil = 0;
         state.thrown = false;

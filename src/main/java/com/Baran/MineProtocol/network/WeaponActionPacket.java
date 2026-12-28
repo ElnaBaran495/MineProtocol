@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.network;
 
 import com.Baran.MineProtocol.weapon.SwordSkills;
 import com.Baran.MineProtocol.weapon.SwordWeaponItem;
+import com.Baran.MineProtocol.weapon.UltSkills;
 import com.Baran.MineProtocol.weapon.WeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponSkills;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,10 +11,10 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// クライアント → サーバー：スキルのキーを押した・離した、カウンターの左クリック、弓と杖の左クリック、武器を振った合図（音を出すため）
+// クライアント → サーバー：スキルのキーを押した・離した、カウンターの左クリック、弓と杖の左クリック、武器を振った合図（音を出すため）、必殺技
 public record WeaponActionPacket(Action action, int skill) {
 
-    public enum Action { PRESS, RELEASE, COUNTER, PRIMARY, SWING }
+    public enum Action { PRESS, RELEASE, COUNTER, PRIMARY, SWING, ULT }
 
     public static void encode(WeaponActionPacket msg, FriendlyByteBuf buf) {
         buf.writeEnum(msg.action);
@@ -35,6 +36,7 @@ public record WeaponActionPacket(Action action, int skill) {
                     if (player.getMainHandItem().getItem() instanceof SwordWeaponItem) SwordSkills.counter(player);
                 }
                 case PRIMARY -> WeaponSkills.primary(player);
+                case ULT -> UltSkills.press(player);
                 case SWING -> WeaponSkills.swingSound(player);
             }
         }
