@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.client.ModKeyBindings;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.WeaponActionPacket;
+import com.Baran.MineProtocol.weapon.BowMoreSkills;
 import com.Baran.MineProtocol.weapon.SwordWeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponKind;
@@ -78,7 +79,8 @@ public class WeaponClientEvents {
             if (pressed && usable && !held[i]) {
                 held[i] = true;
                 send(WeaponActionPacket.Action.PRESS, i);
-                if (kind(mc.player) == WeaponKind.BOW && ClientWeaponData.cooldown(i) == 0 && drawSkill < 0) startSkillDraw(mc, i);
+                if (kind(mc.player) == WeaponKind.BOW && ClientWeaponData.cooldown(i) == 0 && drawSkill < 0
+                        && !BowMoreSkills.instant(ClientWeaponData.slot(WeaponKind.BOW, i))) startSkillDraw(mc, i);
             }
             if (held[i] && (!usable || !ModKeyBindings.SKILLS[i].isDown())) {
                 held[i] = false;
@@ -149,6 +151,11 @@ public class WeaponClientEvents {
     // 弓を引いているスキルの番号（右クリックは4、引いていなければ -1）
     public static int drawnSkill() {
         return drawSkill < 0 || drawSkill == RIGHT ? drawSkill : ClientWeaponData.slot(WeaponKind.BOW, drawSkill);
+    }
+
+    // 弓を引き始めてからの時間
+    public static int drawnTicks() {
+        return drawTicks;
     }
 
     // その番号のスキルを置いたキーを、押し続けているか

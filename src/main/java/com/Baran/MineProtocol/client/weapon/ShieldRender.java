@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +47,34 @@ public class ShieldRender {
                 (stack, level, entity, seed) -> entity != null && isGuarding(entity) ? 1.0F : 0.0F);
     }
 
+    // 両手の斧を同時に振っている時間の終わり（鍵はプレイヤーの番号）
+    private static final Map<Integer, Long> BOTH = new HashMap<>();
+    // 三人称で、左手も右手と同じように振る形
+    private static final HumanoidModel.ArmPose BOTH_POSE = HumanoidModel.ArmPose.create("MINEPROTOCOL_BOTH_AXES", false, (model, entity, arm) -> {
+        boolean left = arm == HumanoidArm.LEFT;
+        ModelPart part = left ? model.leftArm : model.rightArm;
+        float t = model.attackTime, rest = 1.0F - t;
+        float down = Mth.sin((1.0F - rest * rest * rest * rest) * Mth.PI), head = Mth.sin(t * Mth.PI) * -(model.head.xRot - 0.7F) * 0.75F;
+        part.xRot = part.xRot * 0.5F - Mth.PI / 10.0F - down * 1.2F - head;
+        part.yRot = (left ? 1.0F : -1.0F) * down * 0.5F;
+        part.zRot = (left ? 1.0F : -1.0F) * Mth.sin(t * Mth.PI) * 0.4F;
+    });
+
+    static void swingBoth(int player, long now) {
+        BOTH.put(player, now + 8);
+        // ほかの振りの途中でも、最初から振り直す
+        if (Minecraft.getInstance().level.getEntity(player) instanceof Player p) {
+            p.swinging = true;
+            p.swingTime = -1;
+            p.swingingArm = InteractionHand.MAIN_HAND;
+        }
+    }
+
+    private static boolean isBoth(Player player) {
+        long until = BOTH.getOrDefault(player.getId(), 0L), now = player.level().getGameTime();
+        return now < until && until - now <= 8;
+    }
+
     private static ItemStack shield(WeaponSeries series) {
         return SHIELDS.computeIfAbsent(series, s -> {
             ItemStack stack = new ItemStack(WeaponDefs.SHIELD.get());
@@ -78,7 +107,7 @@ public class ShieldRender {
         if (player.isSpectator() || left == null) return;
         HIDDEN.put(player.getUUID(), player.getInventory().offhand.get(0));
         player.getInventory().offhand.set(0, left);
-        HumanoidModel.ArmPose pose = isGuarding(player) ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
+        HumanoidModel.ArmPose pose = isGuarding(player) ? HumanoidModel.ArmPose.BLOCK : isBoth(player) ? BOTH_POSE : HumanoidModel.ArmPose.ITEM;
         if (player.getMainArm() == HumanoidArm.RIGHT) event.getRenderer().getModel().leftArmPose = pose;
         else event.getRenderer().getModel().rightArmPose = pose;
     }
@@ -100,7 +129,7 @@ public class ShieldRender {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         int side = left ? -1 : 1;
-        float swing = event.getSwingProgress(), root = Mth.sqrt(swing);
+        float swing = isBoth(player) ? player.getAttackAnim(event.getPartialTick()) : event.getSwingProgress(), root = Mth.sqrt(swing);
         // バニラの右手の振りと同じ動きを、左手でもする
         pose.translate(side * -0.4F * Mth.sin(root * Mth.PI), 0.2F * Mth.sin(root * Mth.TWO_PI), -0.2F * Mth.sin(swing * Mth.PI));
         pose.translate(side * 0.56F, -0.52F + event.getEquipProgress() * -0.6F, -0.72F);

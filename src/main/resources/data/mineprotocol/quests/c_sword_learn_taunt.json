@@ -3,7 +3,7 @@
   "rank": 3,
   "title": "習得・タウント",
   "flavor": "目立つのも、立派なお仕事ですよ。終わったら、スキル「タウント」をお教えします。",
-  "order": 1026,
+  "order": 2006,
   "requires": [
     "mineprotocol:c_sword_1"
   ],

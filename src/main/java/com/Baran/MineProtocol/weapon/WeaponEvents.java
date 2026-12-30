@@ -161,9 +161,12 @@ public class WeaponEvents {
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
         LivingEntity target = event.getEntity();
+        // 火や毒や、雷の追加効果では目を覚まさない
+        if (source.getEntity() != null && !WeaponCombat.isChaining() && !WeaponCombat.quiet) CrowdControl.wake(target);
         event.setAmount(WeaponCombat.sheltered(source, target, WeaponCombat.buffs(source.getEntity(), target, event.getAmount())));
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)) return;
-        WeaponItem weapon = weapon(player);
+        // 武器をしまったあとに続いているエリアなら、使ったときの武器で考える
+        WeaponItem weapon = WeaponCombat.skill && SkillTools.gear(player).getItem() instanceof WeaponItem w ? w : weapon(player);
         if (weapon == null) return;
         WeaponStates.State state = WeaponStates.get(player);
         long now = player.level().getGameTime();
@@ -171,6 +174,7 @@ public class WeaponEvents {
         state.combatAt = now;
         if (normal) event.setAmount(event.getAmount() * state.meleeMult);
         if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.fierceUntil ? AxeSkills.FIERCE : 1.0F) * AxeMoreSkills.damage(player, state, now));
+        if (weapon.kind() == WeaponKind.BOW && now < state.stampedeUntil) event.setAmount(event.getAmount() * BowMoreSkills.STAMPEDE_UP);
         if (weapon.kind() == WeaponKind.SWORD && normal) SwordSkills.normalHit(player, state, now);
         if (weapon.kind() == WeaponKind.SWORD && now < state.guardPowerUntil) event.setAmount(event.getAmount() * 1.2F);
         float amount = event.getAmount();
@@ -203,21 +207,22 @@ public class WeaponEvents {
         QuestLogic.onWeapon(player, "rampart", 1);
     }
 
-    // 武器を持っているプレイヤーが受けるダメージ
+    // プレイヤーが受けるダメージ。バフの効果は、食べ物などに持ち替えている間も続く
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onPlayerHurt(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || weapon(player) == null) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || WeaponStates.get(player).kind == null) return;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         WeaponStates.State state = WeaponStates.get(player);
         long now = player.level().getGameTime();
         state.combatAt = now;
-        if (weapon(player).kind() == WeaponKind.AXE) {
-            event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? AxeSkills.cryGuard(player) : 1.0F) * (now < state.tornadoUntil ? AxeSkills.TORNADO_GUARD : 1.0F));
+        if (state.kind == WeaponKind.AXE) {
+            // コンボで受けるダメージが増えるのは、斧を持っている間だけ
+            event.setAmount(event.getAmount() * (weapon(player) == null ? 1.0F : AxeSkills.comboMult(player, state)) * (now < state.warCryUntil ? AxeSkills.cryGuard(player) : 1.0F) * (now < state.tornadoUntil ? AxeSkills.TORNADO_GUARD : 1.0F));
         }
         if (now < state.softUntil) event.setAmount(event.getAmount() * state.softRate);
         if (now < state.toughUntil) event.setAmount(event.getAmount() * HammerSkills.TOUGH_GUARD);
         if (now < state.glitterUntil) event.setAmount(event.getAmount() * UltSkills.GLITTER_GUARD);
-        if (weapon(player).kind() == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
+        if (state.kind == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
     }
 
     // 何回も当てるスキルでは敵を押さない。スーパーアーマーの間は自分が押されない

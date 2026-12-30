@@ -1,14 +1,12 @@
 package com.Baran.MineProtocol.weapon;
 
 import com.Baran.MineProtocol.imagine.ImagineLab;
-import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.SkillGradesPacket;
 import com.Baran.MineProtocol.quest.PlayerQuestData;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,8 +30,6 @@ public class SkillGrades {
     public static final int BRANCH_GRADE = 3, BRANCH_COST = 1;
     // skill のあとに付ける名前。使っているほう（0：なし、1：α、2：β）と、開けたもの（1：α、2：β の合計）
     public static final String ACTIVE = "|branch", OPEN = "|open";
-    // 追加スキルを覚えたか。依頼 c_武器種_learn_スキルID を終えると覚える
-    public static final String LEARNED = "|learned";
     // どのキーにどのスキルを置いているか。武器種のIDのあとに付ける。記録では、番号に1を足して入れる（0 は最初のまま）
     public static final String SLOT = "|slot";
     private static final String SLOT_PREFIX = "SKILL_SLOT|";
@@ -81,7 +77,6 @@ public class SkillGrades {
                 for (int i = 0; i < WeaponKind.EXTRA + kind.extras.length; i++) {
                     if (!kind.has(i)) continue;
                     String s = kind.skill(i);
-                    map.put(s + LEARNED, i < WeaponKind.EXTRA || data.completed.contains(learnQuest(kind, s)) ? 1 : 0);
                     map.put(s, Math.max(1, Math.min(MAX, data.counter(PREFIX + s))));
                     map.put(s + ACTIVE, data.counter(PREFIX + s + ACTIVE));
                     map.put(s + OPEN, data.counter(PREFIX + s + OPEN));
@@ -96,15 +91,6 @@ public class SkillGrades {
         return all(player).getOrDefault(skill, 1);
     }
 
-    private static ResourceLocation learnQuest(WeaponKind kind, String skill) {
-        return new ResourceLocation(MineProtocol.MOD_ID, "c_" + kind.id + "_learn_" + skill);
-    }
-
-    // クリエイティブでは、覚えていなくても使える
-    public static boolean learned(ServerPlayer player, String skill) {
-        return isBase(skill) || player.getAbilities().instabuild || all(player).getOrDefault(skill + LEARNED, 0) == 1;
-    }
-
     // slot 番目（0〜3）のキーに置いているスキルの番号
     public static int slot(ServerPlayer player, WeaponKind kind, int slot) {
         return all(player).getOrDefault(kind.id + SLOT + slot, slot);
@@ -114,7 +100,7 @@ public class SkillGrades {
     public static void equip(ServerPlayer player, String skill, int slot) {
         WeaponKind kind = null;
         for (WeaponKind k : WeaponKind.values()) if (k.index(skill) >= 0) kind = k;
-        if (kind == null || slot < 0 || slot > 3 || !learned(player, skill)) return;
+        if (kind == null || slot < 0 || slot > 3) return;
         int index = kind.index(skill), old = slot(player, kind, slot);
         if (index == old) return;
         PlayerQuestData data = PlayerQuestData.load(player);
@@ -151,7 +137,7 @@ public class SkillGrades {
 
     // α（1）かβ（2）を選ぶ。まだ開けていなければBPポイントを使って開け、使っているほうをもう一度選ぶと元に戻す
     public static void choose(ServerPlayer player, String skill, int branch) {
-        if (!exists(skill) || isBase(skill) || !learned(player, skill) || branch < 1 || branch > 2 || get(player, skill) < BRANCH_GRADE) return;
+        if (!exists(skill) || isBase(skill) || branch < 1 || branch > 2 || get(player, skill) < BRANCH_GRADE) return;
         int open = all(player).getOrDefault(skill + OPEN, 0);
         boolean unlock = (open & branch) == 0;
         if (unlock && !pay(player, MineProtocolItems.BPP.get(), BRANCH_COST, "skillbranch.mineprotocol.not_enough")) return;
@@ -168,7 +154,7 @@ public class SkillGrades {
     }
 
     public static void upgrade(ServerPlayer player, String skill) {
-        if (!exists(skill) || !learned(player, skill)) return;
+        if (!exists(skill)) return;
         int grade = get(player, skill), cost = cost(skill, grade);
         if (cost == 0) return;
         if (!pay(player, MineProtocolItems.ROSE.get(), cost, "skillgrade.mineprotocol.not_enough")) return;

@@ -3,7 +3,7 @@
   "rank": 2,
   "title": "習得・ブロウビート",
   "flavor": "敵を集めて、まとめて相手をするのがコツです。終わったら、スキル「ブロウビート」をお教えします。",
-  "order": 1025,
+  "order": 2005,
   "requires": [
     "mineprotocol:c_sword_1"
   ],

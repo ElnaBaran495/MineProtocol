@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "習得・エングラムアッパー",
+  "flavor": "エングラムの扱いも、ずいぶん慣れてきましたね。終わったら、スキル「エングラムアッパー」をお教えします。",
+  "order": 2038,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:staff_kill",
+      "count": 25,
+      "text": "杖で敵を25体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「エングラムアッパー」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

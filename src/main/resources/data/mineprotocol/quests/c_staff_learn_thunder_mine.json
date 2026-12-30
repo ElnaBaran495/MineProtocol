@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・サンダーマイン",
+  "flavor": "雷の扱いに慣れてきたら、置いてみるのも手です。終わったら、スキル「サンダーマイン」をお教えします。",
+  "order": 2033,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lightning",
+      "count": 20,
+      "text": "ライトニングを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「サンダーマイン」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

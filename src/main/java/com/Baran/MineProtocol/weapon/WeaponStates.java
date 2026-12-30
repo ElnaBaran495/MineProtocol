@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 
@@ -49,6 +50,15 @@ public class WeaponStates {
         public int rampartCount;      // ランパートβ：防いだ回数
         public long toughUntil;       // グラビティドライブβ：受けるダメージが減る時間の終わり
         public float epBonus;         // コンセントレイトβ：増えているEPの最大値
+        // ---------- 弓と杖の追加スキル ----------
+        public long stampedeUntil, hunterUntil, sagittariusUntil;
+        public long quickUntil;                     // 炎の魔法：ためるのが速くなる時間の終わり
+        public double quickRate = 1.0D;
+        public long sphereUntil, sphereNext;        // サンダースフィア
+        public Entity sphere;
+        public long bulletUntil;                    // フォローバレット
+        public final List<Entity> crystals = new ArrayList<>();
+        public final List<WeaponShot> mines = new ArrayList<>();
         // ---------- 剣と斧の追加スキル ----------
         public long sunUntil, sunFollowUntil;       // サンライズチャージ：突進が終わる時刻と、続きを出せる時刻の終わり
         public int sunStep;
@@ -74,7 +84,9 @@ public class WeaponStates {
         public Map<String, Integer> grades;   // スキルの段階（SkillGrades が読み書きする。null ならまだ読んでいない）
 
         // ---------- どの武器でも使うもの ----------
-        public WeaponKind kind;            // 今持っている武器種（持ち替えたら、途中のスキルは止まる）
+        public WeaponKind kind;            // 最後に持った武器種（武器でない物に持ち替えても残る。残っている効果は、使ったときの武器種に戻して動かす）
+        public WeaponKind inHand;          // 今、本当に手に持っている武器種
+        public final Map<WeaponKind, Gear> gear = new EnumMap<>(WeaponKind.class);
         public final List<Task> tasks = new ArrayList<>();
         public final List<WeaponShot> shots = new ArrayList<>();
         public final List<Entity> fx = new ArrayList<>();   // 置いてある見た目だけの物（持ち替えたら消す）
@@ -159,7 +171,12 @@ public class WeaponStates {
     }
 
     // 決まった時刻にすること
-    public record Task(long at, Runnable run) {
+    // kind は使ったときの武器種。lasting なら、武器を持ち替えても続ける
+    public record Task(long at, Runnable run, WeaponKind kind, boolean lasting) {
+    }
+
+    // 最後に持っていた武器と、そのときの攻撃力
+    public record Gear(ItemStack stack, double attack) {
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();

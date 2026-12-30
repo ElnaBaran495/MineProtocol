@@ -44,7 +44,8 @@ public class ModEffects {
 
     static {
         for (String skill : new String[]{"rampart", "glitter_mode", "war_cry", "concentrate", "rock_body", "twin_flash",
-                "regeneration", "taunt", "fortress", "hate_collect", "burning_rush", "blood_axe", "ignition"}) {
+                "regeneration", "taunt", "fortress", "hate_collect", "burning_rush", "blood_axe", "ignition",
+                "hunter_spirit", "sagittarius", "thunder_sphere", "follow_bullet"}) {
             WEAPON_BUFFS.put(skill, EFFECTS.register("buff_" + skill, () -> new WeaponBuffEffect(skill)));
         }
     }

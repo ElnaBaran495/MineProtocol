@@ -8,7 +8,6 @@ import com.Baran.MineProtocol.network.ImagineRecipesPacket;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.QuestDefsPacket;
 import com.Baran.MineProtocol.network.QuestStatePacket;
-import com.Baran.MineProtocol.weapon.SkillGrades;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -152,7 +151,6 @@ public class QuestLogic {
         }
         data.save(player);
         // スキルを覚える依頼だったときのために、読み直す
-        if (quest.category() == QuestDefinition.Category.CLASS) SkillGrades.refresh(player);
         sync(player, data);
     }
 

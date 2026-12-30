@@ -68,7 +68,7 @@ public class StaffSkills {
                 state.epBonus = beta(player, 1) ? CONCENTRATE_BONUS : 0.0F;
                 state.concentrateUntil = now(player) + seconds * 20;
                 for (int i = 1; i <= seconds; i++) {
-                    later(player, i * 20, () -> {
+                    lasting(player, i * 20, () -> {
                         addEp(player, state, ep);
                         ring(player, ParticleTypes.ENCHANT, player.position(), 1.0D, 1.6D);
                     });
@@ -113,7 +113,7 @@ public class StaffSkills {
     // 左クリック：トリニティショット。1回押すごとに1発。3発目は大きな弾で、当たった場所で爆発する
     public static void primary(ServerPlayer player, WeaponStates.State state) {
         long now = now(player);
-        if (player.isUsingItem()) return;
+        if (player.isUsingItem() || state.holding != -1) return;
         if (now < state.primaryReady) {
             // 少し早く押しても、次の1発として予約しておく
             if (state.primaryQueued) return;
@@ -152,6 +152,7 @@ public class StaffSkills {
         swing(player);
         sound(player, last ? SoundEvents.EVOKER_CAST_SPELL : SoundEvents.ILLUSIONER_CAST_SPELL, last ? 1.3F : 1.6F + step * 0.2F);
         sound(player, SoundEvents.FIRECHARGE_USE, last ? 1.0F : 1.8F);
+        StaffMoreSkills.follow(player, state, -1);
     }
 
     // 右クリック：エングラムチャージ。押し続けている間の回復は tick で行う
@@ -217,13 +218,14 @@ public class StaffSkills {
         swing(player);
         for (int i = 0; i < at(player, 2, ICICLE_COUNT); i++) {
             double power = power(player, 2, (i == 0 ? ICICLE_POWER : ICICLE_NEXT_POWER) * (alpha(player, 2) ? ICICLE_MORE_POWER : 1.0D));
-            later(player, i * 7, () -> iceDrop(player, center, power));
+            lasting(player, i * 7, () -> iceDrop(player, center, power));
         }
     }
 
     private static void iceDrop(ServerPlayer player, Vec3 center, double power) {
         double radius = at(player, 2, ICICLE_RADIUS) + (beta(player, 2) ? ICICLE_WIDER : 0.0D);
         int slow = at(player, 2, ICICLE_SLOW);
+        area(player, center, radius, ATTACK, 16);
         sound(player, center, SoundEvents.GLASS_PLACE, 1.0F, 0.6F);
         ring(player, ParticleTypes.SNOWFLAKE, center, radius - 0.4D, 0.2D);
         // 天井が低いところでは、天井から落とす
@@ -244,9 +246,10 @@ public class StaffSkills {
         sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
         double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS) + (alpha(player, 3) ? BLIZZARD_WIDER : 0.0D);
         int count = at(player, 3, BLIZZARD_HITS) + (beta(player, 3) ? BLIZZARD_LONGER : 0);
+        area(player, center, radius, ATTACK, 4 + count * BLIZZARD_GAP);
         for (int i = 0; i < count; i++) {
             int n = i;
-            later(player, 4 + i * BLIZZARD_GAP, () -> {
+            lasting(player, 4 + i * BLIZZARD_GAP, () -> {
                 List<LivingEntity> targets = around(player, center, radius);
                 hitAll(player, targets, power, "blizzard");
                 targets.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3)));
@@ -255,7 +258,7 @@ public class StaffSkills {
         }
         for (int i = 0; i < count * BLIZZARD_GAP; i += 4) {
             int turn = i * 9;
-            later(player, 4 + i, () -> {
+            lasting(player, 4 + i, () -> {
                 burst(player, ParticleTypes.SNOWFLAKE, center.add(0, 1.4D, 0), 12, radius * 0.6D, 0.05D);
                 for (int k = 0; k < 3; k++) {
                     Vec3 p = center.add(Vec3.directionFromRotation(0, turn + k * 120).scale(radius - 0.2D)).add(0, 0.4D + k * 0.8D, 0);

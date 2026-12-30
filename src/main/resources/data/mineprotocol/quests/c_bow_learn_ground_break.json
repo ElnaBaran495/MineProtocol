@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "習得・グラウンドブレイク",
+  "flavor": "地面を割るなら、まず地面と仲よくならないと。終わったら、スキル「グラウンドブレイク」をお教えします。",
+  "order": 2022,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:lethal_shower",
+      "count": 20,
+      "text": "リーサルシャワーを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「グラウンドブレイク」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

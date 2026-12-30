@@ -1,5 +1,7 @@
 package com.Baran.MineProtocol.weapon;
 
+import com.Baran.MineProtocol.network.ModNetwork;
+import com.Baran.MineProtocol.network.SkillFxPacket;
 import com.Baran.MineProtocol.quest.QuestLogic;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,9 +34,23 @@ public class SkillTools {
         return player.level().getGameTime();
     }
 
-    // ticks 後に実行する。武器を持ち替えたり倒れたりすると取り消される
+    // ticks 後に実行する。武器を持ち替えたり倒れたりすると取り消される（連続攻撃など）
     public static void later(ServerPlayer player, int ticks, Runnable run) {
-        WeaponStates.get(player).tasks.add(new WeaponStates.Task(now(player) + ticks, run));
+        WeaponStates.State state = WeaponStates.get(player);
+        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, false));
+    }
+
+    // 武器を持ち替えても続ける（地面に残るエリア、回復やEPが続くバフ、毒など）。倒れたときだけ止まる
+    public static void lasting(ServerPlayer player, int ticks, Runnable run) {
+        WeaponStates.State state = WeaponStates.get(player);
+        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, true));
+    }
+
+    // プラグを調べる武器。しまったあとに続いているエリアなら、使ったときの武器
+    public static ItemStack gear(ServerPlayer player) {
+        WeaponStates.State state = WeaponStates.get(player);
+        WeaponStates.Gear gear = state.kind == null || WeaponSkills.held(player) == state.kind ? null : state.gear.get(state.kind);
+        return gear == null ? player.getMainHandItem() : gear.stack();
     }
 
     // ---------- スキルの段階 ----------
@@ -77,12 +94,12 @@ public class SkillTools {
         WeaponStates.State state = WeaponStates.get(player);
         // イグニッションで強くなっているスキルなら、その分も掛ける
         double ignite = state.kind == WeaponKind.AXE && state.igniteSkill == skill ? state.igniteMult : 1.0D;
-        return base * ignite * (1.0D + WeaponData.skillBonus(player.getMainHandItem(), skill, true));
+        return base * ignite * (1.0D + WeaponData.skillBonus(gear(player), skill, true));
     }
 
     public static void cooldown(ServerPlayer player, int skill, int ticks) {
         WeaponStates.State state = WeaponStates.get(player);
-        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * (1.0D - WeaponData.skillBonus(player.getMainHandItem(), skill, false))));
+        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * (1.0D - WeaponData.skillBonus(gear(player), skill, false))));
     }
 
     // 右クリックのクールタイム。ホットバーのアイテムにも、バニラと同じ白い表示を出す
@@ -195,6 +212,33 @@ public class SkillTools {
 
     public static void swing(ServerPlayer player, boolean left) {
         player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+    }
+
+    // 斧：両手の斧を同時に振る
+    public static void swingBoth(ServerPlayer player) {
+        swing(player, false);
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.BOTH_HANDS, player.position(), 0.0F, 0, 0));
+    }
+
+    // エリアの色（スキルアイコンの色と同じ）
+    public static final int ATTACK = 0xFF4040, BUFF = 0xB060FF, HEAL = 0x40A0FF;
+
+    // エリアの範囲を、まわりの全員に光る円で見せる。ticks はエリアが残る時間
+    public static void area(ServerPlayer player, Vec3 center, double radius, int color, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AREA, center, (float) radius, color, ticks));
+    }
+
+    // 自分と一緒に動く円
+    public static void aura(ServerPlayer player, double radius, int color, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AURA, player.position(), (float) radius, color, ticks));
+    }
+
+    public static void clearAreas(ServerPlayer player) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.CLEAR, player.position(), 0.0F, 0, 0));
+    }
+
+    private static void fx(ServerPlayer player, SkillFxPacket packet) {
+        ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 
     public static void sound(ServerPlayer player, SoundEvent event, float pitch) {

@@ -14,7 +14,7 @@ import java.util.List;
 
 import static com.Baran.MineProtocol.weapon.SkillTools.*;
 
-// 斧の追加スキル（サーバー側）。依頼で覚える。数値の調整はこのファイルの上のほうだけでできる
+// 斧の追加スキル（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
 public class AxeMoreSkills {
 
     // スキルの番号（WeaponKind の extras の順番）。CRY は最初から使えるウォークライ
@@ -22,14 +22,14 @@ public class AxeMoreSkills {
 
     // 配列は {G1, G2, G3, G4} の値
     private static final int FALL_COOLDOWN = 120;
-    private static final double[] FALL_POWER = {2.0D, 2.0D, 2.0D, 2.3D}, FALL_RADIUS = {2.8D, 3.8D, 3.8D, 3.8D};
+    private static final double[] FALL_POWER = {1.4D, 1.4D, 1.4D, 1.6D}, FALL_RADIUS = {2.8D, 3.8D, 3.8D, 3.8D};
 
     private static final int CROSS_COOLDOWN = 360, CROSS_STEP = 10;
-    private static final double[] CROSS_POWER = {3.0D, 3.0D, 3.4D, 3.4D}, CROSS_HEAL = {0.15D, 0.2D, 0.2D, 0.2D};
-    private static final double CROSS_CHARGED = 4.4D, CROSS_CHARGED_HEAL = 0.25D;
+    private static final double[] CROSS_POWER = {1.8D, 1.8D, 2.0D, 2.0D}, CROSS_HEAL = {0.15D, 0.2D, 0.2D, 0.2D};
+    private static final double CROSS_CHARGED = 2.4D, CROSS_CHARGED_HEAL = 0.25D;
 
     private static final int BRUTAL_COOLDOWN = 200, BRUTAL_STEP = 12, BRUTAL_SLOW_STEP = 20;
-    private static final double[] BRUTAL_POWER = {2.7D, 3.2D, 3.2D, 3.2D}, BRUTAL_CHARGED = {2.7D, 3.2D, 4.8D, 6.2D};
+    private static final double[] BRUTAL_POWER = {1.6D, 1.8D, 1.8D, 1.8D}, BRUTAL_CHARGED = {1.6D, 1.8D, 2.4D, 2.8D};
     private static final double BRUTAL_MORE = 1.3D;
 
     private static final int BURNING_COOLDOWN = 300, BURNING_GAP = 5;
@@ -166,8 +166,7 @@ public class AxeMoreSkills {
             for (int s = -1; s <= 1; s += 2) burst(player, t * s > 0 ? ParticleTypes.DAMAGE_INDICATOR : ParticleTypes.CRIT, center.add(side.scale(t * s * range * 0.4D)).add(0, t * 1.1D, 0), 1, 0.0D, 0.0D);
         }
         if (!targets.isEmpty()) burst(player, ParticleTypes.HEART, player.position().add(0, 1.8D, 0), 3, 0.3D, 0.0D);
-        swing(player, false);
-        swing(player, true);
+        swingBoth(player);
         sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.8F);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
     }
@@ -180,8 +179,7 @@ public class AxeMoreSkills {
         hitAll(player, WeaponCombat.targetsInFront(player, 3.6D, 0.35D), power(player, BRUTAL, power), "brutal_blow");
         for (int a = -2; a <= 2; a++) AxeSkills.slash(player, a * 28, 2.4D);
         if (level > 0) burst(player, ParticleTypes.EXPLOSION, player.position().add(WeaponCombat.flatLook(player).scale(2.2D)).add(0, 1, 0), 2, 0.6D, 0.0D);
-        swing(player, false);
-        swing(player, true);
+        swingBoth(player);
         sound(player, SoundEvents.PLAYER_ATTACK_CRIT, level > 0 ? 0.5F : 0.7F);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F);
     }
@@ -192,8 +190,7 @@ public class AxeMoreSkills {
         boolean narrow = alpha(player, CRIMSON);
         double radius = CRIMSON_RADIUS[level] - (narrow ? 0.6D : 0.0D), power = power(player, CRIMSON, CRIMSON_POWER[level]);
         int hits = at(player, CRIMSON, CRIMSON_HITS) + (narrow ? 3 : 0);
-        swing(player, false);
-        swing(player, true);
+        swingBoth(player);
         sound(player, SoundEvents.FIRECHARGE_USE, 1.0F);
         if (beta(player, CRIMSON)) {
             // β：正面に飛ばし、当たった場所で広がる
@@ -206,9 +203,10 @@ public class AxeMoreSkills {
     }
 
     private static void flames(ServerPlayer player, Vec3 center, double radius, double power, int hits) {
+        area(player, center, radius, ATTACK, hits * 4 + 6);
         for (int i = 0; i < hits; i++) {
             int n = i;
-            later(player, i * 4, () -> {
+            lasting(player, i * 4, () -> {
                 List<LivingEntity> targets = around(player, center, radius);
                 hitAll(player, targets, power, "crimson_blow");
                 targets.forEach(e -> e.setSecondsOnFire(2));
@@ -236,11 +234,11 @@ public class AxeMoreSkills {
     }
 
     private static void slam(ServerPlayer player, Vec3 center, double radius, double power, String quest) {
+        area(player, center, radius, ATTACK, 12);
         hitAll(player, around(player, center, radius), power, quest);
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 2, 0.8D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, radius - 0.4D, 0.2D);
-        swing(player, false);
-        swing(player, true);
+        swingBoth(player);
         sound(player, SoundEvents.GENERIC_EXPLODE, 1.3F);
     }
 
@@ -330,15 +328,16 @@ public class AxeMoreSkills {
         boolean narrow = beta(player, LAVA);
         double radius = full - (narrow ? 0.9D : 0.0D), power = power(player, LAVA, alpha(player, LAVA) ? LAVA_AREA_MORE : LAVA_AREA);
         int gap = narrow ? LAVA_FAST_GAP : LAVA_GAP, ticks = at(player, LAVA, LAVA_TICKS);
+        area(player, center, radius, ATTACK, ticks);
         for (int t = gap; t <= ticks; t += gap) {
-            later(player, t, () -> {
+            lasting(player, t, () -> {
                 List<LivingEntity> targets = around(player, center, radius);
                 hitAll(player, targets, power, null);
                 targets.forEach(e -> e.setSecondsOnFire(2));
             });
         }
         for (int t = 0; t < ticks; t += 5) {
-            later(player, t, () -> {
+            lasting(player, t, () -> {
                 disc(player, ParticleTypes.FLAME, center, radius, 8, 0.03D);
                 disc(player, ParticleTypes.LAVA, center, radius, 1, 0.0D);
                 ring(player, ParticleTypes.SMALL_FLAME, center, radius, 0.1D);

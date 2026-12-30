@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 
 // 武器のシリーズ（弱い順）。attack は基準の攻撃力
 public enum WeaponSeries {
-    ADVENTURERS("adventurers", 6.0D, WeaponElement.FIRE, 0xFFD4D4D4),
+    ADVENTURERS("adventurers", 6.0D, WeaponElement.NONE, 0xFFD4D4D4),
     DRAGON_NAIL("dragon_nail", 6.5D, WeaponElement.THUNDER, 0xFF1C6FFF),
     KAMI_NO_KAYOIJI("kami_no_kayoiji", 7.0D, WeaponElement.FIRE, 0xFFE8532A),
     STINGER("stinger", 9.0D, WeaponElement.EARTH, 0xFFC2963A),

@@ -18,7 +18,10 @@ import java.util.function.Consumer;
 public class WeaponShot {
 
     public Vec3 pos;
-    private final Vec3 velocity;
+    // 撃ったときの武器種（WeaponSkills が入れる）
+    WeaponKind kind;
+    private Vec3 velocity;
+    private LivingEntity target;
     private int life;
     private double radius = 0.5D;
     private boolean pierce, normalAttack, ghost;
@@ -38,6 +41,18 @@ public class WeaponShot {
 
     public WeaponShot radius(double radius) {
         this.radius = radius;
+        return this;
+    }
+
+    // 敵を追いかける（null なら、まっすぐ飛ぶ）
+    public WeaponShot homing(LivingEntity target) {
+        this.target = target;
+        return this;
+    }
+
+    // 飛んでいる時間を直接決める。動かないものや、早く終わらせたいときに使う
+    public WeaponShot life(int ticks) {
+        this.life = ticks;
         return this;
     }
 
@@ -83,6 +98,10 @@ public class WeaponShot {
     // true を返したら終わり
     public boolean tick(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
+        if (target != null && target.isAlive()) {
+            Vec3 to = target.position().add(0, target.getBbHeight() * 0.5D, 0).subtract(pos);
+            if (to.lengthSqr() > 0.01D) velocity = velocity.normalize().lerp(to.normalize(), 0.35D).normalize().scale(velocity.length());
+        }
         Vec3 next = pos.add(velocity);
         HitResult block = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         boolean ended = block.getType() != HitResult.Type.MISS;

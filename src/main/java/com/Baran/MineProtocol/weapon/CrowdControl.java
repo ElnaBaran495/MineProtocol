@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.weapon;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,10 +19,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-// スタン（動けず攻撃もできない）と拘束（動けない）。同じ敵に3回かけると60秒効かなくなる。ボスには最初から効かない
+// スタン（動けず攻撃もできない）と拘束（動けない）、眠り（スタンと同じだが、攻撃されると解ける）。同じ敵に3回かけると60秒効かなくなる。ボスには最初から効かない
 public class CrowdControl {
 
-    public enum Type { STUN, BIND }
+    public enum Type { STUN, BIND, SLEEP }
 
     private static final int MAX_COUNT = 3;
     private static final int RESET_TICKS = 1200;
@@ -68,7 +69,29 @@ public class CrowdControl {
     public static boolean isStunned(Entity entity) {
         if (entity == null || HELD.isEmpty()) return false;
         Hold hold = HELD.get(entity.getUUID());
-        return hold != null && hold.type == Type.STUN && entity.level().getGameTime() < hold.until;
+        return hold != null && hold.type != Type.BIND && entity.level().getGameTime() < hold.until;
+    }
+
+    // 攻撃されたら目を覚ます
+    public static void wake(LivingEntity target) {
+        if (HELD.isEmpty()) return;
+        Hold hold = HELD.get(target.getUUID());
+        if (hold == null || hold.type != Type.SLEEP) return;
+        HELD.remove(target.getUUID());
+        target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+    }
+
+    // from の止まっている状態を、残り時間のまま to にもかける
+    public static void copyHold(LivingEntity from, LivingEntity to) {
+        Hold hold = HELD.get(from.getUUID());
+        long now = from.level().getGameTime();
+        if (hold != null && hold.until > now) apply(to, hold.type, (int) (hold.until - now));
+    }
+
+    // 悪い状態になっているか（止まっている、燃えている、毒、遅い、弱い）
+    public static boolean isIll(LivingEntity target) {
+        return isHeld(target) || target.isOnFire() || target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || target.hasEffect(MobEffects.POISON)
+                || target.hasEffect(MobEffects.WEAKNESS) || BowMoreSkills.poisoned(target);
     }
 
     // スタン・拘束・怯みで止まっているか
@@ -116,7 +139,11 @@ public class CrowdControl {
             return;
         }
         entity.setDeltaMovement(0, Math.min(0, entity.getDeltaMovement().y), 0);
-        if (hold.type == Type.STUN && entity instanceof Mob mob) {
+        // 眠っている間は、頭の上に音符を出す
+        if (hold.type == Type.SLEEP && entity.tickCount % 15 == 0 && entity.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.NOTE, entity.getX(), entity.getY() + entity.getBbHeight() + 0.4D, entity.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+        }
+        if (hold.type != Type.BIND && entity instanceof Mob mob) {
             // ここで止めた行動は、バニラの処理が5ティックごとに元へ戻す
             mob.goalSelector.setControlFlag(Goal.Flag.MOVE, false);
             mob.goalSelector.setControlFlag(Goal.Flag.LOOK, false);

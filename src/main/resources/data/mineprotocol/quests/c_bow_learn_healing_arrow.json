@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・ヒーリングアロー",
+  "flavor": "誰かを治す技には、やさしい材料がお似合いです。終わったら、スキル「ヒーリングアロー」をお教えします。",
+  "order": 2025,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:bread",
+      "count": 6,
+      "text": "パンを6個作る"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「ヒーリングアロー」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

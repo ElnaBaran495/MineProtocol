@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・スタンピードアロー",
+  "flavor": "たくさんの敵を、まとめて弱らせる技ですよ。終わったら、スキル「スタンピードアロー」をお教えします。",
+  "order": 2020,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:bow_kill",
+      "count": 10,
+      "text": "弓で敵を10体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「スタンピードアロー」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

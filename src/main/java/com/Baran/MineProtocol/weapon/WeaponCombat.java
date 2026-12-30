@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.weapon;
 
 import com.Baran.MineProtocol.entity.NpcEntity;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.nbt.CompoundTag;
@@ -40,6 +41,8 @@ public class WeaponCombat {
     private static boolean chaining;
     // スキルで当てている間は true。通常攻撃の倍率と、ノックバックを重ねないために使う
     public static boolean skill, noKnockback;
+    // 毒のように、眠っている敵を起こさないダメージを与えている間は true
+    public static boolean quiet;
 
     public static boolean isChaining() {
         return chaining;
@@ -93,6 +96,12 @@ public class WeaponCombat {
     }
 
     public static float attack(Player player, double power) {
+        // 武器をしまったあとに続いているエリアなどは、使ったときの武器の攻撃力で計算する
+        if (player instanceof ServerPlayer server) {
+            WeaponStates.State state = WeaponStates.get(server);
+            WeaponStates.Gear gear = state.kind == null || WeaponSkills.held(server) == state.kind ? null : state.gear.get(state.kind);
+            if (gear != null) return (float) (gear.attack() * power);
+        }
         return (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * power);
     }
 
@@ -117,6 +126,29 @@ public class WeaponCombat {
     public static List<LivingEntity> allies(ServerPlayer player, Vec3 center, double radius) {
         return player.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(center, radius * 2, 4.0D, radius * 2),
                 e -> e.isAlive() && (isProtected(e) || e instanceof AbstractGolem && !(e instanceof Enemy)));
+    }
+
+    // ダストフォース：中の敵には、属性の追加効果が短い間隔で出る
+    private static final String DUST = "MineProtocolDust", DUST_GAP = "MineProtocolDustGap";
+
+    public static void dust(LivingEntity target, int ticks, int gap) {
+        target.getPersistentData().putLong(DUST, target.level().getGameTime() + ticks);
+        target.getPersistentData().putInt(DUST_GAP, gap);
+        // 前に出た追加効果の待ち時間が残っていたら、なくす
+        if (target.getPersistentData().getLong(ELEMENT_KEY) > target.level().getGameTime() + gap) target.getPersistentData().putLong(ELEMENT_KEY, 0);
+    }
+
+    // レゾナンスショット：from に付いている悪い効果を、to にも付ける
+    public static void spread(LivingEntity from, LivingEntity to) {
+        CompoundTag data = from.getPersistentData();
+        long now = from.level().getGameTime();
+        for (String key : new String[]{EXPOSED, EARTH_KEY, DULL}) if (data.getLong(key) > now) to.getPersistentData().putLong(key, data.getLong(key));
+        if (data.getLong(WEAK_POINT) > now) {
+            to.getPersistentData().putLong(WEAK_POINT, data.getLong(WEAK_POINT));
+            to.getPersistentData().putFloat(WEAK_POINT_RATE, data.getFloat(WEAK_POINT_RATE));
+        }
+        if (from.isOnFire()) to.setSecondsOnFire(Math.max(1, from.getRemainingFireTicks() / 20));
+        for (MobEffectInstance effect : from.getActiveEffects()) if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) to.addEffect(new MobEffectInstance(effect));
     }
 
     // エンハンスサークル：中にいる間、受けるダメージが減る。element なら火・雷・氷・爆発をさらに減らし、attack なら与えるダメージが上がる
@@ -169,8 +201,9 @@ public class WeaponCombat {
         long now = target.level().getGameTime();
         if (target.getPersistentData().getLong(EARTH_KEY) > now) amount *= 1.15F;
         if (target.getPersistentData().getLong(EXPOSED) > now) amount *= 1.1F;
-        if (chaining || now < target.getPersistentData().getLong(ELEMENT_KEY)) return amount;
-        target.getPersistentData().putLong(ELEMENT_KEY, now + ELEMENT_COOLDOWN);
+        if (series.element == WeaponElement.NONE || chaining || now < target.getPersistentData().getLong(ELEMENT_KEY)) return amount;
+        boolean dusted = target.getPersistentData().getLong(DUST) > now;
+        target.getPersistentData().putLong(ELEMENT_KEY, now + (dusted ? target.getPersistentData().getInt(DUST_GAP) : ELEMENT_COOLDOWN));
         ServerLevel level = player.serverLevel();
         double x = target.getX(), y = target.getY(0.6D), z = target.getZ();
         switch (series.element) {

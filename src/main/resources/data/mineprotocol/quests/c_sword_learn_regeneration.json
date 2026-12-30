@@ -3,7 +3,7 @@
   "rank": 2,
   "title": "習得・リジェネレーション",
   "flavor": "体力をつけるには、まず食事からです！終わったら、スキル「リジェネレーション」をお教えします。",
-  "order": 1024,
+  "order": 2004,
   "requires": [
     "mineprotocol:c_sword_1"
   ],

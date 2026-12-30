@@ -15,7 +15,7 @@ import java.util.List;
 
 import static com.Baran.MineProtocol.weapon.SkillTools.*;
 
-// 剣の追加スキル（サーバー側）。依頼で覚える。数値の調整はこのファイルの上のほうだけでできる
+// 剣の追加スキル（サーバー側）。数値の調整はこのファイルの上のほうだけでできる
 public class SwordMoreSkills {
 
     // スキルの番号（WeaponKind の extras の順番）
@@ -34,7 +34,7 @@ public class SwordMoreSkills {
     private static final int DASH_COOLDOWN = 200, DASH_GAP = 4;
     private static final int[] DASH_TICKS = {60, 80, 80, 80};
     private static final double[] DASH_SPEED = {0.55D, 0.55D, 0.72D, 0.72D}, DASH_WIDTH = {0.9D, 0.9D, 0.9D, 1.7D}, FINISH_RADIUS = {3.0D, 3.0D, 3.0D, 4.0D};
-    private static final double DASH_POWER = 0.3D, FINISH_POWER = 2.0D;
+    private static final double DASH_POWER = 0.3D, FINISH_POWER = 1.3D;
 
     private static final int SUNRISE_COOLDOWN = 160, SUNRISE_WINDOW = 20;
     private static final int[] SUNRISE_TICKS = {6, 10, 10, 10};
@@ -48,7 +48,7 @@ public class SwordMoreSkills {
 
     private static final int[] BEAT_COOLDOWN = {600, 540, 540, 540}, BEAT_TAUNT = {180, 180, 180, 240};
     private static final double[] BEAT_RADIUS = {4.0D, 4.0D, 6.0D, 6.0D};
-    private static final double BEAT_POWER = 2.0D;
+    private static final double BEAT_POWER = 0.8D;
 
     private static final int[] TAUNT_COOLDOWN = {460, 400, 400, 360}, TAUNT_TICKS = {200, 200, 260, 300};
     private static final int TAUNT_WAIT = 600, TAUNT_ARMOR = 300;
@@ -56,11 +56,11 @@ public class SwordMoreSkills {
 
     private static final int FORTRESS_COOLDOWN = 600;
     private static final int[] FORTRESS_TICKS = {400, 460, 460, 460};
-    private static final double SLASH_POWER = 2.0D, BLAST_POWER = 1.2D;
+    private static final double SLASH_POWER = 1.2D, BLAST_POWER = 0.6D;
 
     private static final int COLLECT_COOLDOWN = 440, COLLECT_TAUNT = 240, COLLECT_LONG = 360, COLLECT_BUFF = 600;
     private static final double[] COLLECT_RADIUS = {3.0D, 4.2D, 4.2D, 4.2D};
-    private static final double COLLECT_POWER = 2.0D;
+    private static final double COLLECT_POWER = 0.8D;
 
     static void press(ServerPlayer player, WeaponStates.State state, int skill, long now) {
         // 盾を使うスキルは、割れている間は出せない（フォートレスはG4なら出せる）
@@ -165,8 +165,9 @@ public class SwordMoreSkills {
         Vec3 center = player.position();
         double power = PILLAR_POWER[level] * (beta(player, PILLAR) ? PILLAR_STRONG : 1.0D);
         int hits = alpha(player, PILLAR) ? PILLAR_LONG : PILLAR_HITS;
+        area(player, center, PILLAR_RADIUS, ATTACK, hits * 20);
         for (int i = 0; i < hits; i++) {
-            later(player, 5 + i * 20, () -> {
+            lasting(player, 5 + i * 20, () -> {
                 List<LivingEntity> targets = around(player, center, PILLAR_RADIUS);
                 hitAll(player, targets, power(player, PILLAR, power), "celest_pillar");
                 if (grade(player, PILLAR) >= 4) targets.forEach(e -> WeaponCombat.expose(e, 60));
@@ -175,7 +176,7 @@ public class SwordMoreSkills {
         }
         for (int i = 0; i < hits * 4; i++) {
             int n = i;
-            later(player, i * 5, () -> {
+            lasting(player, i * 5, () -> {
                 ring(player, ParticleTypes.END_ROD, center, PILLAR_RADIUS, 0.1D);
                 disc(player, ParticleTypes.END_ROD, center, PILLAR_RADIUS - 0.4D, 5 + level * 3, 0.15D);
                 if (n % 4 == 0) spiralUp(player, ParticleTypes.WAX_ON, center, PILLAR_RADIUS - 0.8D, 4.0D, n * 25.0F);
@@ -193,16 +194,18 @@ public class SwordMoreSkills {
         double radius = at(player, CIRCLE, CIRCLE_RADIUS);
         float guard = (float) at(player, CIRCLE, CIRCLE_GUARD);
         boolean element = alpha(player, CIRCLE), attack = beta(player, CIRCLE);
+        area(player, center, radius, BUFF, at(player, CIRCLE, CIRCLE_TICKS));
         for (int t = 0; t < at(player, CIRCLE, CIRCLE_TICKS); t += 10) {
             int n = t;
-            later(player, t, () -> {
+            lasting(player, t, () -> {
                 for (LivingEntity e : WeaponCombat.allies(player, center, radius)) {
                     if (e.position().subtract(center).horizontalDistance() > radius + 0.5D) continue;
                     WeaponCombat.shelter(e, 15, guard, element, attack);
                     if (n % 20 == 0) burst(player, ParticleTypes.ENCHANTED_HIT, e.position().add(0, 1, 0), 3, 0.3D, 0.0D);
                 }
                 ring(player, attack ? ParticleTypes.WAX_ON : element ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.ENCHANTED_HIT, center, radius, 0.15D);
-                ring(player, ParticleTypes.ENCHANT, center, radius * 0.5D, 0.6D);
+                disc(player, attack ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD, center, radius, 8, 0.06D);
+                spiralUp(player, ParticleTypes.ENCHANTED_HIT, center, radius, 1.6D, n * 3.0F);
             });
         }
         QuestLogic.onWeapon(player, "enhance_circle", 1);
@@ -314,8 +317,7 @@ public class SwordMoreSkills {
     private static void beam(ServerPlayer player, WeaponStates.State state) {
         Vec3 look = player.getLookAngle();
         state.shots.add(new WeaponShot(player.getEyePosition().add(0, -0.4D, 0), look.scale(1.6D), 11.0D).radius(1.2D).pierce().particle(ParticleTypes.END_ROD).onHit(e -> {
-            boolean ill = CrowdControl.isHeld(e) || e.isOnFire() || e.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || e.hasEffect(MobEffects.POISON) || e.hasEffect(MobEffects.WEAKNESS);
-            hitAll(player, List.of(e), power(player, SUNRISE, BEAM_POWER * (ill ? BEAM_BONUS : 1.0D)), "sunrise_charge");
+            hitAll(player, List.of(e), power(player, SUNRISE, BEAM_POWER * (CrowdControl.isIll(e) ? BEAM_BONUS : 1.0D)), "sunrise_charge");
         }));
     }
 
@@ -333,7 +335,7 @@ public class SwordMoreSkills {
                 burst(player, ParticleTypes.HEART, player.position().add(0, 1.8D, 0), 2, 0.3D, 0.0D);
                 ring(player, ParticleTypes.HAPPY_VILLAGER, player.position(), 0.8D, 0.4D);
             };
-            if (i == 0) heal.run(); else later(player, i * gap, heal);
+            if (i == 0) heal.run(); else lasting(player, i * gap, heal);
         }
         sound(player, SoundEvents.BEACON_POWER_SELECT, 1.7F);
         QuestLogic.onWeapon(player, "regeneration", 1);
@@ -351,6 +353,7 @@ public class SwordMoreSkills {
         cooldown(player, BEAT, at(player, BEAT, BEAT_COOLDOWN));
         double radius = at(player, BEAT, BEAT_RADIUS);
         int ticks = at(player, BEAT, BEAT_TAUNT) + (alpha(player, BEAT) ? 100 : 0);
+        area(player, player.position(), radius, ATTACK, 14);
         List<LivingEntity> targets = around(player, player.position(), radius);
         hitAll(player, targets, power(player, BEAT, BEAT_POWER), "brow_beat");
         for (LivingEntity e : targets) {
@@ -386,6 +389,7 @@ public class SwordMoreSkills {
         }
         Vec3 center = aim(player, 20.0D), from = center.add(0, 7.0D, 0);
         double radius = at(player, COLLECT, COLLECT_RADIUS);
+        area(player, center, radius, ATTACK, 20);
         state.shots.add(new WeaponShot(from, new Vec3(0, -0.9D, 0), 7.0D).ghost().particle(ParticleTypes.ENCHANTED_HIT)
                 .display(display(player, new ItemStack(Items.AMETHYST_BLOCK), from, 1.8F, 1.8F)).onEnd(p -> {
                     List<LivingEntity> targets = around(player, center, radius);

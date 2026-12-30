@@ -282,6 +282,7 @@ public class SpearSkills {
             boolean wide = beta(player, 2);
             double radius = at(player, 2, PILE_RADIUS) + (wide ? PILE_WIDER : 0.0D);
             List<LivingEntity> targets = around(player, player.position(), radius);
+            area(player, player.position(), radius, ATTACK, 12);
             hitAll(player, targets, power(player, 2, PILE_POWER), "grand_pile");
             // α：真ん中の敵にはもう1回当たる
             if (alpha(player, 2)) hitAll(player, around(player, player.position(), PILE_CORE_RADIUS), power(player, 2, PILE_CORE_POWER), null);

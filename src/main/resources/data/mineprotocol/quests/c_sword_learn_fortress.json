@@ -3,7 +3,7 @@
   "rank": 3,
   "title": "習得・フォートレス",
   "flavor": "何度も受け止めた盾は、それだけ頼もしくなります。終わったら、スキル「フォートレス」をお教えします。",
-  "order": 1027,
+  "order": 2007,
   "requires": [
     "mineprotocol:c_sword_1"
   ],

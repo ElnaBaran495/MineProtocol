@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "習得・レゾナンスショット",
+  "flavor": "一矢で何体に届くか、試してみましょう。終わったら、スキル「レゾナンスショット」をお教えします。",
+  "order": 2026,
+  "requires": [
+    "mineprotocol:c_bow_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:shock_wave",
+      "count": 15,
+      "text": "ショックウェーブを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「レゾナンスショット」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

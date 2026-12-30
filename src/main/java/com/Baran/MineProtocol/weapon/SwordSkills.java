@@ -93,6 +93,7 @@ public class SwordSkills {
                 if (SkillTools.alpha(player, 2)) {
                     WARDS.removeIf(w -> w.owner.equals(player.getUUID()));
                     WARDS.add(new Ward(player.getUUID(), player.level(), player.position(), now + SkillTools.at(player, 2, RAMPART_TICKS)));
+                    SkillTools.area(player, player.position(), WARD_RADIUS, SkillTools.BUFF, SkillTools.at(player, 2, RAMPART_TICKS));
                 } else {
                     state.rampartUntil = now + SkillTools.at(player, 2, RAMPART_TICKS);
                     state.rampartCount = 0;
@@ -111,11 +112,11 @@ public class SwordSkills {
 
     // スキル系のプラグ：強撃は威力を上げ、短縮はクールタイムを減らす
     private static double power(ServerPlayer player, int skill, double base) {
-        return base * (1.0D + WeaponData.skillBonus(player.getMainHandItem(), skill, true));
+        return base * (1.0D + WeaponData.skillBonus(SkillTools.gear(player), skill, true));
     }
 
     private static void startCooldown(ServerPlayer player, WeaponStates.State state, int skill, long now, int ticks) {
-        state.setCooldown(WeaponKind.SWORD, skill, now + Math.round(ticks * (1.0D - WeaponData.skillBonus(player.getMainHandItem(), skill, false))));
+        state.setCooldown(WeaponKind.SWORD, skill, now + Math.round(ticks * (1.0D - WeaponData.skillBonus(SkillTools.gear(player), skill, false))));
     }
 
     // ランパートはキーを離すと終わる
@@ -240,9 +241,10 @@ public class SwordSkills {
         // β：斬った場所に光の刃が残る
         if (SkillTools.beta(player, 1)) {
             Vec3 center = player.position().add(WeaponCombat.flatLook(player).scale(2.4D));
+            SkillTools.area(player, center, 2.4D, SkillTools.ATTACK, CRESCENT_STAY_HITS * 8);
             for (int i = 1; i <= CRESCENT_STAY_HITS; i++) {
                 int n = i;
-                SkillTools.later(player, i * 8, () -> {
+                SkillTools.lasting(player, i * 8, () -> {
                     SkillTools.hitAll(player, SkillTools.around(player, center, 2.4D), power(player, 1, CRESCENT_STAY_POWER), null);
                     SkillTools.ring(player, ParticleTypes.END_ROD, center, 1.8D, 0.6D + n % 2 * 0.6D);
                     SkillTools.burst(player, ParticleTypes.SWEEP_ATTACK, center.add(0, 1, 0), 2, 0.8D, 0.0D);
@@ -324,7 +326,7 @@ public class SwordSkills {
         // β：通り道に斬撃が残り、しばらく当たり続ける
         if (SkillTools.beta(player, 3)) {
             for (int i = 1; i <= BIND_STAY_HITS; i++) {
-                SkillTools.later(player, i * 10, () -> {
+                SkillTools.lasting(player, i * 10, () -> {
                     List<LivingEntity> line = WeaponCombat.targets(player, new AABB(from, to).inflate(width + 0.7D)).stream()
                             .filter(e -> e.getBoundingBox().inflate(width).contains(from) || e.getBoundingBox().inflate(width).clip(from, to).isPresent()).toList();
                     SkillTools.hitAll(player, line, power(player, 3, BIND_STAY_POWER), null);

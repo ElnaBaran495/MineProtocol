@@ -21,6 +21,10 @@ public class WeaponBuffs {
         show(player, "burning_rush", state.burnUntil);
         show(player, "blood_axe", state.bloodUntil);
         show(player, "ignition", state.igniteUntil);
+        show(player, "hunter_spirit", state.hunterUntil);
+        show(player, "sagittarius", state.sagittariusUntil);
+        show(player, "thunder_sphere", state.sphereUntil);
+        show(player, "follow_bullet", state.bulletUntil);
         show(player, "twin_flash", player.getPersistentData().getLong(WeaponCombat.ATTACK_UP));
     }
 

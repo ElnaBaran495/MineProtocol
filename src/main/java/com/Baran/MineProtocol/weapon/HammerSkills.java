@@ -178,9 +178,10 @@ public class HammerSkills {
         WeaponStates.get(player).shots.add(ball(player, 1.2D, 12.0D).onEnd(p -> {
             var ball = display(player, new ItemStack(Items.IRON_BLOCK), p, 0.9F, 0.9F);
             WeaponStates.get(player).fx.add(ball);
+            area(player, p, 1.8D, ATTACK, ROUND_HITS * 3);
             for (int i = 0; i < ROUND_HITS; i++) {
                 int n = i;
-                later(player, i * 3, () -> {
+                lasting(player, i * 3, () -> {
                     int grade = base(player, 1);
                     boolean last = n == ROUND_HITS - 1;
                     List<LivingEntity> targets = around(player, p, last && grade >= 3 ? 3.0D : 1.8D);
@@ -204,6 +205,7 @@ public class HammerSkills {
         double power = power(player, 0, at(player, 0, FALL_POWER)), radius = at(player, 0, FALL_RADIUS) + (alpha(player, 0) ? FALL_WIDER : 0.0D);
         leap(player, WeaponCombat.flatLook(player).scale(0.35D).add(0, 1.15D, 0), 14, () -> {
             List<LivingEntity> targets = around(player, player.position(), radius);
+            area(player, player.position(), radius, ATTACK, 12);
             // β：止まっている敵や、遅くなっている敵には1.5倍
             boolean chase = beta(player, 0);
             hitAll(player, targets.stream().filter(e -> !chase || !slowed(e)).toList(), power, "strike_fall");
@@ -256,6 +258,7 @@ public class HammerSkills {
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
         }
         if (held % 10 != 0) return;
+        aura(player, at(player, 2, VORTEX_RADIUS), ATTACK, 19);
         List<LivingEntity> targets = around(player, player.position(), at(player, 2, VORTEX_RADIUS));
         hitAll(player, targets, power(player, 2, VORTEX_POWER * (rough ? VORTEX_MORE_POWER : 1.0D)), "dust_vortex");
         // β：強くなるかわりに、当たった敵の狙いが自分に向く

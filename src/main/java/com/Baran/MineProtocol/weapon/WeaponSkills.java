@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -24,10 +25,6 @@ public class WeaponSkills {
         WeaponStates.State state = WeaponStates.get(player);
         if (kind == null || state.kind != kind) return;
         int skill = SkillGrades.slot(player, kind, slot);
-        if (!SkillGrades.learned(player, kind.skill(skill))) {
-            player.displayClientMessage(Component.translatable("skillset.mineprotocol.not_learned"), true);
-            return;
-        }
         if (kind == WeaponKind.SWORD) {
             SwordSkills.press(player, skill);
             return;
@@ -57,7 +54,11 @@ public class WeaponSkills {
                 else AxeSkills.press(player, state, skill);
             }
             case BOW -> BowSkills.press(player, state, skill);
-            case STAFF -> StaffSkills.press(player, state, skill);
+            case STAFF -> {
+                if (skill >= WeaponKind.EXTRA) StaffMoreSkills.press(player, state, skill);
+                else StaffSkills.press(player, state, skill);
+                StaffMoreSkills.follow(player, state, skill);
+            }
             case HAMMER -> HammerSkills.press(player, state, skill);
             case SPEAR -> SpearSkills.press(player, state, skill);
             default -> {
@@ -77,6 +78,7 @@ public class WeaponSkills {
                 AxeMoreSkills.release(player, state, skill);
             }
             case BOW -> BowSkills.release(player, state, skill);
+            case STAFF -> StaffMoreSkills.release(player, state, skill);
             case HAMMER -> HammerSkills.release(player, state, skill);
             default -> {
             }
@@ -177,22 +179,41 @@ public class WeaponSkills {
         long now = SkillTools.now(player);
         state.move = player.position().subtract(state.lastPos);
         state.lastPos = player.position();
-        WeaponKind kind = player.isAlive() && !player.isSpectator() ? held(player) : null;
-        if (kind != state.kind) {
+        if (!player.isAlive() || player.isSpectator()) {
+            if (state.kind == null) return;
             reset(state);
-            state.kind = kind;
+            state.kind = state.inHand = null;
+            state.dirty = true;
+            SkillTools.clearAreas(player);
+            return;
+        }
+        WeaponKind held = held(player);
+        if (held != state.inHand) {
+            interrupt(state);
+            // 別の武器種に持ち替えたときだけ、ロックボディは解ける（ハンマーの中で時間切れを調べているため）
+            if (held != null && held != state.kind) {
+                state.rockUntil = 0;
+                state.kind = held;
+            }
+            state.inHand = held;
             state.dirty = true;
         }
+        if (held != null) state.gear.put(held, new WeaponStates.Gear(player.getMainHandItem(), player.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+        WeaponKind kind = state.kind;
         if (kind == null) return;
 
         if (!state.tasks.isEmpty()) {
             List<WeaponStates.Task> due = new ArrayList<>();
             state.tasks.removeIf(t -> t.at() <= now && due.add(t));
-            due.forEach(t -> t.run().run());
+            due.forEach(t -> as(state, t.kind(), t.run()));
         }
         if (!state.shots.isEmpty()) {
-            for (WeaponShot shot : List.copyOf(state.shots)) if (shot.tick(player)) state.shots.remove(shot);
+            for (WeaponShot shot : List.copyOf(state.shots)) as(state, shot.kind == null ? kind : shot.kind, () -> {
+                if (shot.tick(player)) state.shots.remove(shot);
+            });
         }
+        // 杖のまわりに浮いている物は、ほかの武器に持ち替えても動かす
+        if (kind != WeaponKind.STAFF) as(state, WeaponKind.STAFF, () -> StaffMoreSkills.floating(player, state, now));
         if (state.onLand != null) landing(player, state, now);
         UltSkills.tick(player, state, now);
 
@@ -202,11 +223,26 @@ public class WeaponSkills {
                 AxeMoreSkills.tick(player, state, now);
             }
             case BOW -> BowSkills.tick(player, state, now);
-            case STAFF -> StaffSkills.tick(player, state, now);
+            case STAFF -> {
+                StaffSkills.tick(player, state, now);
+                StaffMoreSkills.tick(player, state, now);
+            }
             case HAMMER -> HammerSkills.tick(player, state, now);
             case SPEAR -> SpearSkills.tick(player, state, now);
             default -> {
             }
+        }
+    }
+
+    // スキルの段階やプラグは state.kind で調べるので、使ったときの武器種に戻してから実行する
+    private static void as(WeaponStates.State state, WeaponKind kind, Runnable run) {
+        WeaponKind now = state.kind;
+        state.kind = kind;
+        try {
+            run.run();
+        } finally {
+            for (WeaponShot shot : state.shots) if (shot.kind == null) shot.kind = kind;
+            state.kind = now;
         }
     }
 
@@ -221,7 +257,24 @@ public class WeaponSkills {
         land.run();
     }
 
-    // 持ち替えたり倒れたりしたら、途中のスキルを止める（クールタイムとゲージは残る）
+    // 持ち替えたとき：ためている途中や連続攻撃の途中の技だけを止める。バフとエリアは残す
+    private static void interrupt(WeaponStates.State state) {
+        state.tasks.removeIf(t -> !t.lasting());
+        state.holding = -1;
+        state.onLand = null;
+        state.rootUntil = 0;
+        state.link = null;
+        state.chain = 0;
+        state.meleeMult = 1.0F;
+        state.sunUntil = state.sunFollowUntil = 0;
+        state.lavaUntil = 0;
+        state.followUntil = 0;
+        state.thrown = false;
+        state.skillDraw = false;
+        state.primaryQueued = false;
+    }
+
+    // 倒れたとき：バフもエリアも全部止める（クールタイムとゲージは残る）
     public static void reset(WeaponStates.State state) {
         state.tasks.clear();
         state.shots.forEach(WeaponShot::remove);
@@ -236,6 +289,12 @@ public class WeaponSkills {
         state.meleeMult = 1.0F;
         state.armorUntil = 0;
         state.warCryUntil = 0;
+        state.stampedeUntil = state.hunterUntil = state.sagittariusUntil = 0;
+        state.quickUntil = 0;
+        state.sphereUntil = state.bulletUntil = 0;
+        state.sphere = null;
+        state.crystals.clear();
+        state.mines.clear();
         state.sunUntil = state.sunFollowUntil = 0;
         state.tauntUntil = state.tauntEnd = 0;
         state.fortressUntil = 0;

@@ -3,7 +3,7 @@
   "rank": 1,
   "title": "習得・エンハンスサークル",
   "flavor": "守りの基本は、まず盾からですよ。終わったら、スキル「エンハンスサークル」をお教えします。",
-  "order": 1021,
+  "order": 2001,
   "requires": [
     "mineprotocol:c_sword_1"
   ],

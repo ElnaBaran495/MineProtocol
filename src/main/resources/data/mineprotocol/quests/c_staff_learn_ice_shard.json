@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・アイスシャード",
+  "flavor": "近づかれたときの、お守りになりますよ。終わったら、スキル「アイスシャード」をお教えします。",
+  "order": 2031,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:icicle",
+      "count": 10,
+      "text": "アイシクルを敵に10回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「アイスシャード」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

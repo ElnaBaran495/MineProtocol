@@ -89,11 +89,6 @@ public class SkillScreen extends Screen {
         backButton.visible = detail >= 0;
         upgradeButton.visible = detail >= 0 && detail != ULT && detail != SET;
         if (!upgradeButton.visible) return;
-        if (detail < ULT && !ClientWeaponData.learned(kind, detail)) {
-            upgradeButton.setMessage(Component.translatable("skillset.mineprotocol.quest"));
-            upgradeButton.active = false;
-            return;
-        }
         int grade = ClientWeaponData.grade(skill()), cost = SkillGrades.cost(skill(), grade);
         upgradeButton.setMessage(cost == 0 ? Component.translatable("skillgrade.mineprotocol.max") : Component.translatable("skillgrade.mineprotocol.upgrade", grade + 1));
         upgradeButton.active = cost > 0 && (minecraft.player.getAbilities().instabuild || orbs() >= cost);
@@ -361,24 +356,20 @@ public class SkillScreen extends Screen {
         for (int c = 0; c < cells(); c++) {
             int index = cellSkill(c), x = left + 6 + c % 2 * (CELL_W + 4), y = top + CELL_Y + c / 2 * CELL_H, at = slotOf(index);
             String id = kind.skill(index);
-            boolean learned = ClientWeaponData.learned(kind, index);
             g.fill(x, y, x + CELL_W, y + CELL_H - 1, at >= 0 ? QuestUi.ROW_SELECTED : hover == c ? QuestUi.ROW_HOVER : QuestUi.ROW);
             g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + id + ".png"), x + 2, y + 1, 16, 16, 0, 0, 32, 32, 32, 32);
-            if (!learned) g.fill(x + 2, y + 1, x + 18, y + 17, 0xB0000000);
             Component name = Component.translatable("skill.mineprotocol." + id);
-            g.drawString(font, name, x + 22, y + 5, learned ? QuestUi.GOLD : QuestUi.TEXT_DIM, false);
-            if (learned) {
-                int grade = ClientWeaponData.grade(id);
-                g.drawString(font, "G" + grade + branchMark(id), x + 25 + font.width(name), y + 5, gradeColor(grade), false);
-            }
-            Component state = !learned ? Component.translatable("skillset.mineprotocol.locked") : at < 0 ? Component.empty()
+            g.drawString(font, name, x + 22, y + 5, QuestUi.GOLD, false);
+            int grade = ClientWeaponData.grade(id);
+            g.drawString(font, "G" + grade + branchMark(id), x + 25 + font.width(name), y + 5, gradeColor(grade), false);
+            Component state = at < 0 ? Component.empty()
                     : Component.literal("[").append(ModKeyBindings.SKILLS[at].getTranslatedKeyMessage()).append("]");
-            g.drawString(font, state, x + CELL_W - 4 - font.width(state), y + 5, learned ? QuestUi.READY : QuestUi.TEXT_DIM, false);
+            g.drawString(font, state, x + CELL_W - 4 - font.width(state), y + 5, QuestUi.READY, false);
         }
         g.drawString(font, Component.translatable("skillset.mineprotocol.hint"), left + 76, top + PANEL_H - 20, QuestUi.HEADER, false);
     }
 
-    // 上のキーを選んでから、下のスキルを左クリックで置く。右クリックか、まだ覚えていないスキルなら、説明を開く
+    // 上のキーを選んでから、下のスキルを左クリックで置く。右クリックなら、説明を開く
     private boolean clickSet(double mouseX, double mouseY, int button) {
         for (int i = 0; i < 4; i++) {
             if (mouseX >= slotX(i) && mouseX < slotX(i) + SLOT_W && mouseY >= top + SLOT_Y && mouseY < top + SLOT_Y + SLOT_H) {
@@ -389,7 +380,7 @@ public class SkillScreen extends Screen {
         int cell = cellAt(mouseX, mouseY);
         if (cell < 0) return false;
         int index = cellSkill(cell);
-        if (button == 1 || !ClientWeaponData.learned(kind, index)) open(index);
+        if (button == 1) open(index);
         else ModNetwork.CHANNEL.sendToServer(new SkillUpgradePacket(kind.skill(index), SkillUpgradePacket.EQUIP + slot));
         return true;
     }

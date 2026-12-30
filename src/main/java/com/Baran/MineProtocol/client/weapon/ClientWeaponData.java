@@ -65,12 +65,6 @@ public class ClientWeaponData {
         return grades.getOrDefault(kind.id + SkillGrades.SLOT + slot, slot);
     }
 
-    // 覚えているか。クリエイティブでは、覚えていなくても使える
-    public static boolean learned(WeaponKind kind, int index) {
-        return index < WeaponKind.EXTRA || grades.getOrDefault(kind.skill(index) + SkillGrades.LEARNED, 0) == 1
-                || Minecraft.getInstance().player != null && Minecraft.getInstance().player.getAbilities().instabuild;
-    }
-
     public static int openBranches(String skill) {
         return grades.getOrDefault(skill + SkillGrades.OPEN, 0);
     }

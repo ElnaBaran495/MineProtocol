@@ -53,7 +53,12 @@ public class BowSkills {
     private static final double TWIN_WIDE = 5.0D, TWIN_BEAM_RANGE = 30.0D, TWIN_BEAM_WIDTH = 1.5D, TWIN_BEAM_RATE = 0.05D;
 
     // エリアを作るスキルの、届く距離と半径（スキル1〜4、右クリック）。0 はエリアなし。予測円もこの値を使う
-    public static final double[] AREA_RANGE = {0, 28.0D, 0, 24.0D, 20.0D}, AREA_RADIUS = {0, 3.0D, 0, 3.5D, 3.5D};
+    private static final double[] AREA_RANGE = {0, 28.0D, 0, 24.0D, 20.0D}, AREA_RADIUS = {0, 3.0D, 0, 3.5D, 3.5D};
+
+    // エリアを作る場所までの距離。0 ならエリアなし
+    public static double areaRange(int skill) {
+        return skill >= WeaponKind.EXTRA ? BowMoreSkills.AREA_RANGE : AREA_RANGE[skill];
+    }
 
     // エリアの半径。grade は段階、branch は 1 がα、2 がβ。0 ならエリアなし
     public static double areaRadius(int skill, int grade, int branch) {
@@ -77,6 +82,10 @@ public class BowSkills {
 
     // スキル1〜4（0〜3）と右クリック（4）。押している間は弓を引き続け、離すと放つ
     public static void press(ServerPlayer player, WeaponStates.State state, int skill) {
+        if (BowMoreSkills.instant(skill)) {
+            BowMoreSkills.fire(player, state, skill, 0);
+            return;
+        }
         draw(player, state);
         state.holding = skill;
         state.holdStart = now(player);
@@ -114,12 +123,13 @@ public class BowSkills {
                 else twinFlash(player, aim(player, AREA_RANGE[3]));
             }
             case 4 -> {
-                startRight(player, CURE_COOLDOWN);
+                startRight(player, now(player) < state.hunterUntil ? BowMoreSkills.HUNTER_CURE_COOLDOWN : CURE_COOLDOWN);
                 float amount = CURE[stage(state.heal)] * (base(player, 1) >= 3 ? CURE_MORE : 1.0F);
                 state.heal = 0;
                 state.dirty = true;
-                cure(player, aim(player, AREA_RANGE[4]), amount);
+                cure(player, aim(player, AREA_RANGE[4]), amount, BowMoreSkills.cureRadius(player, state));
             }
+            default -> BowMoreSkills.fire(player, state, skill, now(player) - state.holdStart);
         }
     }
 
@@ -141,6 +151,7 @@ public class BowSkills {
             AxeSkills.charging(player, now - state.holdStart, max, step);
             if (now - state.holdStart >= step * max + AxeSkills.CHARGE_WAIT) strike(player, state);
         }
+        if (state.holding >= WeaponKind.EXTRA) BowMoreSkills.charging(player, state.holding, now - state.holdStart);
         // 何かの理由で弓を引くのが止まったら、離したことにする
         if (state.holding > 0 && !player.isUsingItem() && now - state.holdStart > DRAW_TICKS + 5) fire(player, state, state.holding);
         // 60秒ダメージを与えないと、回復ゲージが最初に戻る
@@ -152,7 +163,7 @@ public class BowSkills {
 
     // 与えたダメージで回復ゲージが溜まる。いっぱいまで引いた矢10本分で満タン
     public static void addHeal(ServerPlayer player, WeaponStates.State state, float amount, long now) {
-        state.heal = Math.min(100.0F, state.heal + 10.0F * (base(player, 1) >= 2 ? HEAL_FASTER : 1.0F) * amount / Math.max(1.0F, WeaponCombat.attack(player, 1.0D)));
+        state.heal = Math.min(100.0F, state.heal + 10.0F * (base(player, 1) >= 2 ? HEAL_FASTER : 1.0F) * BowMoreSkills.gauge(player, state, now) * amount / Math.max(1.0F, WeaponCombat.attack(player, 1.0D)));
         state.healAt = now;
         state.dirty = true;
     }
@@ -175,6 +186,7 @@ public class BowSkills {
             fourth = state.chain == 0;
         }
         Arrow arrow = arrow(player, WeaponCombat.attack(player, fourth ? power * FOURTH_POWER : power), power * 3.0F, false);
+        BowMoreSkills.shoot(player, arrow, power);
         if (fourth) {
             arrow.getPersistentData().putBoolean(FOURTH, grade >= 3);
             burst(player, ParticleTypes.CRIT, player.getEyePosition().add(player.getLookAngle()), 12, 0.15D, 0.2D);
@@ -183,7 +195,7 @@ public class BowSkills {
         sound(player, SoundEvents.ARROW_SHOOT, 1.0F / (player.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F);
     }
 
-    private static Arrow arrow(ServerPlayer player, float damage, float speed, boolean strike) {
+    static Arrow arrow(ServerPlayer player, float damage, float speed, boolean strike) {
         Arrow arrow = new Arrow(player.level(), player);
         arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, speed, strike ? 0.0F : 0.5F);
         arrow.setBaseDamage(0.0D);
@@ -220,6 +232,7 @@ public class BowSkills {
         if (head) damage *= data.getFloat(HEAD);
         fourthLand(player, arrow, target.position(), target);
         if (WeaponCombat.deal(player, target, damage) < 0) return;
+        BowMoreSkills.arrowHit(player, data, target);
         if (data.getBoolean(STRIKE)) QuestLogic.onWeapon(player, "strike_arrow", 1);
         if (head) {
             burst(player, ParticleTypes.CRIT, new Vec3(target.getX(), target.getEyeY(), target.getZ()), 15, 0.2D, 0.3D);
@@ -243,28 +256,29 @@ public class BowSkills {
         if (state.ready(WeaponKind.BOW, 4, now(player))) press(player, state, 4);
     }
 
-    private static void cure(ServerPlayer player, Vec3 center, float amount) {
+    private static void cure(ServerPlayer player, Vec3 center, float amount, double radius) {
+        area(player, center, radius, HEAL, 44);
         for (int i = 0; i < 4; i++) {
-            later(player, 4 + i * 10, () -> {
-                for (LivingEntity e : WeaponCombat.allies(player, center, AREA_RADIUS[3])) {
+            lasting(player, 4 + i * 10, () -> {
+                for (LivingEntity e : WeaponCombat.allies(player, center, radius)) {
                     if (e.getHealth() >= e.getMaxHealth()) continue;
                     e.heal(amount / 4.0F);
                     burst(player, ParticleTypes.HEART, e.position().add(0, e.getBbHeight(), 0), 3, 0.3D, 0.0D);
                 }
-                ring(player, ParticleTypes.HAPPY_VILLAGER, center, 3.5D, 0.2D);
+                ring(player, ParticleTypes.HAPPY_VILLAGER, center, radius, 0.2D);
                 sound(player, center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
             });
         }
-        later(player, 4, () -> {
+        lasting(player, 4, () -> {
             burst(player, ParticleTypes.TOTEM_OF_UNDYING, center.add(0, 0.5D, 0), 50, 0.6D, 0.5D);
             sound(player, center, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
         });
         for (int i = 0; i < 18; i++) {
             int n = i;
-            later(player, 4 + i * 2, () -> {
-                spiralUp(player, ParticleTypes.HAPPY_VILLAGER, center, 3.4D, 3.0D, n * 20.0F);
-                disc(player, ParticleTypes.END_ROD, center, 3.2D, 5, 0.12D);
-                disc(player, ParticleTypes.COMPOSTER, center, 3.4D, 8, 0.1D);
+            lasting(player, 4 + i * 2, () -> {
+                spiralUp(player, ParticleTypes.HAPPY_VILLAGER, center, radius - 0.1D, 3.0D, n * 20.0F);
+                disc(player, ParticleTypes.END_ROD, center, radius - 0.3D, 5, 0.12D);
+                disc(player, ParticleTypes.COMPOSTER, center, radius - 0.1D, 8, 0.1D);
             });
         }
         swing(player);
@@ -275,8 +289,9 @@ public class BowSkills {
         swing(player);
         sound(player, SoundEvents.CROSSBOW_SHOOT, 1.2F);
         double radius = areaRadius(1, grade(player, 1), branch(player, 1)), more = beta(player, 1) ? SHOWER_NARROW_POWER : 1.0D;
+        area(player, center, radius, ATTACK, 8 + at(player, 1, SHOWER_HITS) * 10);
         for (int i = 0; i < at(player, 1, SHOWER_HITS); i++) {
-            later(player, 8 + i * 10, () -> {
+            lasting(player, 8 + i * 10, () -> {
                 hitAll(player, around(player, center, radius), power(player, 1, at(player, 1, SHOWER_POWER) * more), "lethal_shower");
                 // 降ってくる矢は見た目だけ
                 for (int n = 0; n < 14; n++) {
@@ -326,7 +341,7 @@ public class BowSkills {
         target.getPersistentData().putFloat(WeaponCombat.ATTACK_UP_RATE, rate);
     }
 
-    private static void weakPoint(LivingEntity target, long until, float rate) {
+    static void weakPoint(LivingEntity target, long until, float rate) {
         target.getPersistentData().putLong(WeaponCombat.WEAK_POINT, until);
         target.getPersistentData().putFloat(WeaponCombat.WEAK_POINT_RATE, rate);
     }
@@ -371,8 +386,9 @@ public class BowSkills {
         double radius = areaRadius(3, grade(player, 3), branch(player, 3));
         int pulses = at(player, 3, TWIN_PULSES), ally = at(player, 3, TWIN_ALLY_TICKS), enemy = at(player, 3, TWIN_ENEMY_TICKS);
         float rate = (float) at(player, 3, TWIN_RATE);
+        area(player, center, radius, BUFF, pulses * 10);
         for (int i = 0; i < pulses; i++) {
-            later(player, 4 + i * 10, () -> {
+            lasting(player, 4 + i * 10, () -> {
                 long now = now(player);
                 for (LivingEntity e : WeaponCombat.allies(player, center, radius)) attackUp(e, now + ally, rate);
                 int hits = 0;
@@ -388,16 +404,16 @@ public class BowSkills {
         // 味方用の金色と、敵用の紫のらせんが、逆向きに回りながら昇る
         for (int i = 0; i < pulses * 5 - 3; i++) {
             int n = i;
-            later(player, 4 + i * 2, () -> {
+            lasting(player, 4 + i * 2, () -> {
                 spiralUp(player, ParticleTypes.WAX_ON, center, radius - 0.1D, 3.5D, n * 18.0F);
                 spiralUp(player, ParticleTypes.WITCH, center, radius - 1.1D, 3.5D, -n * 24.0F);
                 disc(player, ParticleTypes.END_ROD, center, 3.2D, 4, 0.15D);
             });
         }
-        later(player, 4, () -> {
+        lasting(player, 4, () -> {
             burst(player, ParticleTypes.FLASH, center.add(0, 1, 0), 1, 0.0D, 0.0D);
             burst(player, ParticleTypes.FIREWORK, center.add(0, 0.6D, 0), 70, 0.5D, 0.3D);
         });
-        later(player, 4, () -> sound(player, center, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.6F));
+        lasting(player, 4, () -> sound(player, center, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.6F));
     }
 }

@@ -126,6 +126,7 @@ public class UltSkills {
     // もう一度押すと、まわりの味方と自分にダメージ軽減と再生
     private static void share(ServerPlayer player, WeaponStates.State state) {
         state.glitterShare = false;
+        area(player, player.position(), SHARE_RADIUS, BUFF, 16);
         for (LivingEntity e : WeaponCombat.allies(player, player.position(), SHARE_RADIUS)) {
             e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SHARE_TICKS, 0));
             e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, SHARE_TICKS, 1));
@@ -195,9 +196,10 @@ public class UltSkills {
         Entity ball = display(player, new ItemStack(Items.CRYING_OBSIDIAN), core, 1.4F, 1.4F);
         state.fx.add(ball);
         sound(player, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.5F, 0.6F);
+        area(player, center, GRAVITY_RADIUS, ATTACK, GRAVITY_TICKS);
         for (int t = 0; t < GRAVITY_TICKS; t += 2) {
             int n = t;
-            later(player, t, () -> {
+            lasting(player, t, () -> {
                 // 外から中心へ、回りながら吸い込まれる粒子
                 for (int k = 0; k < 4; k++) {
                     double r = GRAVITY_RADIUS * (1.0D - (n + k * 5) % 20 / 20.0D);
@@ -212,7 +214,7 @@ public class UltSkills {
                 if (n % 40 == 0) sound(player, center, SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.6F);
             });
         }
-        later(player, GRAVITY_TICKS, () -> {
+        lasting(player, GRAVITY_TICKS, () -> {
             ball.discard();
             state.fx.remove(ball);
             burst(player, ParticleTypes.REVERSE_PORTAL, core, 80, 0.4D, 0.4D);
@@ -229,6 +231,7 @@ public class UltSkills {
         state.armorUntil = Math.max(state.armorUntil, state.rootUntil);
         state.dirty = true;
         sound(player, SoundEvents.EVOKER_PREPARE_SUMMON, 0.8F);
+        area(player, center, METEOR_RADIUS, ATTACK, METEOR_CHANT + 20);
         for (int i = 0; i < METEOR_CHANT; i += 3) {
             int n = i;
             later(player, i, () -> {
@@ -258,8 +261,9 @@ public class UltSkills {
         sound(player, center, SoundEvents.GENERIC_EXPLODE, 4.0F, 0.5F);
         sound(player, center, SoundEvents.DRAGON_FIREBALL_EXPLODE, 2.0F, 0.7F);
         // 地形は壊さず、しばらく燃えるエリアだけを残す
+        area(player, center, METEOR_RADIUS, ATTACK, METEOR_BURN * 10);
         for (int i = 1; i <= METEOR_BURN; i++) {
-            later(player, i * 10, () -> {
+            lasting(player, i * 10, () -> {
                 hitAll(player, around(player, center, METEOR_RADIUS), METEOR_BURN_POWER, null);
                 disc(player, ParticleTypes.FLAME, center, METEOR_RADIUS, 40, 0.05D);
                 disc(player, ParticleTypes.LAVA, center, METEOR_RADIUS, 6, 0.0D);
@@ -303,8 +307,9 @@ public class UltSkills {
             ring(player, ParticleTypes.CLOUD, center, BUSTER_RADIUS, 0.2D);
             sound(player, center, SoundEvents.GENERIC_EXPLODE, 3.0F, 0.5F);
             sound(player, center, SoundEvents.ANVIL_LAND, 1.5F, 0.4F);
+            area(player, center, BUSTER_RADIUS, ATTACK, BUSTER_PULSES * 10);
             for (int i = 1; i <= BUSTER_PULSES; i++) {
-                later(player, i * 10, () -> {
+                lasting(player, i * 10, () -> {
                     List<LivingEntity> zone = around(player, center, BUSTER_RADIUS);
                     hitAll(player, zone, BUSTER_ZONE_POWER, null);
                     zone.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2)));
@@ -315,7 +320,7 @@ public class UltSkills {
                     sound(player, center, SoundEvents.RAVAGER_STEP, 1.2F, 0.5F);
                 });
             }
-            later(player, BUSTER_PULSES * 10 + 5, () -> {
+            lasting(player, BUSTER_PULSES * 10 + 5, () -> {
                 rocks.forEach(Entity::discard);
                 state.fx.removeAll(rocks);
                 sound(player, center, SoundEvents.STONE_BREAK, 1.0F, 0.6F);

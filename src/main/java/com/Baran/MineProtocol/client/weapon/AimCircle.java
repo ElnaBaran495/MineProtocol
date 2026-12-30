@@ -1,6 +1,8 @@
 package com.Baran.MineProtocol.client.weapon;
 
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.effect.ModEffects;
+import com.Baran.MineProtocol.weapon.BowMoreSkills;
 import com.Baran.MineProtocol.weapon.BowSkills;
 import com.Baran.MineProtocol.weapon.SkillTools;
 import com.Baran.MineProtocol.weapon.WeaponKind;
@@ -32,14 +34,23 @@ public class AimCircle {
     public static void onRender(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         int skill = WeaponClientEvents.drawnSkill();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || skill < 0 || mc.player == null || BowSkills.AREA_RADIUS[skill] == 0) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || skill < 0 || mc.player == null || BowSkills.areaRange(skill) == 0) return;
         float partial = event.getPartialTick();
-        Vec3 center = SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.AREA_RANGE[skill]);
+        int own = ClientWeaponData.branch("refresh_area");
+        // リフレッシュエリアは、αでなければ自分のまわりにできる
+        double self = skill >= WeaponKind.EXTRA ? BowMoreSkills.selfRadius(skill, ClientWeaponData.grade("refresh_area"), own) : 0.0D;
+        Vec3 center = self > 0 ? mc.player.getPosition(partial) : SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.areaRange(skill));
         Vec3 offset = center.subtract(event.getCamera().getPosition());
-        String id = skill < 4 ? WeaponKind.BOW.skills[skill] : "";
-        float radius = (float) BowSkills.areaRadius(skill, ClientWeaponData.grade(id), ClientWeaponData.branch(id));
+        String id = skill == 4 ? "" : WeaponKind.BOW.skill(skill);
+        int grade = ClientWeaponData.grade(id), branch = ClientWeaponData.branch(id);
+        // 追加スキルは、ためた段階でも広さが変わる
+        float radius = (float) (skill >= WeaponKind.EXTRA ? BowMoreSkills.areaRadius(skill, grade, branch, BowMoreSkills.level(skill, grade, branch, WeaponClientEvents.drawnTicks()))
+                : BowSkills.areaRadius(skill, grade, branch));
+        // ハンタースピリットαの間は、キュアアローが広い
+        if (skill == 4 && ClientWeaponData.branch("hunter_spirit") == 1 && mc.player.hasEffect(ModEffects.WEAPON_BUFFS.get("hunter_spirit").get())) radius = (float) BowMoreSkills.WIDE_CURE;
+        if (self > 0) radius = (float) self;
         if (radius == 0) return;
-        int color = COLORS[skill];
+        int color = skill >= WeaponKind.EXTRA ? BowMoreSkills.color(skill) : COLORS[skill];
 
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
@@ -61,7 +72,20 @@ public class AimCircle {
         pose.popPose();
     }
 
-    private static void band(Matrix4f matrix, float inner, float outer, int color, float innerAlpha, float outerAlpha) {
+    // 上にいくほど薄くなる、円の壁
+    static void wall(Matrix4f matrix, float radius, float bottom, float top, int color, float alpha) {
+        float r = (color >> 16 & 255) / 255.0F, g = (color >> 8 & 255) / 255.0F, b = (color & 255) / 255.0F;
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i <= PARTS; i++) {
+            float a = i * Mth.TWO_PI / PARTS, x = Mth.cos(a) * radius, z = Mth.sin(a) * radius;
+            buffer.vertex(matrix, x, bottom, z).color(r, g, b, alpha).endVertex();
+            buffer.vertex(matrix, x, top, z).color(r, g, b, 0.0F).endVertex();
+        }
+        Tesselator.getInstance().end();
+    }
+
+    static void band(Matrix4f matrix, float inner, float outer, int color, float innerAlpha, float outerAlpha) {
         float r = (color >> 16 & 255) / 255.0F, g = (color >> 8 & 255) / 255.0F, b = (color & 255) / 255.0F;
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);

@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・ファイアブラスト",
+  "flavor": "炎の魔法の第一歩です。敵で試してみましょう！終わったら、スキル「ファイアブラスト」をお教えします。",
+  "order": 2030,
+  "requires": [
+    "mineprotocol:c_staff_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:staff_kill",
+      "count": 10,
+      "text": "杖で敵を10体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「ファイアブラスト」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}
