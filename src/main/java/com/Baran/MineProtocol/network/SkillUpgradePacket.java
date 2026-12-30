@@ -7,20 +7,24 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// クライアント → サーバー：スキルを1段階強化する
-public record SkillUpgradePacket(String skill) {
+// クライアント → サーバー：スキルを1段階強化する（branch が 0）、αかβを選ぶ（1 か 2）
+public record SkillUpgradePacket(String skill, int branch) {
 
     public static void encode(SkillUpgradePacket msg, FriendlyByteBuf buf) {
         buf.writeUtf(msg.skill, 64);
+        buf.writeByte(msg.branch);
     }
 
     public static SkillUpgradePacket decode(FriendlyByteBuf buf) {
-        return new SkillUpgradePacket(buf.readUtf(64));
+        return new SkillUpgradePacket(buf.readUtf(64), buf.readByte());
     }
 
     public static void handle(SkillUpgradePacket msg, Supplier<NetworkEvent.Context> ctx) {
         ServerPlayer player = ctx.get().getSender();
-        if (player != null && player.isAlive()) SkillGrades.upgrade(player, msg.skill);
+        if (player != null && player.isAlive()) {
+            if (msg.branch == 0) SkillGrades.upgrade(player, msg.skill);
+            else SkillGrades.choose(player, msg.skill, msg.branch);
+        }
         ctx.get().setPacketHandled(true);
     }
 }

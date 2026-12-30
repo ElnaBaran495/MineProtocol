@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.client.weapon;
 
 import com.Baran.MineProtocol.network.WeaponStatePacket;
+import com.Baran.MineProtocol.weapon.SkillGrades;
 import com.Baran.MineProtocol.weapon.WeaponRecipe;
 import com.Baran.MineProtocol.weapon.WeaponSeries;
 import com.Baran.MineProtocol.weapon.WeaponStates;
@@ -51,6 +52,15 @@ public class ClientWeaponData {
     // スキルの段階（1〜4）
     public static int grade(String skill) {
         return grades.getOrDefault(skill, 1);
+    }
+
+    // 使っているα・β（0：なし、1：α、2：β）と、開けたもの
+    public static int branch(String skill) {
+        return grades.getOrDefault(skill + SkillGrades.ACTIVE, 0);
+    }
+
+    public static int openBranches(String skill) {
+        return grades.getOrDefault(skill + SkillGrades.OPEN, 0);
     }
 
     public static void openRenseigi(BlockPos pos, int[] values) {

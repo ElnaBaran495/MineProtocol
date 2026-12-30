@@ -3,6 +3,7 @@ package com.Baran.MineProtocol.client.weapon;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.weapon.BowSkills;
 import com.Baran.MineProtocol.weapon.SkillTools;
+import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -35,7 +36,9 @@ public class AimCircle {
         float partial = event.getPartialTick();
         Vec3 center = SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.AREA_RANGE[skill]);
         Vec3 offset = center.subtract(event.getCamera().getPosition());
-        float radius = (float) BowSkills.areaRadius(skill, ClientWeaponData.grade("lethal_shower"));
+        String id = skill < 4 ? WeaponKind.BOW.skills[skill] : "";
+        float radius = (float) BowSkills.areaRadius(skill, ClientWeaponData.grade(id), ClientWeaponData.branch(id));
+        if (radius == 0) return;
         int color = COLORS[skill];
 
         PoseStack pose = event.getPoseStack();

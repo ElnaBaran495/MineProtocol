@@ -68,6 +68,12 @@ public class CrowdControl {
         return hold != null && hold.type == Type.STUN && entity.level().getGameTime() < hold.until;
     }
 
+    // スタン・拘束・怯みで止まっているか
+    public static boolean isHeld(Entity entity) {
+        Hold hold = HELD.get(entity.getUUID());
+        return hold != null && entity.level().getGameTime() < hold.until;
+    }
+
     // 敵の処理の直前に毎回呼ぶ
     public static void tick(LivingEntity entity) {
         if (HELD.isEmpty()) return;

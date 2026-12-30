@@ -4,6 +4,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +25,9 @@ public class SpearSkills {
     private static final int MAX_MARKS = 3, MARK_TICKS = 400;
     private static final double LEAP_POWER = 0.5D, THROW_POWER = 2.0D, DIVE_POWER = 1.5D;
     private static final int LEAP_COOLDOWN = 120;
+    // ベーススキルの強化。左クリックは、刻印の付いた敵の攻撃力ダウン（G2）と移動速度ダウン（G3）。右クリックは、投げ槍の範囲（G2）と威力（G3）
+    private static final int SIGIL_TICKS = 80;
+    private static final double THROW_WIDER = 1.2D, THROW_POWER_G3 = 2.6D;
     // 配列は {G1, G2, G3, G4} の値
     private static final double[] RAPID_POWER = {0.3D, 0.3D, 0.3D, 0.36D}, RAPID_FINISH = {2.5D, 2.5D, 2.5D, 3.0D}, RAPID_RANGE = {4.5D, 4.5D, 4.5D, 5.5D};
     private static final int[] RAPID_HITS = {6, 10, 10, 10};
@@ -35,6 +40,9 @@ public class SpearSkills {
     private static final double[] PILE_RADIUS = {3.6D, 3.6D, 4.6D, 4.6D};
     private static final double[] STAB_POWER = {1.7D, 2.1D, 2.1D, 2.1D}, STAB_SPEED = {1.8D, 1.8D, 2.6D, 2.6D}, STAB_RANGE = {15.0D, 15.0D, 22.0D, 22.0D};
     private static final int[] STAB_COOLDOWN = {200, 200, 200, 140};
+
+    // α・β
+    private static final double RAPID_MORE_FINISH = 1.4D, UPPER_MARK_POWER = 1.4D, PILE_CORE_POWER = 1.0D, PILE_CORE_RADIUS = 2.0D, PILE_WIDER = 2.0D, STAB_WIDE = 1.7D;
 
     private record Mark(int count, long until) {
     }
@@ -67,6 +75,17 @@ public class SpearSkills {
         state.marksUntil = until;
         state.dirty = true;
         sound(player, target.position(), SoundEvents.AMETHYST_BLOCK_HIT, 0.8F, 0.8F + count * 0.3F);
+    }
+
+    // 左クリックで当てたとき。もう刻印が付いている敵には、G2とG3の効果も出る
+    static void normalHit(ServerPlayer player, LivingEntity target) {
+        int grade = base(player, 0);
+        if (grade >= 2 && marks(target) > 0) {
+            WeaponCombat.dull(target, SIGIL_TICKS);
+            burst(player, ParticleTypes.WITCH, target.position().add(0, target.getBbHeight() * 0.7D, 0), 5, 0.3D, 0.02D);
+            if (grade >= 3) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SIGIL_TICKS, 0));
+        }
+        addMark(player, target);
     }
 
     // 刻印を最大まで付ける
@@ -153,10 +172,13 @@ public class SpearSkills {
         // 少しの間ふわっと止まって、狙いやすくする
         push(player, new Vec3(0, 0.25D, 0));
         state.noFallUntil = Math.max(state.noFallUntil, now(player) + 60);
-        state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D).particle(ParticleTypes.CRIT)
+        int grade = base(player, 1);
+        double wider = grade >= 2 ? THROW_WIDER : 0.0D;
+        state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D + wider * 0.5D).particle(ParticleTypes.CRIT)
                 .display(display(player, player.getMainHandItem().copyWithCount(1), from, 1.2F, 1.2F)).onEnd(p -> {
-                    List<LivingEntity> targets = around(player, p, 2.4D);
-                    hitAll(player, targets, THROW_POWER, null);
+                    List<LivingEntity> targets = around(player, p, 2.4D + wider);
+                    hitAll(player, targets, grade >= 3 ? THROW_POWER_G3 : THROW_POWER, null);
+                    if (wider > 0) ring(player, ParticleTypes.CRIT, p, 2.0D + wider, 0.2D);
                     if (!targets.isEmpty()) {
                         state.link = targets.stream().min((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p))).get();
                         state.linkUntil = now(player) + 40;
@@ -205,14 +227,17 @@ public class SpearSkills {
         for (int i = 0; i < hits; i++) {
             int n = i;
             later(player, i * 3, () -> {
-                hitAll(player, front(player, range, 0.6D), power(player, 0, at(player, 0, RAPID_POWER)), "rapid_spear");
+                List<LivingEntity> targets = front(player, range, 0.6D);
+                hitAll(player, targets, power(player, 0, at(player, 0, RAPID_POWER)), "rapid_spear");
+                // β：1回目と5回目の突きで、刻印を1つずつ付ける
+                if (beta(player, 0) && (n == 0 || n == 4)) targets.forEach(e -> addMark(player, e));
                 thrust(player, range - 0.5D, 1.2F + n * 0.08F);
             });
         }
         later(player, hits * 3 + 6, () -> {
             List<LivingEntity> targets = front(player, range + 0.5D, 0.6D);
             push(player, WeaponCombat.flatLook(player).scale(0.5D));
-            hitAll(player, targets, power(player, 0, at(player, 0, RAPID_FINISH)), "rapid_spear");
+            hitAll(player, targets, power(player, 0, at(player, 0, RAPID_FINISH) * (alpha(player, 0) ? RAPID_MORE_FINISH : 1.0D)), "rapid_spear");
             targets.forEach(e -> explode(player, e));
             if (grade(player, 0) >= 3) targets.forEach(CrowdControl::stagger);
             thrust(player, range + 0.5D, 0.7F);
@@ -228,7 +253,14 @@ public class SpearSkills {
                 push(player, WeaponCombat.flatLook(player).scale(n == 2 ? 0.3D : 0.7D));
                 later(player, 3, () -> {
                     List<LivingEntity> targets = front(player, 4.0D, 0.3D);
-                    hitAll(player, targets, power(player, 1, UPPER_POWER[grade(player, 1) - 1][n]), "upper_dance");
+                    double power = power(player, 1, UPPER_POWER[grade(player, 1) - 1][n]);
+                    // α：刻印の付いた敵には、最後の一撃が1.4倍
+                    boolean marked = n == 2 && alpha(player, 1);
+                    hitAll(player, targets.stream().filter(e -> !marked || marks(e) == 0).toList(), power, "upper_dance");
+                    if (marked) hitAll(player, targets.stream().filter(e -> marks(e) > 0).toList(), power * UPPER_MARK_POWER, "upper_dance");
+                    // β：最後に自分も高く跳ぶ。空中から槍を投げられる
+                    if (n == 2 && beta(player, 1)) leap(player, WeaponCombat.flatLook(player).scale(0.15D).add(0, 1.05D, 0), 0, () -> {
+                    });
                     for (LivingEntity e : targets) {
                         if (CrowdControl.isBoss(e)) continue;
                         e.setDeltaMovement(0, n == 2 ? at(player, 1, UPPER_LIFT) : 0.25D, 0);
@@ -247,12 +279,24 @@ public class SpearSkills {
     private static void pile(ServerPlayer player) {
         cooldown(player, 2, at(player, 2, PILE_COOLDOWN));
         leap(player, WeaponCombat.flatLook(player).scale(0.45D).add(0, 0.85D, 0), 10, () -> {
-            List<LivingEntity> targets = around(player, player.position(), at(player, 2, PILE_RADIUS));
+            boolean wide = beta(player, 2);
+            double radius = at(player, 2, PILE_RADIUS) + (wide ? PILE_WIDER : 0.0D);
+            List<LivingEntity> targets = around(player, player.position(), radius);
             hitAll(player, targets, power(player, 2, PILE_POWER), "grand_pile");
-            targets.forEach(e -> explode(player, e));
+            // α：真ん中の敵にはもう1回当たる
+            if (alpha(player, 2)) hitAll(player, around(player, player.position(), PILE_CORE_RADIUS), power(player, 2, PILE_CORE_POWER), null);
+            // β：刻印を爆発させず、2つ付ける
+            targets.forEach(e -> {
+                if (wide) {
+                    addMark(player, e);
+                    addMark(player, e);
+                } else {
+                    explode(player, e);
+                }
+            });
             if (grade(player, 2) >= 4) targets.forEach(CrowdControl::stagger);
             for (int i = 0; i < 8; i++) {
-                Vec3 p = player.position().add(Vec3.directionFromRotation(0, i * 45).scale((1.0D + i % 2) * at(player, 2, PILE_RADIUS) / 3.0D));
+                Vec3 p = player.position().add(Vec3.directionFromRotation(0, i * 45).scale((1.0D + i % 2) * radius / 3.0D));
                 for (int k = 0; k < 4; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.1D, 0.02D);
             }
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 3, 1.2D, 0.0D);
@@ -268,8 +312,10 @@ public class SpearSkills {
         Vec3 look = player.getLookAngle();
         double power = power(player, 3, at(player, 3, STAB_POWER));
         WeaponStates.get(player).shots.add(new WeaponShot(player.getEyePosition().add(0, -0.3D, 0), look.scale(at(player, 3, STAB_SPEED)), at(player, 3, STAB_RANGE))
-                .radius(0.8D).pierce().particle(ParticleTypes.CLOUD).onHit(e -> {
-                    if (hitAll(player, List.of(e), power, "stab_impact") > 0) addMark(player, e);
+                .radius(alpha(player, 3) ? STAB_WIDE : 0.8D).pierce().particle(alpha(player, 3) ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CLOUD).onHit(e -> {
+                    if (hitAll(player, List.of(e), power, "stab_impact") <= 0) return;
+                    addMark(player, e);
+                    if (beta(player, 3)) addMark(player, e);
                 }));
         thrust(player, 3.0D, 0.8F);
         sound(player, SoundEvents.TRIDENT_RIPTIDE_1, 1.6F);

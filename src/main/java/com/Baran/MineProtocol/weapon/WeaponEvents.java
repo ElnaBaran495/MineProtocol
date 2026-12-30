@@ -58,12 +58,15 @@ public class WeaponEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         WeaponStates.State state = WeaponStates.get(player);
+        SwordSkills.wardTick(player, player.level().getGameTime());
         boolean sword = player.isAlive() && player.getMainHandItem().getItem() instanceof SwordWeaponItem;
         if (sword) {
             SwordSkills.tick(player, state);
         } else if (state.rampartUntil != 0 || state.chargeUntil != 0) {
             state.rampartUntil = 0;
             state.chargeUntil = 0;
+            state.rampartCount = 0;
+            state.followUntil = 0;
             state.dirty = true;
         }
         WeaponStates.tick(player, state);
@@ -167,7 +170,8 @@ public class WeaponEvents {
         boolean normal = !WeaponCombat.skill;
         state.combatAt = now;
         if (normal) event.setAmount(event.getAmount() * state.meleeMult);
-        if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state));
+        if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.fierceUntil ? AxeSkills.FIERCE : 1.0F));
+        if (weapon.kind() == WeaponKind.SWORD && normal) SwordSkills.normalHit(player, state, now);
         if (weapon.kind() == WeaponKind.SWORD && now < state.guardPowerUntil) event.setAmount(event.getAmount() * 1.2F);
         float amount = event.getAmount();
         event.setAmount(WeaponCombat.onHit(player, weapon.series(), target, amount));
@@ -179,11 +183,22 @@ public class WeaponEvents {
             }
             case BOW -> BowSkills.addHeal(player, state, amount, now);
             case SPEAR -> {
-                if (normal) SpearSkills.addMark(player, target);
+                if (normal) SpearSkills.normalHit(player, target);
             }
             default -> {
             }
         }
+    }
+
+    // ランパートで防いだとき
+    private static void countRampart(ServerPlayer player, WeaponStates.State state, long now) {
+        WeaponStates.openCounter(state, now);
+        SwordSkills.rampartBlocked(player, state, now);
+        // 触れ続ける敵で数が増えすぎないように、0.5秒に1回だけ数える
+        if (now - state.lastRampartBlock < 10) return;
+        state.lastRampartBlock = now;
+        if (SkillTools.beta(player, 2)) state.rampartCount++;
+        QuestLogic.onWeapon(player, "rampart", 1);
     }
 
     // 武器を持っているプレイヤーが受けるダメージ
@@ -195,8 +210,9 @@ public class WeaponEvents {
         long now = player.level().getGameTime();
         state.combatAt = now;
         if (weapon(player).kind() == WeaponKind.AXE) {
-            event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? 0.9F : 1.0F));
+            event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? AxeSkills.cryGuard(player) : 1.0F) * (now < state.tornadoUntil ? AxeSkills.TORNADO_GUARD : 1.0F));
         }
+        if (now < state.toughUntil) event.setAmount(event.getAmount() * HammerSkills.TOUGH_GUARD);
         if (now < state.glitterUntil) event.setAmount(event.getAmount() * UltSkills.GLITTER_GUARD);
         if (weapon(player).kind() == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
     }
@@ -226,6 +242,7 @@ public class WeaponEvents {
         if (!(event.getEntity() instanceof AbstractArrow arrow) || arrow.level().isClientSide || !arrow.getPersistentData().contains(BowSkills.DAMAGE)) return;
         if (!(event.getRayTraceResult() instanceof EntityHitResult hit)) {
             if (event.getRayTraceResult().getType() == HitResult.Type.BLOCK) {
+                if (arrow.getOwner() instanceof ServerPlayer player) BowSkills.fourthLand(player, arrow, event.getRayTraceResult().getLocation(), null);
                 arrow.level().playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 0.5F, 1.2F);
                 event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
             }
@@ -257,6 +274,12 @@ public class WeaponEvents {
             event.setCanceled(true);
             return;
         }
+        // ランパートα：置いた盾の中にいるプレイヤーやペットは、敵の攻撃を受けない
+        if (source.getEntity() != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && WeaponCombat.isProtected(event.getEntity()) && SwordSkills.warded(event.getEntity())) {
+            event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer p && p.getMainHandItem().getItem() instanceof SwordWeaponItem) countRampart(p, WeaponStates.get(p), p.level().getGameTime());
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.getMainHandItem().getItem() instanceof SwordWeaponItem)) return;
         if (source.getEntity() == null || event.getAmount() <= 0 || source.is(DamageTypeTags.BYPASSES_SHIELD)) return;
         WeaponStates.State state = WeaponStates.get(player);
@@ -265,15 +288,9 @@ public class WeaponEvents {
         if (!rampart && !charge) return;
         event.setCanceled(true);
         if (rampart) {
-            WeaponStates.openCounter(state, now);
-            SwordSkills.rampartBlocked(player, state, now);
-            // 触れ続ける敵で数が増えすぎないように、0.5秒に1回だけ数える
-            if (now - state.lastRampartBlock >= 10) {
-                state.lastRampartBlock = now;
-                QuestLogic.onWeapon(player, "rampart", 1);
-            }
+            countRampart(player, state, now);
         }
-        else WeaponStates.onGuard(player, event.getAmount(), 1.5F);
+        else if (!SkillTools.beta(player, 0)) WeaponStates.onGuard(player, event.getAmount(), 1.5F);   // シールドチャージβはゲージが減らない
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, SkillTools.VOLUME, 0.8F);
     }
 
@@ -358,5 +375,6 @@ public class WeaponEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         WeaponSkills.reset(WeaponStates.get(event.getEntity()));
         WeaponStates.remove(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) SwordSkills.forgetWards(player);
     }
 }

@@ -108,7 +108,7 @@ public class UltSkills {
 
     private static void glitter(ServerPlayer player, WeaponStates.State state, long now) {
         player.heal(player.getMaxHealth() * GLITTER_HEAL);
-        state.shield = WeaponStates.MAX_SHIELD;
+        state.shield = WeaponStates.maxShield(player);
         state.breakUntil = 0;
         state.glitterUntil = now + GLITTER_TICKS;
         state.glitterShare = true;

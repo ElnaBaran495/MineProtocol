@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
 
@@ -20,17 +21,42 @@ import java.util.Map;
 public class SkillGrades {
 
     public static final int MAX = 4;
+    // ベーススキル（左クリックと右クリック）はG3まで。α・βはない
+    public static final int BASE_MAX = 3;
     // G2、G3、G4 にするときのローズオーブの数
-    private static final int[] COST = {4, 12, 32};
+    private static final int[] COST = {4, 12, 32}, BASE_COST = {2, 8};
     private static final String PREFIX = "SKILL_GRADE|";
+    // α・β。G3になったら、BPポイントでどちらかを開ける。開けたほうは、いつでも切り替えられる
+    public static final int BRANCH_GRADE = 3, BRANCH_COST = 1;
+    // skill のあとに付ける名前。使っているほう（0：なし、1：α、2：β）と、開けたもの（1：α、2：β の合計）
+    public static final String ACTIVE = "|branch", OPEN = "|open";
 
     // 次の段階にするためのローズオーブの数（もう最大なら 0）
-    public static int cost(int grade) {
-        return grade >= 1 && grade < MAX ? COST[grade - 1] : 0;
+    public static int cost(String skill, int grade) {
+        return grade < 1 || grade >= max(skill) ? 0 : (isBase(skill) ? BASE_COST : COST)[grade - 1];
+    }
+
+    public static boolean isBase(String skill) {
+        return skill.endsWith("_left") || skill.endsWith("_right");
+    }
+
+    public static int max(String skill) {
+        return isBase(skill) ? BASE_MAX : MAX;
+    }
+
+    // スキルの名前
+    public static Component title(String skill) {
+        for (WeaponKind kind : WeaponKind.values()) {
+            for (int i = 0; i < 2; i++) if (kind.base(i).equals(skill)) return Component.translatable("skillinfo.mineprotocol." + kind.id + "." + i + ".name");
+        }
+        return Component.translatable("skill.mineprotocol." + skill);
     }
 
     private static boolean exists(String skill) {
-        for (WeaponKind kind : WeaponKind.values()) for (String s : kind.skills) if (s.equals(skill)) return true;
+        for (WeaponKind kind : WeaponKind.values()) {
+            if (kind.base(0).equals(skill) || kind.base(1).equals(skill)) return true;
+            for (String s : kind.skills) if (s.equals(skill)) return true;
+        }
         return false;
     }
 
@@ -40,7 +66,12 @@ public class SkillGrades {
             PlayerQuestData data = PlayerQuestData.load(player);
             Map<String, Integer> map = new HashMap<>();
             for (WeaponKind kind : WeaponKind.values()) {
-                for (String s : kind.skills) map.put(s, Math.max(1, Math.min(MAX, data.counter(PREFIX + s))));
+                for (int i = 0; i < 2; i++) map.put(kind.base(i), Math.max(1, Math.min(BASE_MAX, data.counter(PREFIX + kind.base(i)))));
+                for (String s : kind.skills) {
+                    map.put(s, Math.max(1, Math.min(MAX, data.counter(PREFIX + s))));
+                    map.put(s + ACTIVE, data.counter(PREFIX + s + ACTIVE));
+                    map.put(s + OPEN, data.counter(PREFIX + s + OPEN));
+                }
             }
             state.grades = map;
         }
@@ -51,27 +82,53 @@ public class SkillGrades {
         return all(player).getOrDefault(skill, 1);
     }
 
+    // 使っているほう（0：なし、1：α、2：β）
+    public static int branch(ServerPlayer player, String skill) {
+        return all(player).getOrDefault(skill + ACTIVE, 0);
+    }
+
+    private static boolean pay(ServerPlayer player, Item item, int cost, String message) {
+        // クリエイティブでは無料（動きを確かめやすくするため）
+        if (player.getAbilities().instabuild) return true;
+        if (ImagineLab.count(player, new ItemStack(item)) < cost) {
+            player.displayClientMessage(Component.translatable(message), true);
+            player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8F, 1.0F);
+            return false;
+        }
+        player.getInventory().clearOrCountMatchingItems(s -> s.is(item), cost, player.inventoryMenu.getCraftSlots());
+        return true;
+    }
+
+    // α（1）かβ（2）を選ぶ。まだ開けていなければBPポイントを使って開け、使っているほうをもう一度選ぶと元に戻す
+    public static void choose(ServerPlayer player, String skill, int branch) {
+        if (!exists(skill) || isBase(skill) || branch < 1 || branch > 2 || get(player, skill) < BRANCH_GRADE) return;
+        int open = all(player).getOrDefault(skill + OPEN, 0);
+        boolean unlock = (open & branch) == 0;
+        if (unlock && !pay(player, MineProtocolItems.BPP.get(), BRANCH_COST, "skillbranch.mineprotocol.not_enough")) return;
+        int next = !unlock && branch(player, skill) == branch ? 0 : branch;
+        PlayerQuestData data = PlayerQuestData.load(player);
+        data.counters.put(PREFIX + skill + OPEN, open | branch);
+        data.counters.put(PREFIX + skill + ACTIVE, next);
+        data.save(player);
+        WeaponStates.get(player).grades = null;
+        send(player);
+        player.playNotifySound(unlock ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+        if (unlock) player.displayClientMessage(Component.translatable("skillbranch.mineprotocol.done", Component.translatable("skill.mineprotocol." + skill), branch == 1 ? "α" : "β")
+                .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+    }
+
     public static void upgrade(ServerPlayer player, String skill) {
         if (!exists(skill)) return;
-        int grade = get(player, skill), cost = cost(grade);
+        int grade = get(player, skill), cost = cost(skill, grade);
         if (cost == 0) return;
-        ItemStack need = new ItemStack(MineProtocolItems.ROSE.get());
-        // クリエイティブでは無料（動きを確かめやすくするため）
-        if (!player.getAbilities().instabuild) {
-            if (ImagineLab.count(player, need) < cost) {
-                player.displayClientMessage(Component.translatable("skillgrade.mineprotocol.not_enough"), true);
-                player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8F, 1.0F);
-                return;
-            }
-            player.getInventory().clearOrCountMatchingItems(s -> s.is(need.getItem()), cost, player.inventoryMenu.getCraftSlots());
-        }
+        if (!pay(player, MineProtocolItems.ROSE.get(), cost, "skillgrade.mineprotocol.not_enough")) return;
         PlayerQuestData data = PlayerQuestData.load(player);
         data.counters.put(PREFIX + skill, grade + 1);
         data.save(player);
         WeaponStates.get(player).grades = null;
         send(player);
-        player.playNotifySound(grade + 1 == MAX ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-        player.displayClientMessage(Component.translatable("skillgrade.mineprotocol.done", Component.translatable("skill.mineprotocol." + skill), grade + 1)
+        player.playNotifySound(grade + 1 == max(skill) ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
+        player.displayClientMessage(Component.translatable("skillgrade.mineprotocol.done", title(skill), grade + 1)
                 .withStyle(ChatFormatting.GOLD), false);
     }
 

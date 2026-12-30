@@ -29,6 +29,9 @@ public class WeaponStates {
     public static final float MAX_EP = 100.0F;
     private static final int REGEN_WAIT = 40;
     private static final float REGEN = MAX_SHIELD / 160.0F;
+    // シールドガードの強化：G2で回復が速くなり、G3で最大値が増える
+    public static final float SHIELD_G3 = 130.0F;
+    private static final float REGEN_G2 = 1.5F, STEADY = 0.8F;
 
     public static class State {
         public float shield = MAX_SHIELD;
@@ -38,8 +41,14 @@ public class WeaponStates {
         public long crescentUntil;   // クレセントライトの2段目を出せる時刻の終わり
         public long chargeUntil;     // シールドチャージの突進が終わる時刻
         public long rampartUntil;
+        public long steadyUntil;     // ブレイクスラッシュG3：ゲージの減りが小さい時間の終わり
         public long glitterUntil;     // 剣の必殺技が終わる時刻
         public boolean glitterShare;  // もう一度押して、味方に効果を配れるか
+        public long followUntil;      // シールドチャージα・デスペラードα：続きを出せる時刻の終わり
+        public int followStep;
+        public int rampartCount;      // ランパートβ：防いだ回数
+        public long toughUntil;       // グラビティドライブβ：受けるダメージが減る時間の終わり
+        public float epBonus;         // コンセントレイトβ：増えているEPの最大値
         public long guardPowerUntil;  // ランパートG4：防いだあと、与えるダメージが上がる時間の終わり
         public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
         public final Set<Integer> chargeHit = new HashSet<>();
@@ -75,9 +84,12 @@ public class WeaponStates {
         public long comboAt;
         public float comboGain = 5.0F;
         public long warCryUntil;
+        public long fierceUntil;           // ビーストスイングG3：与えるダメージが上がる時間の終わり
+        public long tornadoUntil;          // アクストルネードG2：受けるダメージが減る時間の終わり
         public float heal;                 // 弓：0〜100
         public long healAt;
         public long concentrateUntil;      // 杖：コンセントレイトが終わる時刻
+        public long epRegenUntil;          // トリニティショットG3：EPが少しずつ回復する時間の終わり
         public float ep = -1.0F;           // 杖（-1 は、まだ持ったことがない）
         public int cartridge = MAX_CARTRIDGE;   // ハンマー
         public boolean reloaded;
@@ -105,6 +117,10 @@ public class WeaponStates {
         public void setCooldown(WeaponKind kind, int skill, long until) {
             cooldowns(kind)[skill] = until;
             dirty = true;
+        }
+
+        public float maxEp(long now) {
+            return MAX_EP + (now < concentrateUntil ? epBonus : 0.0F);
         }
 
         // 今の武器のゲージの値
@@ -144,12 +160,16 @@ public class WeaponStates {
         return player.level().isClientSide ? clientBroken : get(player).broken();
     }
 
+    public static float maxShield(ServerPlayer player) {
+        return SkillGrades.get(player, "sword_right") >= 3 ? SHIELD_G3 : MAX_SHIELD;
+    }
+
     // 盾で防いだとき。受けるはずだったダメージ1につき5減らし、0になったらシールドブレイク
     public static void onGuard(ServerPlayer player, float damage, float multiplier) {
         State state = get(player);
         long now = player.level().getGameTime();
         state.lastGuard = now;
-        state.shield -= damage * 5.0F * multiplier;
+        state.shield -= damage * 5.0F * multiplier * (now < state.steadyUntil ? STEADY : 1.0F);
         state.dirty = true;
         if (state.shield <= 0) {
             state.shield = 0;
@@ -173,13 +193,14 @@ public class WeaponStates {
         if (state.broken()) {
             if (now >= state.breakUntil) {
                 state.breakUntil = 0;
-                state.shield = MAX_SHIELD;
+                state.shield = maxShield(player);
                 state.dirty = true;
             }
         } else {
             if (player.isUsingItem() && player.getUseItem().getItem() instanceof SwordWeaponItem) state.lastGuard = now;
-            if (state.shield < MAX_SHIELD && now - state.lastGuard >= REGEN_WAIT) {
-                state.shield = Math.min(MAX_SHIELD, state.shield + REGEN);
+            float max = maxShield(player);
+            if (state.shield < max && now - state.lastGuard >= REGEN_WAIT) {
+                state.shield = Math.min(max, state.shield + REGEN * (SkillGrades.get(player, "sword_right") >= 2 ? REGEN_G2 : 1.0F));
                 state.gaugeDirty = true;
             }
         }

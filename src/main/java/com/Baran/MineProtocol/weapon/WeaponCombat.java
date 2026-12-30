@@ -116,10 +116,24 @@ public class WeaponCombat {
                 e -> e.isAlive() && (isProtected(e) || e instanceof AbstractGolem && !(e instanceof Enemy)));
     }
 
+    // テンペストラッシュG2：与えるダメージが25%下がる
+    private static final String DULL = "MineProtocolDull";
+    private static final float DULL_RATE = 0.75F;
+
+    public static void dull(LivingEntity target, int ticks) {
+        target.getPersistentData().putLong(DULL, target.level().getGameTime() + ticks);
+    }
+
+    // 武器で受けるダメージ+10%
+    public static void expose(LivingEntity target, int ticks) {
+        target.getPersistentData().putLong(EXPOSED, target.level().getGameTime() + ticks);
+    }
+
     // ツインフラッシュの効果：味方の与ダメージ+10%、敵の被ダメージ+10%
     public static float buffs(Entity attacker, LivingEntity target, float amount) {
         long now = target.level().getGameTime();
         if (attacker != null && attacker.getPersistentData().getLong(ATTACK_UP) > now) amount *= rate(attacker, ATTACK_UP_RATE);
+        if (attacker != null && attacker.getPersistentData().getLong(DULL) > now) amount *= DULL_RATE;
         if (target.getPersistentData().getLong(WEAK_POINT) > now) amount *= rate(target, WEAK_POINT_RATE);
         return amount;
     }

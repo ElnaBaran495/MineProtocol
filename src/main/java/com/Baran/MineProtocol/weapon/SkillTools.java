@@ -43,6 +43,25 @@ public class SkillTools {
         return kind == null ? 1 : SkillGrades.get(player, kind.skills[skill]);
     }
 
+    // ベーススキルの段階（0：左クリック、1：右クリック）
+    public static int base(ServerPlayer player, int button) {
+        WeaponKind kind = WeaponStates.get(player).kind;
+        return kind == null ? 1 : SkillGrades.get(player, kind.base(button));
+    }
+
+    public static boolean alpha(ServerPlayer player, int skill) {
+        return branch(player, skill) == 1;
+    }
+
+    public static boolean beta(ServerPlayer player, int skill) {
+        return branch(player, skill) == 2;
+    }
+
+    public static int branch(ServerPlayer player, int skill) {
+        WeaponKind kind = WeaponStates.get(player).kind;
+        return kind == null ? 0 : SkillGrades.branch(player, kind.skills[skill]);
+    }
+
     // {G1, G2, G3, G4} の並びから、今の段階の値を選ぶ
     public static double at(ServerPlayer player, int skill, double[] values) {
         return values[grade(player, skill) - 1];

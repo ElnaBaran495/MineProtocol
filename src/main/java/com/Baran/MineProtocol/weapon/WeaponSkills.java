@@ -28,9 +28,11 @@ public class WeaponSkills {
         }
         // グラビティドライブの2回目は、クールタイム中でも出せる
         if (kind == WeaponKind.HAMMER && skill == 3 && HammerSkills.smash(player, state)) return;
+        // デスペラードαの追撃も、クールタイム中に出せる
+        if (kind == WeaponKind.AXE && skill == 3 && AxeSkills.again(player, state)) return;
         // ほかのスキルの途中（ためている間、跳んでいる間）は出せない
         if (!state.ready(kind, skill, SkillTools.now(player)) || state.holding != -1 || state.onLand != null && kind != WeaponKind.SPEAR) return;
-        int cost = kind.cost(skill, SkillTools.grade(player, skill));
+        int cost = kind.cost(skill, SkillTools.grade(player, skill), SkillTools.branch(player, skill));
         if (kind == WeaponKind.HAMMER && !HammerSkills.spend(player, state, cost)) return;
         if (kind == WeaponKind.STAFF && cost > 0) {
             if (state.ep < cost) {
@@ -78,6 +80,7 @@ public class WeaponSkills {
         WeaponKind kind = held(player);
         if (kind == null || kind.ranged()) return;
         if (kind == WeaponKind.AXE) AxeSkills.airSwing(player, WeaponStates.get(player));
+        if (kind == WeaponKind.HAMMER) HammerSkills.airSwing(player, WeaponStates.get(player));
         float r = player.getRandom().nextFloat() * 0.15F;
         switch (kind) {
             case SWORD -> SkillTools.sound(player, player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.15F + r);
@@ -117,12 +120,13 @@ public class WeaponSkills {
         state.meleeMult = 1.0F;
         if (kind.ranged()) return;
         if (kind == WeaponKind.HAMMER) {
-            if (SkillTools.now(player) < state.swingReady) return;
-            // 通信の遅れの分だけ、少し短くする
-            state.swingReady = SkillTools.now(player) + (int) player.getCurrentItemAttackStrengthDelay() - 5;
+            if (!HammerSkills.startSwing(player, state)) return;
         } else if (player.getAttackStrengthScale(0.5F) < 0.8F) return;
         hitSound(player, kind, target);
-        if (kind == WeaponKind.SWORD) return;
+        if (kind == WeaponKind.SWORD) {
+            SwordSkills.normal(player, state, target);
+            return;
+        }
         // 速い武器でも、前の攻撃の無敵時間に消されないようにする
         target.invulnerableTime = 0;
         int step = nextStep(player, state);
@@ -213,7 +217,14 @@ public class WeaponSkills {
         state.meleeMult = 1.0F;
         state.armorUntil = 0;
         state.warCryUntil = 0;
+        state.fierceUntil = 0;
+        state.tornadoUntil = 0;
+        state.steadyUntil = 0;
+        state.epRegenUntil = 0;
         state.guardPowerUntil = 0;
+        state.followUntil = 0;
+        state.toughUntil = 0;
+        state.rampartCount = 0;
         state.glitterUntil = 0;
         state.glitterShare = false;
         state.concentrateUntil = 0;

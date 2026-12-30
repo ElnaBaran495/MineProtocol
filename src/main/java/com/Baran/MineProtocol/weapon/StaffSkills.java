@@ -26,6 +26,10 @@ public class StaffSkills {
     private static final int SHOT_GAP = 7, SHOT_RESET = 40;
     private static final double BLAST_POWER = 0.6D, BLAST_RADIUS = 2.6D;
     private static final float CHARGE_FIRST = 10.0F, CHARGE_TICK = 2.5F;
+    // ベーススキルの強化。左クリックは、G2で2発目の威力、G3で3発目を撃つとEPが少しずつ回復。右クリックは、G2で長押しの速さ、G3で1回の量
+    private static final double SECOND_POWER = 0.9D;
+    private static final int EP_REGEN_TICKS = 100;
+    private static final float EP_REGEN = 0.15F, CHARGE_TICK_G2 = 3.5F, CHARGE_FIRST_G3 = 15.0F;
     // 配列は {G1, G2, G3, G4} の値
     private static final double[] LIGHTNING_POWER = {0.75D, 0.85D, 0.85D, 0.85D};
     private static final float LIGHTNING_ANGLE = 12.0F;
@@ -39,10 +43,15 @@ public class StaffSkills {
     private static final double[] BLIZZARD_POWER = {0.35D, 0.35D, 0.35D, 0.45D}, BLIZZARD_RADIUS = {4.0D, 5.0D, 5.0D, 5.0D};
     private static final int BLIZZARD_COOLDOWN = 500, BLIZZARD_GAP = 14;
     private static final int[] BLIZZARD_HITS = {14, 14, 20, 20};
+    // α・β（ライトニングαの消費EPは WeaponKind の cost）
+    private static final double BOLT_WIDTH = 0.9D, BOLT_THICK = 1.7D;
+    private static final double CONCENTRATE_FASTER = 0.07D, ICICLE_MORE_POWER = 1.35D, ICICLE_WIDER = 1.4D, BLIZZARD_WIDER = 2.0D;
+    private static final float CONCENTRATE_BONUS = 50.0F;
+    private static final int BLIZZARD_LONGER = 8;
 
     public static void addEp(ServerPlayer player, WeaponStates.State state, float amount) {
         float before = state.ep;
-        state.ep = Math.max(0.0F, Math.min(WeaponStates.MAX_EP, state.ep + amount));
+        state.ep = Math.max(0.0F, Math.min(state.maxEp(now(player)), state.ep + amount));
         if (before != state.ep) state.gaugeDirty = true;
     }
 
@@ -55,7 +64,8 @@ public class StaffSkills {
             case 1 -> {
                 cooldown(player, 1, at(player, 1, CONCENTRATE_COOLDOWN));
                 int seconds = at(player, 1, CONCENTRATE_SECONDS);
-                float ep = (float) (WeaponStates.MAX_EP * at(player, 1, CONCENTRATE_RATE));
+                float ep = (float) (WeaponStates.MAX_EP * (at(player, 1, CONCENTRATE_RATE) + (alpha(player, 1) ? CONCENTRATE_FASTER : 0.0D)));
+                state.epBonus = beta(player, 1) ? CONCENTRATE_BONUS : 0.0F;
                 state.concentrateUntil = now(player) + seconds * 20;
                 for (int i = 1; i <= seconds; i++) {
                     later(player, i * 20, () -> {
@@ -78,14 +88,23 @@ public class StaffSkills {
         }
     }
 
-    // EPが回復するのは、右クリックを押している間とコンセントレイトの間だけ
+    // EPが回復するのは、右クリックを押している間とコンセントレイトの間、トリニティショットG3の3発目のあとだけ
     public static void tick(ServerPlayer player, WeaponStates.State state, long now) {
         if (state.ep < 0) {
             state.ep = WeaponStates.MAX_EP;
             state.dirty = true;
         }
+        // コンセントレイトβが終わったら、増えていたぶんは消える
+        if (state.ep > state.maxEp(now)) {
+            state.ep = state.maxEp(now);
+            state.dirty = true;
+        }
+        if (now < state.epRegenUntil) {
+            addEp(player, state, EP_REGEN);
+            if (now % 10 == 0) burst(player, ParticleTypes.ENCHANT, player.position().add(0, 1.4D, 0), 5, 0.3D, 0.2D);
+        }
         if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem) {
-            addEp(player, state, CHARGE_TICK);
+            addEp(player, state, base(player, 1) >= 2 ? CHARGE_TICK_G2 : CHARGE_TICK);
             if (now % 4 == 0) ring(player, ParticleTypes.ENCHANT, player.position(), 1.2D, 1.0D);
             if (now % 10 == 0) sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F + 0.8F * state.ep / WeaponStates.MAX_EP);
         }
@@ -109,12 +128,15 @@ public class StaffSkills {
         boolean last = step == 2;
         state.chain = (step + 1) % 3;
         state.chainAt = now;
+        int grade = base(player, 0);
+        double power = step == 1 && grade >= 2 ? SECOND_POWER : SHOT_POWER[step];
+        if (last && grade >= 3) state.epRegenUntil = now + EP_REGEN_TICKS;
         state.primaryReady = now + (last ? SHOT_GAP * 2 : SHOT_GAP);
 
         Vec3 look = player.getLookAngle();
         state.shots.add(new WeaponShot(player.getEyePosition().add(0, -0.25D, 0).add(look.scale(0.6D)), look.scale(last ? 1.2D : 1.6D), 24.0D)
                 .radius(last ? 0.6D : 0.3D).normalAttack().particle(last ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD)
-                .onHit(e -> WeaponCombat.hit(player, e, SHOT_POWER[step]))
+                .onHit(e -> WeaponCombat.hit(player, e, power))
                 .onEnd(p -> {
                     if (!last) {
                         burst(player, ParticleTypes.ENCHANTED_HIT, p, 10, 0.2D, 0.2D);
@@ -135,7 +157,7 @@ public class StaffSkills {
     // 右クリック：エングラムチャージ。押し続けている間の回復は tick で行う
     public static boolean right(ServerPlayer player, WeaponStates.State state) {
         if (!startRight(player, 20)) return false;
-        addEp(player, state, CHARGE_FIRST);
+        addEp(player, state, base(player, 1) >= 3 ? CHARGE_FIRST_G3 : CHARGE_FIRST);
         burst(player, ParticleTypes.ENCHANT, player.position().add(0, 1.2D, 0), 20, 0.5D, 0.5D);
         sound(player, SoundEvents.ENCHANTMENT_TABLE_USE, 1.4F);
         return true;
@@ -146,19 +168,23 @@ public class StaffSkills {
         Vec3 from = player.getEyePosition().add(0, -0.25D, 0);
         double power = power(player, 0, at(player, 0, LIGHTNING_POWER));
         int rays = at(player, 0, LIGHTNING_RAYS), same = at(player, 0, LIGHTNING_SAME);
+        boolean thick = beta(player, 0);
+        double width = thick ? BOLT_THICK : BOLT_WIDTH;
         Map<Integer, Integer> count = new HashMap<>();
         int hits = 0;
         for (int i = 0; i < rays; i++) {
             Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - rays / 2) * LIGHTNING_ANGLE);
             Vec3 to = clip(player, from, from.add(look.scale(16.0D)));
-            for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(1.5D))) {
-                var box = e.getBoundingBox().inflate(0.9D);
+            for (LivingEntity e : WeaponCombat.targets(player, new AABB(from, to).inflate(width + 0.6D))) {
+                var box = e.getBoundingBox().inflate(width);
                 if (!box.contains(from) && box.clip(from, to).isEmpty()) continue;
                 if (count.merge(e.getId(), 1, Integer::sum) > same) continue;
                 if (WeaponCombat.hit(player, e, power) >= 0) hits++;
                 burst(player, ParticleTypes.ELECTRIC_SPARK, e.position().add(0, e.getBbHeight() / 2, 0), 15, 0.3D, 0.4D);
             }
             bolt(player, from, to);
+            // β：同じ道にもう2本描いて、太く見せる
+            if (thick) for (int k = 0; k < 2; k++) bolt(player, from, to);
         }
         QuestLogic.onWeapon(player, "lightning", hits);
         burst(player, ParticleTypes.FLASH, from.add(player.getLookAngle()), 1, 0.0D, 0.0D);
@@ -190,13 +216,13 @@ public class StaffSkills {
     private static void icicle(ServerPlayer player, Vec3 center) {
         swing(player);
         for (int i = 0; i < at(player, 2, ICICLE_COUNT); i++) {
-            double power = power(player, 2, i == 0 ? ICICLE_POWER : ICICLE_NEXT_POWER);
+            double power = power(player, 2, (i == 0 ? ICICLE_POWER : ICICLE_NEXT_POWER) * (alpha(player, 2) ? ICICLE_MORE_POWER : 1.0D));
             later(player, i * 7, () -> iceDrop(player, center, power));
         }
     }
 
     private static void iceDrop(ServerPlayer player, Vec3 center, double power) {
-        double radius = at(player, 2, ICICLE_RADIUS);
+        double radius = at(player, 2, ICICLE_RADIUS) + (beta(player, 2) ? ICICLE_WIDER : 0.0D);
         int slow = at(player, 2, ICICLE_SLOW);
         sound(player, center, SoundEvents.GLASS_PLACE, 1.0F, 0.6F);
         ring(player, ParticleTypes.SNOWFLAKE, center, radius - 0.4D, 0.2D);
@@ -216,8 +242,8 @@ public class StaffSkills {
     private static void blizzard(ServerPlayer player, Vec3 center) {
         swing(player);
         sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
-        double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS);
-        int count = at(player, 3, BLIZZARD_HITS);
+        double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS) + (alpha(player, 3) ? BLIZZARD_WIDER : 0.0D);
+        int count = at(player, 3, BLIZZARD_HITS) + (beta(player, 3) ? BLIZZARD_LONGER : 0);
         for (int i = 0; i < count; i++) {
             int n = i;
             later(player, 4 + i * BLIZZARD_GAP, () -> {

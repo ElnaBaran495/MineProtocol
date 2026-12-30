@@ -41,13 +41,13 @@ public class WeaponHud {
             case SWORD -> {
                 boolean broken = ClientWeaponData.broken() > 0;
                 // 割れている間は、直るまでの時間を赤い棒で出す
-                float ratio = broken ? 1.0F - (float) ClientWeaponData.broken() / WeaponStates.BREAK_TICKS : gauge / WeaponStates.MAX_SHIELD;
+                float ratio = broken ? 1.0F - (float) ClientWeaponData.broken() / WeaponStates.BREAK_TICKS : gauge / (ClientWeaponData.grade("sword_right") >= 3 ? WeaponStates.SHIELD_G3 : WeaponStates.MAX_SHIELD);
                 QuestUi.drawBar(g, left, barY, BAR_W, 4, ratio, broken ? 0xFFE04040 : ratio < 0.3F ? 0xFFFFA030 : 0xFF6FB8FF);
             }
             case AXE -> QuestUi.drawBar(g, left, barY, BAR_W, 4, gauge / 100.0F, gauge >= 100.0F ? 0xFFFF5030 : 0xFFFF9A3C);
             case BOW -> drawStages(g, left, barY, gauge);
             case STAFF -> {
-                QuestUi.drawBar(g, left, barY, BAR_W, 4, gauge / WeaponStates.MAX_EP, 0xFF9A7CFF);
+                QuestUi.drawBar(g, left, barY, BAR_W, 4, gauge / Math.max(WeaponStates.MAX_EP, gauge), 0xFF9A7CFF);
                 String text = String.valueOf((int) gauge);
                 g.drawString(font, text, left + BAR_W + 5, barY - 2, 0xFFD8CCFF, true);
             }
@@ -80,7 +80,7 @@ public class WeaponHud {
         g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + (skill == 4 ? kind.ult() : kind.skills[skill]) + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
         int remain = ClientWeaponData.cooldown(skill);
         // EPやカートリッジが足りないとき、盾が割れているときは暗くする
-        boolean lack = skill < 4 && (kind.cost(skill, ClientWeaponData.grade(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0);
+        boolean lack = skill < 4 && (kind.cost(skill, ClientWeaponData.grade(kind.skills[skill]), ClientWeaponData.branch(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0);
         if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
