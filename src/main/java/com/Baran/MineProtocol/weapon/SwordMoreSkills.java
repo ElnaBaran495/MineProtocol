@@ -165,7 +165,6 @@ public class SwordMoreSkills {
         Vec3 center = player.position();
         double power = PILLAR_POWER[level] * (beta(player, PILLAR) ? PILLAR_STRONG : 1.0D);
         int hits = alpha(player, PILLAR) ? PILLAR_LONG : PILLAR_HITS;
-        area(player, center, PILLAR_RADIUS, ATTACK, hits * 20);
         for (int i = 0; i < hits; i++) {
             lasting(player, 5 + i * 20, () -> {
                 List<LivingEntity> targets = around(player, center, PILLAR_RADIUS);
@@ -353,7 +352,6 @@ public class SwordMoreSkills {
         cooldown(player, BEAT, at(player, BEAT, BEAT_COOLDOWN));
         double radius = at(player, BEAT, BEAT_RADIUS);
         int ticks = at(player, BEAT, BEAT_TAUNT) + (alpha(player, BEAT) ? 100 : 0);
-        area(player, player.position(), radius, ATTACK, 14);
         List<LivingEntity> targets = around(player, player.position(), radius);
         hitAll(player, targets, power(player, BEAT, BEAT_POWER), "brow_beat");
         for (LivingEntity e : targets) {
@@ -389,7 +387,6 @@ public class SwordMoreSkills {
         }
         Vec3 center = aim(player, 20.0D), from = center.add(0, 7.0D, 0);
         double radius = at(player, COLLECT, COLLECT_RADIUS);
-        area(player, center, radius, ATTACK, 20);
         state.shots.add(new WeaponShot(from, new Vec3(0, -0.9D, 0), 7.0D).ghost().particle(ParticleTypes.ENCHANTED_HIT)
                 .display(display(player, new ItemStack(Items.AMETHYST_BLOCK), from, 1.8F, 1.8F)).onEnd(p -> {
                     List<LivingEntity> targets = around(player, center, radius);

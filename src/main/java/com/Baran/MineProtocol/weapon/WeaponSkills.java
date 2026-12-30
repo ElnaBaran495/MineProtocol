@@ -33,12 +33,16 @@ public class WeaponSkills {
         if (kind == WeaponKind.HAMMER && skill == 3 && HammerSkills.smash(player, state)) return;
         // デスペラードαの追撃も、クールタイム中に出せる
         if (kind == WeaponKind.AXE && skill == 3 && AxeSkills.again(player, state)) return;
+        // アンカーダイブの飛び込みも、クールタイム中に出せる
+        if (kind == WeaponKind.HAMMER && HammerMoreSkills.dive(player, state, skill)) return;
         // ラーヴァインパクトの2回目と3回目も同じ
         if (kind == WeaponKind.AXE && AxeMoreSkills.again(player, state, skill)) return;
+        // オーディアグレスの2回目と、演奏中のタイミング押しも同じ
+        if (kind == WeaponKind.GUITAR && GuitarSkills.again(player, state, skill)) return;
         // ほかのスキルの途中（ためている間、跳んでいる間）は出せない
         if (!state.ready(kind, skill, SkillTools.now(player)) || state.holding != -1 || state.onLand != null && kind != WeaponKind.SPEAR) return;
         int cost = kind.cost(skill, SkillTools.grade(player, skill), SkillTools.branch(player, skill));
-        if (kind == WeaponKind.HAMMER && !HammerSkills.spend(player, state, cost)) return;
+        if (kind == WeaponKind.HAMMER && !HammerSkills.spend(player, state, skill, HammerMoreSkills.cost(player, state, cost))) return;
         if (kind == WeaponKind.STAFF && cost > 0) {
             if (state.ep < cost) {
                 player.displayClientMessage(Component.translatable("weapon.mineprotocol.no_ep"), true);
@@ -59,8 +63,18 @@ public class WeaponSkills {
                 else StaffSkills.press(player, state, skill);
                 StaffMoreSkills.follow(player, state, skill);
             }
-            case HAMMER -> HammerSkills.press(player, state, skill);
-            case SPEAR -> SpearSkills.press(player, state, skill);
+            case HAMMER -> {
+                if (skill >= WeaponKind.EXTRA) {
+                    player.stopUsingItem();
+                    HammerMoreSkills.press(player, state, skill);
+                } else HammerSkills.press(player, state, skill);
+            }
+            case SPEAR -> {
+                SpearMoreSkills.begin(player, state, skill);
+                if (skill >= WeaponKind.EXTRA) SpearMoreSkills.press(player, state, skill);
+                else SpearSkills.press(player, state, skill);
+            }
+            case GUITAR -> GuitarSkills.press(player, state, skill);
             default -> {
             }
         }
@@ -79,18 +93,29 @@ public class WeaponSkills {
             }
             case BOW -> BowSkills.release(player, state, skill);
             case STAFF -> StaffMoreSkills.release(player, state, skill);
-            case HAMMER -> HammerSkills.release(player, state, skill);
+            case HAMMER -> {
+                HammerSkills.release(player, state, skill);
+                HammerMoreSkills.release(player, state, skill);
+            }
+            case SPEAR -> SpearMoreSkills.release(player, state, skill);
+            case GUITAR -> GuitarSkills.release(player, state, skill);
             default -> {
             }
         }
     }
 
-    // 弓と杖の左クリック
+    // 弓・杖・ギターの左クリック
     public static void primary(ServerPlayer player) {
         WeaponStates.State state = WeaponStates.get(player);
         WeaponKind kind = held(player);
         if (kind == WeaponKind.STAFF) StaffSkills.primary(player, state);
+        if (kind == WeaponKind.GUITAR) GuitarSkills.primary(player, state);
         if (kind == WeaponKind.BOW && state.holding == -1 && !player.isUsingItem()) player.startUsingItem(InteractionHand.MAIN_HAND);
+    }
+
+    // ギターの左クリックの長押し
+    public static void hold(ServerPlayer player) {
+        if (held(player) == WeaponKind.GUITAR) GuitarSkills.hold(player, WeaponStates.get(player));
     }
 
     // 左クリックで武器を振った音（当たらなくても出る）
@@ -184,6 +209,7 @@ public class WeaponSkills {
             reset(state);
             state.kind = state.inHand = null;
             state.dirty = true;
+            HammerSkills.balls(player, state);
             SkillTools.clearAreas(player);
             return;
         }
@@ -214,6 +240,9 @@ public class WeaponSkills {
         }
         // 杖のまわりに浮いている物は、ほかの武器に持ち替えても動かす
         if (kind != WeaponKind.STAFF) as(state, WeaponKind.STAFF, () -> StaffMoreSkills.floating(player, state, now));
+        HammerSkills.balls(player, state);
+        // 置いてあるアンプも同じ
+        as(state, WeaponKind.GUITAR, () -> GuitarSkills.floating(player, state, now));
         if (state.onLand != null) landing(player, state, now);
         UltSkills.tick(player, state, now);
 
@@ -227,8 +256,15 @@ public class WeaponSkills {
                 StaffSkills.tick(player, state, now);
                 StaffMoreSkills.tick(player, state, now);
             }
-            case HAMMER -> HammerSkills.tick(player, state, now);
-            case SPEAR -> SpearSkills.tick(player, state, now);
+            case HAMMER -> {
+                HammerSkills.tick(player, state, now);
+                HammerMoreSkills.tick(player, state, now);
+            }
+            case SPEAR -> {
+                SpearSkills.tick(player, state, now);
+                SpearMoreSkills.tick(player, state, now);
+            }
+            case GUITAR -> GuitarSkills.tick(player, state, now);
             default -> {
             }
         }
@@ -264,11 +300,15 @@ public class WeaponSkills {
         state.onLand = null;
         state.rootUntil = 0;
         state.link = null;
+        state.anchor = null;
         state.chain = 0;
         state.meleeMult = 1.0F;
         state.sunUntil = state.sunFollowUntil = 0;
         state.lavaUntil = 0;
         state.followUntil = 0;
+        state.songUntil = 0;
+        state.musicUntil = 0;
+        state.bindUntil = 0;
         state.thrown = false;
         state.skillDraw = false;
         state.primaryQueued = false;
@@ -292,7 +332,17 @@ public class WeaponSkills {
         state.stampedeUntil = state.hunterUntil = state.sagittariusUntil = 0;
         state.quickUntil = 0;
         state.sphereUntil = state.bulletUntil = 0;
+        state.cureUntil = state.cureGuardUntil = state.overUntil = state.drawUntil = 0;
+        state.anchor = null;
+        state.zoneUntil = state.triggerUntil = state.countUntil = state.readyUntil = 0;
         state.sphere = null;
+        // アンプは上で消えている。倒れるとヒートゲージもなくなる
+        state.amp = null;
+        state.ampUntil = 0;
+        state.heat = 0;
+        state.spiritUntil = 0;
+        state.audioUntil = state.songUntil = 0;
+        state.bindUntil = state.chargeHeatUntil = 0;
         state.crystals.clear();
         state.mines.clear();
         state.sunUntil = state.sunFollowUntil = 0;

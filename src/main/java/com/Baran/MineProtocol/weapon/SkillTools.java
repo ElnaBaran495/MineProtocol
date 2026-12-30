@@ -94,7 +94,8 @@ public class SkillTools {
         WeaponStates.State state = WeaponStates.get(player);
         // イグニッションで強くなっているスキルなら、その分も掛ける
         double ignite = state.kind == WeaponKind.AXE && state.igniteSkill == skill ? state.igniteMult : 1.0D;
-        return base * ignite * (1.0D + WeaponData.skillBonus(gear(player), skill, true));
+        double boost = state.kind == WeaponKind.HAMMER || state.kind == WeaponKind.SPEAR ? state.boost(state.kind)[skill] : 1.0D;
+        return base * ignite * boost * (1.0D + WeaponData.skillBonus(gear(player), skill, true));
     }
 
     public static void cooldown(ServerPlayer player, int skill, int ticks) {
@@ -220,17 +221,39 @@ public class SkillTools {
         fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.BOTH_HANDS, player.position(), 0.0F, 0, 0));
     }
 
-    // エリアの色（スキルアイコンの色と同じ）
-    public static final int ATTACK = 0xFF4040, BUFF = 0xB060FF, HEAL = 0x40A0FF;
-
-    // エリアの範囲を、まわりの全員に光る円で見せる。ticks はエリアが残る時間
-    public static void area(ServerPlayer player, Vec3 center, double radius, int color, int ticks) {
-        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AREA, center, (float) radius, color, ticks));
+    // ハンマー：叩きつける動きと、玉を撃つ動き。普通の swing なら横振りになる
+    public static void slam(ServerPlayer player) {
+        swing(player);
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.HAMMER, player.position(), 0.0F, 0, 1));
     }
 
-    // 自分と一緒に動く円
-    public static void aura(ServerPlayer player, double radius, int color, int ticks) {
-        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AURA, player.position(), (float) radius, color, ticks));
+    public static void shoot(ServerPlayer player) {
+        swing(player);
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.HAMMER, player.position(), 0.0F, 0, 2));
+    }
+
+    // ハンマーの頭が飛んでいるかを、見た目のために伝える
+    public static void headOut(ServerPlayer player, boolean out) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.HEAD, player.position(), 0.0F, 0, out ? 1 : 0));
+    }
+
+    // ギター：ネックを握って殴る。ticks の間、その持ち方のままにする
+    public static void smash(ServerPlayer player, int ticks) {
+        swing(player);
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.SMASH, player.position(), 0.0F, 0, ticks));
+    }
+
+    // ギター：構えたまま弾く
+    public static void strum(ServerPlayer player) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.STRUM, player.position(), 0.0F, 0, 0));
+    }
+
+    // エリアの色（スキルアイコンの色と同じ）。攻撃のエリアは、見づらくなるので円を出さない
+    public static final int BUFF = 0xB060FF, HEAL = 0x40A0FF;
+
+    // バフと回復のエリアの範囲を、まわりの全員に光る円で見せる。ticks はエリアが残る時間
+    public static void area(ServerPlayer player, Vec3 center, double radius, int color, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AREA, center, (float) radius, color, ticks));
     }
 
     public static void clearAreas(ServerPlayer player) {
@@ -287,6 +310,11 @@ public class SkillTools {
 
     // アイテムやブロックの見た目だけを置く。途中でゲームを閉じても残らないように印を付ける（WeaponEvents で消す）
     public static Entity display(ServerPlayer player, ItemStack stack, Vec3 pos, float width, float height) {
+        return display(player, stack, pos, width, height, 0.0F);
+    }
+
+    // yaw は正面の向き
+    public static Entity display(ServerPlayer player, ItemStack stack, Vec3 pos, float width, float height, float yaw) {
         Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, player.level());
         CompoundTag tag = new CompoundTag();
         tag.put("item", stack.save(new CompoundTag()));
@@ -298,6 +326,7 @@ public class SkillTools {
         tag.put("transformation", shape);
         entity.load(tag);
         entity.setPos(pos);
+        entity.setYRot(yaw);
         entity.addTag(FX_TAG);
         player.level().addFreshEntity(entity);
         return entity;

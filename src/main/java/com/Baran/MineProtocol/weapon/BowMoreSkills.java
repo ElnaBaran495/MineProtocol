@@ -105,8 +105,9 @@ public class BowMoreSkills {
         return skill == REFRESH && branch != 1 ? REFRESH_RADIUS[grade - 1] : 0.0D;
     }
 
-    public static int color(int skill) {
-        return skill == HEALING || skill == REFRESH ? 0x40A0FF : 0xFF4040;
+    // 引いている間に、予測円を出すスキルか（回復のエリアだけ）
+    public static boolean aims(int skill) {
+        return skill == HEALING || skill == REFRESH;
     }
 
     // ---------- 放つ ----------
@@ -224,7 +225,6 @@ public class BowMoreSkills {
         boolean slow = beta(player, GROUND);
         cooldown(player, GROUND, slow ? GROUND_FAST_COOLDOWN : GROUND_COOLDOWN);
         int hits = alpha(player, GROUND) ? GROUND_LONG : GROUND_HITS;
-        area(player, center, radius, ATTACK, 8 + hits * 10);
         BlockParticle rock = new BlockParticle(player);
         for (int i = 0; i < hits; i++) {
             int n = i;
@@ -258,7 +258,6 @@ public class BowMoreSkills {
         cooldown(player, DUST, DUST_COOLDOWN);
         boolean slow = beta(player, DUST);
         int seconds = at(player, DUST, DUST_SECONDS) + (slow ? 3 : 0);
-        area(player, center, radius, ATTACK, 6 + seconds * 20);
         for (int i = 0; i < seconds; i++) {
             lasting(player, 6 + i * 20, () -> {
                 List<LivingEntity> targets = around(player, center, radius);
@@ -344,7 +343,6 @@ public class BowMoreSkills {
         if (grade(player, HYPNO) >= 4) shot.onEnd(p -> {
             // G4：当たった場所のまわりの敵も眠る
             around(player, p, HYPNO_AREA).forEach(e -> sleep(player, e));
-            area(player, p, HYPNO_AREA, ATTACK, 14);
             ring(player, ParticleTypes.WITCH, p, HYPNO_AREA, 0.2D);
             disc(player, ParticleTypes.WITCH, p, HYPNO_AREA, 30, 0.05D);
         });

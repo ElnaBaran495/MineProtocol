@@ -181,7 +181,6 @@ public class StaffMoreSkills {
         Vec3 look = player.getLookAngle();
         state.shots.add(new WeaponShot(player.getEyePosition().add(0, -0.25D, 0).add(look.scale(0.8D)), look.scale(1.5D), 26.0D).radius(0.4D + level * 0.15D).particle(ParticleTypes.FLAME).onEnd(p -> {
             boolean linger = beta(player, FIRE);
-            area(player, p, radius, ATTACK, linger ? FIRE_LINGER_HITS * 4 + 4 : 10);
             // β：弱くなるかわりに、その場で5回当たる
             for (int i = 0; i < (linger ? FIRE_LINGER_HITS : 1); i++) {
                 lasting(player, i * 4, () -> blast(player, p, radius, linger ? power * FIRE_LINGER : power, "fire_blast"));
@@ -208,7 +207,6 @@ public class StaffMoreSkills {
         double radius = GRENADE_RADIUS + (alpha(player, GRENADE) ? GRENADE_WIDER : 0.0D);
         Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.25D, 0).add(look.scale(0.8D));
         state.shots.add(new WeaponShot(from, look.scale(0.75D), 18.0D).radius(0.5D).particle(ParticleTypes.FLAME).display(display(player, new ItemStack(Items.MAGMA_BLOCK), from, 0.5F, 0.5F)).onEnd(p -> {
-            area(player, p, radius, ATTACK, 12);
             List<LivingEntity> targets = blast(player, p, radius, power, "flame_grenade");
             if (beta(player, GRENADE)) launch(player, targets, 0.55D);
         }));
@@ -263,7 +261,6 @@ public class StaffMoreSkills {
     private static void shard(ServerPlayer player) {
         double radius = at(player, SHARD, SHARD_RADIUS);
         int grade = grade(player, SHARD);
-        area(player, player.position(), radius, ATTACK, 12);
         List<LivingEntity> targets = around(player, player.position(), radius);
         hitAll(player, targets, power(player, SHARD, SHARD_POWER), "ice_shard");
         for (LivingEntity e : targets) {
@@ -391,7 +388,6 @@ public class StaffMoreSkills {
         WeaponStates.State state = WeaponStates.get(player);
         swing(player);
         ring(player, ParticleTypes.ENCHANTED_HIT, center, radius, 0.15D);
-        area(player, center, radius, ATTACK, 20);
         sound(player, center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 0.6F);
         lasting(player, 8, () -> {
             List<LivingEntity> targets = around(player, center, radius);

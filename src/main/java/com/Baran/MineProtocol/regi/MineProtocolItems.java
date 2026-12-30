@@ -53,6 +53,9 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> DRAGON_SHOVEL = ITEMS.register("dragon_shovel", () -> WeaponDefs.create(WeaponKind.HAMMER, WeaponSeries.DRAGON_NAIL));
     public static final RegistryObject<Item> DRAGON_HOE = ITEMS.register("dragon_hoe", () -> WeaponDefs.create(WeaponKind.SPEAR, WeaponSeries.DRAGON_NAIL));
     public static final RegistryObject<Item> DRAGON_BOW = ITEMS.register("dragon_bow", () -> WeaponDefs.create(WeaponKind.BOW, WeaponSeries.DRAGON_NAIL));
+    public static final RegistryObject<Item> DRAGON_GUITAR = ITEMS.register("guitar_dragon_nail", () -> WeaponDefs.create(WeaponKind.GUITAR, WeaponSeries.DRAGON_NAIL));
+    // 地面に置くアンプ。見た目だけに使い、手に入れることはできない
+    public static final RegistryObject<Item> GUITAR_AMP = ITEMS.register("guitar_amp", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<ArmorItem> KAIHUKU_HELMET = ITEMS.register("kaihuku_helmet", ArmorKaihukuHelmet::new);
     public static final RegistryObject<ArmorItem> KAIHUKU_CHESTPLATE = ITEMS.register("kaihuku_chestplate", ArmorKaihukuChestPlate::new);
     public static final RegistryObject<ArmorItem> KAIHUKU_LEGGINGS = ITEMS.register("kaihuku_leggings", ArmorKaihukuLeggings::new);

@@ -5,6 +5,7 @@ import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.WeaponActionPacket;
 import com.Baran.MineProtocol.weapon.BowMoreSkills;
+import com.Baran.MineProtocol.weapon.GuitarSkills;
 import com.Baran.MineProtocol.weapon.SwordWeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponKind;
@@ -36,6 +37,9 @@ public class WeaponClientEvents {
     private static int drawSkill = -1, drawTicks;
     // ハンマーを次に振れるまでの時間
     private static int hammerWait;
+    // ギター：左クリックを押し続けている時間
+    private static final int STRUM_WAIT = 10;
+    private static int strumTicks;
     // 振った音と、斧の左右の振り
     private static int swingDelay;
     private static boolean swung, leftSwing;
@@ -94,10 +98,12 @@ public class WeaponClientEvents {
     }
 
     // 弓：左クリックを押している間は引き、離すと撃つ。バニラは右クリックを離すと矢を放つので、その間だけ右クリックを押していることにする
-    // 杖：左クリック1回で1発
+    // 杖とギター：左クリック1回で1発。ギターは、長押しの合図も送る
     private static void ranged(Minecraft mc) {
         WeaponKind kind = kind(mc.player);
         boolean usable = mc.screen == null && !mc.player.isSpectator();
+        strumTicks = usable && kind == WeaponKind.GUITAR && mc.options.keyAttack.isDown() && !mc.player.isUsingItem() ? strumTicks + 1 : 0;
+        if (strumTicks >= STRUM_WAIT && (strumTicks - STRUM_WAIT) % GuitarSkills.STRUM_GAP == 0) send(WeaponActionPacket.Action.HOLD, 0);
         if (drawSkill >= 0) {
             drawTicks++;
             boolean pressed = drawSkill == RIGHT ? physical(mc, mc.options.keyUse) : held[drawSkill];
@@ -124,7 +130,7 @@ public class WeaponClientEvents {
             mc.player.startUsingItem(InteractionHand.MAIN_HAND);
             mc.options.keyUse.setDown(true);
             drawing = true;
-        } else if (usable && kind == WeaponKind.STAFF && !mc.player.isUsingItem()) {
+        } else if (usable && (kind == WeaponKind.STAFF || kind == WeaponKind.GUITAR) && !mc.player.isUsingItem()) {
             while (mc.options.keyAttack.consumeClick()) send(WeaponActionPacket.Action.PRIMARY, 0);
         }
     }
@@ -184,7 +190,7 @@ public class WeaponClientEvents {
         }
         if (!event.isAttack()) return;
         if (kind.ranged()) {
-            // 弓と杖では、殴る動きを出さない
+            // 弓・杖・ギターでは、バニラの殴る動きを出さない
             event.setCanceled(true);
             event.setSwingHand(false);
             return;

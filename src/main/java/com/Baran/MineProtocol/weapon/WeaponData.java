@@ -65,7 +65,9 @@ public class WeaponData {
 
     // スキル系のプラグの値（強撃なら威力、短縮ならクールタイムの割合）
     public static double skillBonus(ItemStack stack, int skill, boolean power) {
-        return plugs(stack).stream().filter(p -> p.type().skill == skill && p.type().power == power)
+        // 全部に効くプラグ：強撃は攻撃スキル全部、短縮は補助スキル全部
+        boolean all = power || stack.getItem() instanceof WeaponItem w && w.kind().support(skill);
+        return plugs(stack).stream().filter(p -> p.type().power == power && (p.type().skill == skill || all && p.type().skill == PlugType.ALL))
                 .mapToDouble(p -> p.type().skillValue(p.grade())).sum();
     }
 

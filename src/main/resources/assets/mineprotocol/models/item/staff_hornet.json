@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/staff_hornet"
-  }
-}
+{"parent": "mineprotocol:item/staff_solid", "textures": {"layer0": "mineprotocol:item/staff_hornet"}}

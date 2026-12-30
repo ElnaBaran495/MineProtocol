@@ -289,7 +289,6 @@ public class BowSkills {
         swing(player);
         sound(player, SoundEvents.CROSSBOW_SHOOT, 1.2F);
         double radius = areaRadius(1, grade(player, 1), branch(player, 1)), more = beta(player, 1) ? SHOWER_NARROW_POWER : 1.0D;
-        area(player, center, radius, ATTACK, 8 + at(player, 1, SHOWER_HITS) * 10);
         for (int i = 0; i < at(player, 1, SHOWER_HITS); i++) {
             lasting(player, 8 + i * 10, () -> {
                 hitAll(player, around(player, center, radius), power(player, 1, at(player, 1, SHOWER_POWER) * more), "lethal_shower");

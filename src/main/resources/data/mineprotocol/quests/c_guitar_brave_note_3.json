@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 10,
+  "title": "勇気の旋律・上級",
+  "flavor": "この町の応援歌にしてもいいですか？",
+  "order": 1177,
+  "requires": [
+    "mineprotocol:c_guitar_brave_note_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:brave_note",
+      "count": 25,
+      "text": "ブレイブノートを25回使う"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 100,
+      "text": "ギターで敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_brave_note",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

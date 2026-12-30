@@ -3,6 +3,7 @@ package com.Baran.MineProtocol.client.weapon;
 import com.Baran.MineProtocol.client.ModKeyBindings;
 import com.Baran.MineProtocol.client.QuestUi;
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.weapon.GuitarSkills;
 import com.Baran.MineProtocol.weapon.WeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.Baran.MineProtocol.weapon.WeaponStates;
@@ -53,6 +54,12 @@ public class WeaponHud {
             }
             case HAMMER -> drawMarks(g, left, barY, Math.max(WeaponStates.MAX_CARTRIDGE, (int) gauge), (int) gauge, 5, 0xFFFFC24A);
             case SPEAR -> drawMarks(g, left, barY, 3, (int) gauge, 12, 0xFF7FE8FF);
+            case GUITAR -> {
+                // ハイスピリットの間は、残り時間を金色で出す。満タンのときは点滅する
+                boolean spirit = gauge > GuitarSkills.MAX_HEAT, full = gauge == GuitarSkills.MAX_HEAT;
+                QuestUi.drawBar(g, left, barY, BAR_W, 4, (spirit ? gauge - 100.0F : gauge) / 100.0F,
+                        spirit ? 0xFFFFD34D : full && mc.player.tickCount / 5 % 2 == 0 ? 0xFFFFF0B0 : full ? 0xFFFF5030 : 0xFFFF7FA8);
+            }
         }
         gui.leftHeight += 8;
     }

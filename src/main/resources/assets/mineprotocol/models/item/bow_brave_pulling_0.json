@@ -1,6 +1,1 @@
-{
-  "parent": "mineprotocol:item/bow_brave",
-  "textures": {
-    "layer0": "mineprotocol:item/bow_brave_pulling_0"
-  }
-}
+{"parent": "mineprotocol:item/bow_solid_pulling_0", "textures": {"layer0": "mineprotocol:item/bow_brave_pulling_0"}}

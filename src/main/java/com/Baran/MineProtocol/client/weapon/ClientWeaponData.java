@@ -91,7 +91,7 @@ public class ClientWeaponData {
         grades = Map.of();
     }
 
-    // 今持っている武器のゲージ（剣は盾、斧はコンボ、弓は回復、杖はEP、ハンマーはカートリッジ、槍は刻印）
+    // 今持っている武器のゲージ（剣は盾、斧はコンボ、弓は回復、杖はEP、ハンマーはカートリッジ、槍は刻印、ギターはヒート。ハイスピリットの間は100〜200）
     public static float gauge() {
         return gauge;
     }

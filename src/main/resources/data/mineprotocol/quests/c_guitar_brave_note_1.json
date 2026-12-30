@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 4,
+  "title": "勇気の旋律・初級",
+  "flavor": "音に合わせて、もう一度。そう、その調子です。",
+  "order": 1169,
+  "requires": [
+    "mineprotocol:c_guitar_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:brave_note",
+      "count": 3,
+      "text": "ブレイブノートを3回使う"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_brave_note",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.weapon;
 
+import com.Baran.MineProtocol.client.weapon.WeaponPoses;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.HashMultimap;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,11 +14,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.ForgeMod;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
-// 斧・弓・杖・ハンマー・槍。右クリックの動きは武器種ごとに分かれる（中身は ○○Skills）
+// 斧・弓・杖・ハンマー・槍・ギター。右クリックの動きは武器種ごとに分かれる（中身は ○○Skills）
 public class ActionWeaponItem extends WeaponItem {
 
     private static final UUID REACH = UUID.fromString("0b6c1f0e-52f4-4d5a-8f0b-6a1c1b9d7e21");
@@ -35,6 +38,11 @@ public class ActionWeaponItem extends WeaponItem {
         Multimap<Attribute, AttributeModifier> copy = HashMultimap.create(map);
         copy.put(ForgeMod.ENTITY_REACH.get(), new AttributeModifier(REACH, "Spear reach", 1.0D, AttributeModifier.Operation.ADDITION));
         return copy;
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(WeaponPoses.EXTENSIONS);
     }
 
     @Override
@@ -73,6 +81,10 @@ public class ActionWeaponItem extends WeaponItem {
                 player.startUsingItem(hand);
             }
             case HAMMER -> player.startUsingItem(hand);
+            case GUITAR -> {
+                if (server != null && !state.ready(WeaponKind.GUITAR, 4, SkillTools.now(server))) return InteractionResultHolder.fail(stack);
+                player.startUsingItem(hand);
+            }
             default -> {
             }
         }
@@ -95,5 +107,6 @@ public class ActionWeaponItem extends WeaponItem {
             else BowSkills.shoot(player, USE_TIME - left);
         }
         if (kind() == WeaponKind.HAMMER) HammerSkills.released(player, WeaponStates.get(player), USE_TIME - left);
+        if (kind() == WeaponKind.GUITAR && WeaponStates.get(player).kind == WeaponKind.GUITAR) GuitarSkills.place(player, WeaponStates.get(player), USE_TIME - left);
     }
 }

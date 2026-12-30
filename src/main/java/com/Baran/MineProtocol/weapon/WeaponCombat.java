@@ -163,7 +163,9 @@ public class WeaponCombat {
 
     public static float sheltered(DamageSource source, LivingEntity target, float amount) {
         CompoundTag data = target.getPersistentData();
-        if (data.getLong(SHELTER) <= target.level().getGameTime() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        if (data.getLong(GUARD) > target.level().getGameTime()) amount *= 1.0F - data.getFloat(GUARD_RATE);
+        if (data.getLong(SHELTER) <= target.level().getGameTime()) return amount;
         amount *= 1.0F - data.getFloat(SHELTER_RATE);
         boolean element = source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypeTags.IS_EXPLOSION);
         return data.getInt(SHELTER_KIND) == 1 && element ? amount * 0.7F : amount;
@@ -175,6 +177,72 @@ public class WeaponCombat {
 
     public static void dull(LivingEntity target, int ticks) {
         target.getPersistentData().putLong(DULL, target.level().getGameTime() + ticks);
+    }
+
+    // 与えるダメージが上がる効果を付ける。もっと強い効果が残っていれば、そのままにする。song はギターの演奏（表示を分けるため）
+    public static final String SONG = "MineProtocolSong";
+
+    public static void attackUp(LivingEntity target, long until, float rate, boolean song) {
+        CompoundTag data = target.getPersistentData();
+        if (data.getLong(ATTACK_UP) > target.level().getGameTime() && rate(target, ATTACK_UP_RATE) - 1.0F > rate + 0.001F) return;
+        data.putLong(ATTACK_UP, until);
+        data.putFloat(ATTACK_UP_RATE, rate);
+        data.putLong(SONG, song ? until : 0);
+    }
+
+    // ---------- ギターの演奏で、味方に付く効果 ----------
+
+    private static final String GUARD = "MineProtocolGuard", GUARD_RATE = "MineProtocolGuardRate", HEAL_UP = "MineProtocolHealUp", HEAL_UP_RATE = "MineProtocolHealUpRate",
+            DRAIN = "MineProtocolDrain", ARMOR = "MineProtocolArmor", MARK = "MineProtocolBuff_";
+
+    // もっと強い効果が残っていれば、そのままにする
+    private static void strong(LivingEntity target, String key, String rateKey, long until, float rate) {
+        CompoundTag data = target.getPersistentData();
+        if (data.getLong(key) > target.level().getGameTime() && data.getFloat(rateKey) > rate + 0.001F) return;
+        data.putLong(key, until);
+        data.putFloat(rateKey, rate);
+    }
+
+    // 受けるダメージが減る
+    public static void guard(LivingEntity target, long until, float rate) {
+        strong(target, GUARD, GUARD_RATE, until, rate);
+    }
+
+    // 受ける回復が増える
+    public static void healUp(LivingEntity target, long until, float rate) {
+        strong(target, HEAL_UP, HEAL_UP_RATE, until, rate);
+    }
+
+    public static float healRate(LivingEntity target) {
+        CompoundTag data = target.getPersistentData();
+        return data.getLong(HEAL_UP) > target.level().getGameTime() ? 1.0F + data.getFloat(HEAL_UP_RATE) : 1.0F;
+    }
+
+    // 与えたダメージの一部を回復する
+    public static void drain(LivingEntity target, long until) {
+        target.getPersistentData().putLong(DRAIN, until);
+    }
+
+    public static boolean drains(LivingEntity target) {
+        return target.getPersistentData().getLong(DRAIN) > target.level().getGameTime();
+    }
+
+    // スーパーアーマー（押されない）
+    public static void armor(LivingEntity target, long until) {
+        target.getPersistentData().putLong(ARMOR, until);
+    }
+
+    public static boolean armored(LivingEntity target) {
+        return target.getPersistentData().getLong(ARMOR) > target.level().getGameTime();
+    }
+
+    // 残り時間を、画面のアイコンで見せるための記録
+    public static void mark(LivingEntity target, String skill, long until) {
+        target.getPersistentData().putLong(MARK + skill, until);
+    }
+
+    public static long marked(LivingEntity target, String skill) {
+        return target.getPersistentData().getLong(MARK + skill);
     }
 
     // 武器で受けるダメージ+10%

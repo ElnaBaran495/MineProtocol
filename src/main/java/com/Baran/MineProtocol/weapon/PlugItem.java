@@ -64,9 +64,10 @@ public class PlugItem extends Item {
             tooltip.add(PlugType.describe(stat, grade(stack)).copy().withStyle(stat.value(grade(stack)) < 0 ? ChatFormatting.RED : ChatFormatting.BLUE));
         }
         if (type.group == PlugType.Group.SKILL) {
+            boolean all = type.skill == PlugType.ALL;
             tooltip.add(Component.translatable("weapon.mineprotocol.plug." + (type.power ? "power" : "cooldown"),
-                    Component.translatable("skill.mineprotocol." + type.id), Math.round(type.skillValue(grade(stack)) * 100)).withStyle(ChatFormatting.BLUE));
-            tooltip.add(Component.translatable("weapon.mineprotocol.plug.only", Component.translatable("weapon.mineprotocol.kind." + type.kind.id)).withStyle(ChatFormatting.GRAY));
+                    Component.translatable(all ? "weapon.mineprotocol.plug." + type.id : "skill.mineprotocol." + type.id), Math.round(type.skillValue(grade(stack)) * 100)).withStyle(ChatFormatting.BLUE));
+            tooltip.add((all ? Component.translatable("weapon.mineprotocol.plug.any") : Component.translatable("weapon.mineprotocol.plug.only", Component.translatable("weapon.mineprotocol.kind." + type.kind.id))).withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("weapon.mineprotocol.plug.cost", type.cost(grade(stack))).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("weapon.mineprotocol.plug.hint").withStyle(ChatFormatting.DARK_GRAY));

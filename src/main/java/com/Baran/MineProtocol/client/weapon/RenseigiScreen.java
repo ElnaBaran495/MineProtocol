@@ -136,7 +136,7 @@ public class RenseigiScreen extends Screen {
     // ---------- 武器を作る ----------
 
     private int kindX(WeaponKind k) {
-        return left + 16 + TAB_W * 3 + k.ordinal() * 22;
+        return left + 16 + TAB_W * 3 + k.ordinal() * 21;
     }
 
     private ItemStack renderCraft(GuiGraphics g, int mouseX, int mouseY) {

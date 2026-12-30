@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/doragon_edge"
-  }
-}
+{"parent": "mineprotocol:item/sword_solid", "textures": {"layer0": "mineprotocol:item/doragon_edge"}}

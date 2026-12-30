@@ -32,8 +32,10 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
@@ -220,15 +222,31 @@ public class WeaponEvents {
             event.setAmount(event.getAmount() * (weapon(player) == null ? 1.0F : AxeSkills.comboMult(player, state)) * (now < state.warCryUntil ? AxeSkills.cryGuard(player) : 1.0F) * (now < state.tornadoUntil ? AxeSkills.TORNADO_GUARD : 1.0F));
         }
         if (now < state.softUntil) event.setAmount(event.getAmount() * state.softRate);
+        if (now < state.cureGuardUntil && now < state.cureUntil) event.setAmount(event.getAmount() * HammerMoreSkills.CURE_GUARD);
+        if (now < state.drawUntil) event.setAmount(event.getAmount() * HammerMoreSkills.DRAW_GUARD);
         if (now < state.toughUntil) event.setAmount(event.getAmount() * HammerSkills.TOUGH_GUARD);
         if (now < state.glitterUntil) event.setAmount(event.getAmount() * UltSkills.GLITTER_GUARD);
         if (state.kind == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
     }
 
+    // メディカルコード：受ける回復が増える
+    @SubscribeEvent
+    public static void onHeal(LivingHealEvent event) {
+        if (!event.getEntity().level().isClientSide) event.setAmount(event.getAmount() * WeaponCombat.healRate(event.getEntity()));
+    }
+
+    // ハルシオンノートβ：与えたダメージの一部を回復する
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent event) {
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != event.getEntity() && !attacker.level().isClientSide && WeaponCombat.drains(attacker)) {
+            attacker.heal(Math.min(event.getAmount(), event.getEntity().getHealth()) * GuitarMoreSkills.DRAIN);
+        }
+    }
+
     // 何回も当てるスキルでは敵を押さない。スーパーアーマーの間は自分が押されない
     @SubscribeEvent
     public static void onKnockBack(LivingKnockBackEvent event) {
-        if (WeaponCombat.noKnockback) event.setCanceled(true);
+        if (WeaponCombat.noKnockback || WeaponCombat.armored(event.getEntity())) event.setCanceled(true);
         if (event.getEntity() instanceof ServerPlayer player && player.level().getGameTime() < WeaponStates.get(player).armorUntil) event.setCanceled(true);
     }
 

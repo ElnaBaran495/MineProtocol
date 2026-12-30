@@ -11,8 +11,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.Baran.MineProtocol.weapon.SkillTools.*;
@@ -88,6 +90,11 @@ public class SpearSkills {
         addMark(player, target);
     }
 
+    // 刻印を count 個にする（もう多く付いていれば、そのまま）。レゾナンススピアで使う
+    static void giveMarks(LivingEntity target, int count, int ticks) {
+        if (target.isAlive()) MARKS.put(target.getUUID(), new Mark(Math.min(MAX_MARKS, Math.max(count, marks(target))), target.level().getGameTime() + ticks));
+    }
+
     // 刻印を最大まで付ける
     static void fillMarks(ServerPlayer player, LivingEntity target) {
         for (int i = 0; i < MAX_MARKS; i++) addMark(player, target);
@@ -120,7 +127,7 @@ public class SpearSkills {
         if (count == 0) return;
         MARKS.remove(target.getUUID());
         Vec3 center = target.position();
-        hitAll(player, around(player, center, 2.6D), EXPLODE_POWER[count - 1], null);
+        hitAll(player, around(player, center, 2.6D), EXPLODE_POWER[count - 1] * SpearMoreSkills.exploded(player, WeaponStates.get(player), target, count), null);
         burst(player, ParticleTypes.EXPLOSION, center.add(0, target.getBbHeight() / 2, 0), 1 + count, 0.5D, 0.0D);
         ring(player, ParticleTypes.END_ROD, center, 2.2D, 0.8D);
         sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.8F, 1.7F - count * 0.2F);
@@ -139,7 +146,8 @@ public class SpearSkills {
         if (held) return;
         if (player.onGround()) {
             if (!state.ready(WeaponKind.SPEAR, 4, now)) return;
-            state.setCooldown(WeaponKind.SPEAR, 4, now + LEAP_COOLDOWN);
+            // ハンティングゾーンの間は、続けて跳べる
+            state.setCooldown(WeaponKind.SPEAR, 4, now + (SpearMoreSkills.zone(player, state) ? 5 : LEAP_COOLDOWN));
             escape(player);
         } else if (state.link != null && now < state.linkUntil) {
             dive(player, state);
@@ -157,7 +165,9 @@ public class SpearSkills {
 
     // エスケープリープ：蹴りながら真上に跳ぶ。後ろに動いていれば後ろに跳ぶ
     private static void escape(ServerPlayer player) {
-        hitAll(player, front(player, 3.0D, 0.2D), LEAP_POWER, null);
+        List<LivingEntity> kicked = front(player, 3.0D, 0.2D);
+        hitAll(player, kicked, LEAP_POWER, null);
+        if (SpearMoreSkills.zone(player, WeaponStates.get(player))) kicked.forEach(e -> addMark(player, e));
         Vec3 back = forward(player) < -0.03D ? WeaponCombat.flatLook(player).scale(-0.9D) : Vec3.ZERO;
         leap(player, back.add(0, back == Vec3.ZERO ? 0.95D : 0.6D, 0), 0, () -> {
         });
@@ -168,24 +178,32 @@ public class SpearSkills {
 
     // リープショット：空中から槍を投げる
     private static void leapShot(ServerPlayer player, WeaponStates.State state) {
-        Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(look.scale(0.6D));
         // 少しの間ふわっと止まって、狙いやすくする
         push(player, new Vec3(0, 0.25D, 0));
         state.noFallUntil = Math.max(state.noFallUntil, now(player) + 60);
         int grade = base(player, 1);
         double wider = grade >= 2 ? THROW_WIDER : 0.0D;
-        state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D + wider * 0.5D).particle(ParticleTypes.CRIT)
+        boolean zone = SpearMoreSkills.zone(player, state);
+        int count = SpearMoreSkills.throwCount(player, state);
+        state.spearSkill = -1;
+        // 何本投げても、同じ敵に当たるのは1回だけ
+        Set<Integer> done = new HashSet<>();
+        for (int i = 0; i < count; i++) {
+            Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - (count - 1) / 2) * 16.0F), from = player.getEyePosition().add(look.scale(0.6D));
+            state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D + wider * 0.5D).particle(zone ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT)
                 .display(display(player, player.getMainHandItem().copyWithCount(1), from, 1.2F, 1.2F)).onEnd(p -> {
-                    List<LivingEntity> targets = around(player, p, 2.4D + wider);
+                    List<LivingEntity> targets = around(player, p, 2.4D + wider).stream().filter(e -> done.add(e.getId())).toList();
                     hitAll(player, targets, grade >= 3 ? THROW_POWER_G3 : THROW_POWER, null);
                     if (wider > 0) ring(player, ParticleTypes.CRIT, p, 2.0D + wider, 0.2D);
                     if (!targets.isEmpty()) {
                         state.link = targets.stream().min((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p))).get();
                         state.linkUntil = now(player) + 40;
                     }
+                    if (zone && !targets.isEmpty()) SpearMoreSkills.zoneWave(player, p, targets);
                     burst(player, ParticleTypes.EXPLOSION, p, 2, 0.4D, 0.0D);
                     sound(player, p, SoundEvents.TRIDENT_HIT_GROUND, 1.0F, 0.9F);
                 }));
+        }
         swing(player);
         sound(player, SoundEvents.TRIDENT_THROW, 1.0F);
     }
@@ -210,7 +228,7 @@ public class SpearSkills {
         return WeaponCombat.targetsInFront(player, range, angle);
     }
 
-    private static void thrust(ServerPlayer player, double range, float pitch) {
+    static void thrust(ServerPlayer player, double range, float pitch) {
         Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.4D, 0);
         for (double d = 1.0D; d <= range; d += 0.5D) {
             Vec3 p = from.add(look.scale(d));
@@ -282,7 +300,6 @@ public class SpearSkills {
             boolean wide = beta(player, 2);
             double radius = at(player, 2, PILE_RADIUS) + (wide ? PILE_WIDER : 0.0D);
             List<LivingEntity> targets = around(player, player.position(), radius);
-            area(player, player.position(), radius, ATTACK, 12);
             hitAll(player, targets, power(player, 2, PILE_POWER), "grand_pile");
             // α：真ん中の敵にはもう1回当たる
             if (alpha(player, 2)) hitAll(player, around(player, player.position(), PILE_CORE_RADIUS), power(player, 2, PILE_CORE_POWER), null);

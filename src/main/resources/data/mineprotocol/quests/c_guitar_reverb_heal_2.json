@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "癒やしの残響・中級",
+  "flavor": "あなたの音を聞くと、肩こりが軽くなります。",
+  "order": 1172,
+  "requires": [
+    "mineprotocol:c_guitar_reverb_heal_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:reverb_heal",
+      "count": 30,
+      "text": "リバーブヒールで30回回復する"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 40,
+      "text": "ギターで敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_reverb_heal",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

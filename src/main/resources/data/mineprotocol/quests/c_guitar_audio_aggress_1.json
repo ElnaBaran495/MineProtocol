@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "響く大音量・初級",
+  "flavor": "音は、押すだけでなく続けることも大切です。",
+  "order": 1167,
+  "requires": [
+    "mineprotocol:c_guitar_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:audio_aggress",
+      "count": 20,
+      "text": "オーディアグレスを敵に20回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_audio_aggress",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

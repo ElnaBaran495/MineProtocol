@@ -203,7 +203,6 @@ public class AxeMoreSkills {
     }
 
     private static void flames(ServerPlayer player, Vec3 center, double radius, double power, int hits) {
-        area(player, center, radius, ATTACK, hits * 4 + 6);
         for (int i = 0; i < hits; i++) {
             int n = i;
             lasting(player, i * 4, () -> {
@@ -234,7 +233,6 @@ public class AxeMoreSkills {
     }
 
     private static void slam(ServerPlayer player, Vec3 center, double radius, double power, String quest) {
-        area(player, center, radius, ATTACK, 12);
         hitAll(player, around(player, center, radius), power, quest);
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 2, 0.8D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, radius - 0.4D, 0.2D);
@@ -328,7 +326,6 @@ public class AxeMoreSkills {
         boolean narrow = beta(player, LAVA);
         double radius = full - (narrow ? 0.9D : 0.0D), power = power(player, LAVA, alpha(player, LAVA) ? LAVA_AREA_MORE : LAVA_AREA);
         int gap = narrow ? LAVA_FAST_GAP : LAVA_GAP, ticks = at(player, LAVA, LAVA_TICKS);
-        area(player, center, radius, ATTACK, ticks);
         for (int t = gap; t <= ticks; t += gap) {
             lasting(player, t, () -> {
                 List<LivingEntity> targets = around(player, center, radius);

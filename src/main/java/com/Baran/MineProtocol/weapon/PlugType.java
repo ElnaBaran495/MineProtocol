@@ -55,10 +55,21 @@ public enum PlugType {
     RAPID_SPEAR("rapid_spear", WeaponKind.SPEAR, 0, true),
     UPPER_DANCE("upper_dance", WeaponKind.SPEAR, 1, true),
     GRAND_PILE("grand_pile", WeaponKind.SPEAR, 2, true),
-    STAB_IMPACT("stab_impact", WeaponKind.SPEAR, 3, false);
+    STAB_IMPACT("stab_impact", WeaponKind.SPEAR, 3, false),
+    BREAKDOWN("breakdown", WeaponKind.GUITAR, 0, true),
+    AUDIO_AGGRESS("audio_aggress", WeaponKind.GUITAR, 1, true),
+    REVERB_HEAL("reverb_heal", WeaponKind.GUITAR, 2, false),
+    BRAVE_NOTE("brave_note", WeaponKind.GUITAR, 3, false),
+    // どの武器にも着けられ、スキル全部に効く（記念品交換所）。1つだけに効くものより弱い
+    ALL_POWER("all_power", null, PlugType.ALL, true),
+    ALL_SUPPORT("all_support", null, PlugType.ALL, false);
+
+    // スキル全部に効くプラグの、skill の値
+    public static final int ALL = -2;
 
     public static final int MAX_GRADE = 4;
     private static final double[] POWER = {0.15D, 0.20D, 0.45D}, COOLDOWN = {0.10D, 0.15D, 0.30D};
+    private static final double[] ALL_POWERS = {0.08D, 0.12D, 0.25D}, ALL_COOLDOWNS = {0.06D, 0.10D, 0.20D};
 
     public enum Group { SINGLE, COMPOSITE, SKILL }
 
@@ -74,7 +85,7 @@ public enum PlugType {
     public final List<Stat> stats;
     public final Group group;
     public final int maxGrade;
-    // スキル系だけが使う。kind は着けられる武器種、skill は 0〜3、power が true なら強撃、false なら短縮
+    // スキル系だけが使う。kind は着けられる武器種（null ならどれでも）、skill は 0〜3、power が true なら強撃、false なら短縮
     public final WeaponKind kind;
     public final int skill;
     public final boolean power;
@@ -94,7 +105,7 @@ public enum PlugType {
     PlugType(String id, WeaponKind kind, int skill, boolean power) {
         this.id = id;
         this.cost = 1;
-        this.color = power ? 0xE8483C : 0x35B7F0;
+        this.color = skill == ALL ? power ? 0xFF8A5C : 0x8FE0FF : power ? 0xE8483C : 0x35B7F0;
         this.stats = List.of();
         this.group = Group.SKILL;
         this.maxGrade = 3;
@@ -114,7 +125,7 @@ public enum PlugType {
 
     // スキル系の値。0.15 なら、強撃は威力+15%、短縮はクールタイム-15%
     public double skillValue(int grade) {
-        return group != Group.SKILL ? 0.0D : (power ? POWER : COOLDOWN)[Math.max(1, Math.min(grade, maxGrade)) - 1];
+        return group != Group.SKILL ? 0.0D : (skill == ALL ? power ? ALL_POWERS : ALL_COOLDOWNS : power ? POWER : COOLDOWN)[Math.max(1, Math.min(grade, maxGrade)) - 1];
     }
 
     private static Stat stat(Supplier<Attribute> attribute, boolean percent, double... values) {

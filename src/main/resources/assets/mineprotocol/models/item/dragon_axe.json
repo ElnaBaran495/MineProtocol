@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/dragon_axe"
-  }
-}
+{"parent": "mineprotocol:item/axe_solid", "textures": {"layer0": "mineprotocol:item/dragon_axe"}}

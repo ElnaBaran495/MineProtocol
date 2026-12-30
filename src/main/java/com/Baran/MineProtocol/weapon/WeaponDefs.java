@@ -52,6 +52,7 @@ public class WeaponDefs {
             case STAFF -> MineProtocolItems.DRAGON_PICKAXE;
             case HAMMER -> MineProtocolItems.DRAGON_SHOVEL;
             case SPEAR -> MineProtocolItems.DRAGON_HOE;
+            case GUITAR -> MineProtocolItems.DRAGON_GUITAR;
         };
     }
 }

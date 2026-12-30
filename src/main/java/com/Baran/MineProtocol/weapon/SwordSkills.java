@@ -241,7 +241,6 @@ public class SwordSkills {
         // β：斬った場所に光の刃が残る
         if (SkillTools.beta(player, 1)) {
             Vec3 center = player.position().add(WeaponCombat.flatLook(player).scale(2.4D));
-            SkillTools.area(player, center, 2.4D, SkillTools.ATTACK, CRESCENT_STAY_HITS * 8);
             for (int i = 1; i <= CRESCENT_STAY_HITS; i++) {
                 int n = i;
                 SkillTools.lasting(player, i * 8, () -> {

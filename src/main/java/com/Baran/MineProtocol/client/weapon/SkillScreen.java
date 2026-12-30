@@ -130,7 +130,7 @@ public class SkillScreen extends Screen {
     }
 
     private int kindX(WeaponKind k) {
-        return left + 8 + k.ordinal() * 24;
+        return left + 8 + k.ordinal() * 22;
     }
 
     @Override
@@ -139,11 +139,11 @@ public class SkillScreen extends Screen {
         QuestUi.drawPanel(g, font, left, top, PANEL_W, PANEL_H, title);
         for (WeaponKind k : WeaponKind.values()) {
             int x = kindX(k), y = top + 25;
-            g.fill(x, y, x + 22, y + 19, k == kind ? 0xF04A3A5E : 0xC0201A28);
-            g.fill(x, y + 18, x + 22, y + 19, k == kind ? QuestUi.GOLD : 0x60E6C36A);
-            g.renderItem(new ItemStack(WeaponDefs.weapon(k, series)), x + 3, y + 1);
+            g.fill(x, y, x + 20, y + 19, k == kind ? 0xF04A3A5E : 0xC0201A28);
+            g.fill(x, y + 18, x + 20, y + 19, k == kind ? QuestUi.GOLD : 0x60E6C36A);
+            g.renderItem(new ItemStack(WeaponDefs.weapon(k, series)), x + 2, y + 1);
         }
-        g.drawString(font, Component.translatable("weapon.mineprotocol.kind." + kind.id), kindX(WeaponKind.SPEAR) + 32, top + 31, QuestUi.GOLD, true);
+        g.drawString(font, Component.translatable("weapon.mineprotocol.kind." + kind.id), kindX(WeaponKind.GUITAR) + 24, top + 31, QuestUi.GOLD, true);
         QuestUi.drawTab(g, font, ultX(), top + 26, ULT_W, Component.translatable("skillinfo.mineprotocol.ult"), detail == ULT, false, 0xFFFFD34D);
         QuestUi.drawTab(g, font, setX(), top + 26, ULT_W, Component.translatable("skillset.mineprotocol.title"), detail == SET, false, 0xFF7FD8FF);
 
@@ -415,15 +415,18 @@ public class SkillScreen extends Screen {
         ItemStack held = minecraft.player.getMainHandItem();
         if (!(held.getItem() instanceof WeaponItem weapon) || weapon.kind() != kind) return;
         long power = Math.round(WeaponData.skillBonus(held, skill, true) * 100), cooldown = Math.round(WeaponData.skillBonus(held, skill, false) * 100);
+        // 補助スキルには威力がないので、短縮だけを出す
+        if (kind.support(skill)) power = 0;
         if (power <= 0 && cooldown <= 0) return;
-        Component text = Component.translatable(power > 0 ? "skillinfo.mineprotocol.plug_power" : "skillinfo.mineprotocol.plug_cooldown", power > 0 ? power : cooldown);
+        Component text = power > 0 ? Component.translatable("skillinfo.mineprotocol.plug_power", power) : Component.translatable("skillinfo.mineprotocol.plug_cooldown", cooldown);
+        if (power > 0 && cooldown > 0) text = text.copy().append(" ").append(Component.translatable("skillinfo.mineprotocol.plug_cooldown", cooldown));
         g.drawString(font, text, right - 6 - font.width(text), y, 0xFFFFD34D, false);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         for (WeaponKind k : WeaponKind.values()) {
-            if (mouseX >= kindX(k) && mouseX < kindX(k) + 22 && mouseY >= top + 25 && mouseY < top + 44) {
+            if (mouseX >= kindX(k) && mouseX < kindX(k) + 20 && mouseY >= top + 25 && mouseY < top + 44) {
                 // 開いていた追加スキルは、ほかの武器種にはない
                 if (kind != k && detail >= WeaponKind.EXTRA && detail < ULT) open(SET);
                 kind = k;

@@ -199,7 +199,7 @@ public class StaffSkills {
     }
 
     // ぎざぎざに折れ曲がる電撃を描く
-    private static void bolt(ServerPlayer player, Vec3 from, Vec3 to) {
+    static void bolt(ServerPlayer player, Vec3 from, Vec3 to) {
         double length = from.distanceTo(to);
         Vec3 last = from;
         var random = player.getRandom();
@@ -225,7 +225,6 @@ public class StaffSkills {
     private static void iceDrop(ServerPlayer player, Vec3 center, double power) {
         double radius = at(player, 2, ICICLE_RADIUS) + (beta(player, 2) ? ICICLE_WIDER : 0.0D);
         int slow = at(player, 2, ICICLE_SLOW);
-        area(player, center, radius, ATTACK, 16);
         sound(player, center, SoundEvents.GLASS_PLACE, 1.0F, 0.6F);
         ring(player, ParticleTypes.SNOWFLAKE, center, radius - 0.4D, 0.2D);
         // 天井が低いところでは、天井から落とす
@@ -246,7 +245,6 @@ public class StaffSkills {
         sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
         double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS) + (alpha(player, 3) ? BLIZZARD_WIDER : 0.0D);
         int count = at(player, 3, BLIZZARD_HITS) + (beta(player, 3) ? BLIZZARD_LONGER : 0);
-        area(player, center, radius, ATTACK, 4 + count * BLIZZARD_GAP);
         for (int i = 0; i < count; i++) {
             int n = i;
             lasting(player, 4 + i * BLIZZARD_GAP, () -> {

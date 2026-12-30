@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "壊れない一撃・初級",
+  "flavor": "ギターで殴るんですか？ 弾くものだと思っていました。",
+  "order": 1166,
+  "requires": [
+    "mineprotocol:c_guitar_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:breakdown",
+      "count": 15,
+      "text": "ブレイクダウンを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_breakdown",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    }
+  ]
+}

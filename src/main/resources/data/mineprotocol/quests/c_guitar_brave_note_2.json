@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 7,
+  "title": "勇気の旋律・中級",
+  "flavor": "一緒に戦う人の足取りが、変わりましたね。",
+  "order": 1173,
+  "requires": [
+    "mineprotocol:c_guitar_brave_note_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:brave_note",
+      "count": 10,
+      "text": "ブレイブノートを10回使う"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 40,
+      "text": "ギターで敵を40体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_brave_note",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    }
+  ]
+}

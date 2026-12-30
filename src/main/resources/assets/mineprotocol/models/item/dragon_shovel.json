@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/dragon_shovel"
-  }
-}
+{"parent": "mineprotocol:item/hammer_pose", "textures": {"layer0": "mineprotocol:item/dragon_shovel"}, "overrides": [{"predicate": {"mineprotocol:part": 0.5}, "model": "mineprotocol:item/dragon_shovel_body"}, {"predicate": {"mineprotocol:part": 1}, "model": "mineprotocol:item/dragon_shovel_ball"}]}

@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/hammer_stinger"
-  }
-}
+{"parent": "mineprotocol:item/hammer_pose", "textures": {"layer0": "mineprotocol:item/hammer_stinger"}, "overrides": [{"predicate": {"mineprotocol:part": 0.5}, "model": "mineprotocol:item/hammer_stinger_body"}, {"predicate": {"mineprotocol:part": 1}, "model": "mineprotocol:item/hammer_stinger_ball"}]}

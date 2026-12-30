@@ -11,10 +11,10 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-// クライアント → サーバー：スキルのキーを押した・離した、カウンターの左クリック、弓と杖の左クリック、武器を振った合図（音を出すため）、必殺技
+// クライアント → サーバー：スキルのキーを押した・離した、カウンターの左クリック、弓と杖の左クリック、武器を振った合図（音を出すため）、必殺技、ギターの左クリックの長押し
 public record WeaponActionPacket(Action action, int skill) {
 
-    public enum Action { PRESS, RELEASE, COUNTER, PRIMARY, SWING, ULT }
+    public enum Action { PRESS, RELEASE, COUNTER, PRIMARY, SWING, ULT, HOLD }
 
     public static void encode(WeaponActionPacket msg, FriendlyByteBuf buf) {
         buf.writeEnum(msg.action);
@@ -37,6 +37,7 @@ public record WeaponActionPacket(Action action, int skill) {
                 }
                 case PRIMARY -> WeaponSkills.primary(player);
                 case ULT -> UltSkills.press(player);
+                case HOLD -> WeaponSkills.hold(player);
                 case SWING -> WeaponSkills.swingSound(player);
             }
         }

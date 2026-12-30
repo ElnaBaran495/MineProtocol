@@ -59,6 +59,7 @@ public class UltSkills {
             case STAFF -> 140;
             case HAMMER -> 180;
             case SPEAR -> 160;
+            case GUITAR -> 170;
         };
     }
 
@@ -101,6 +102,7 @@ public class UltSkills {
             case STAFF -> meteor(player, state, now);
             case HAMMER -> buster(player, state, now);
             case SPEAR -> javelin(player, state, now);
+            case GUITAR -> GuitarSkills.cadenza(player, state, now);
         }
     }
 
@@ -196,7 +198,6 @@ public class UltSkills {
         Entity ball = display(player, new ItemStack(Items.CRYING_OBSIDIAN), core, 1.4F, 1.4F);
         state.fx.add(ball);
         sound(player, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.5F, 0.6F);
-        area(player, center, GRAVITY_RADIUS, ATTACK, GRAVITY_TICKS);
         for (int t = 0; t < GRAVITY_TICKS; t += 2) {
             int n = t;
             lasting(player, t, () -> {
@@ -231,7 +232,6 @@ public class UltSkills {
         state.armorUntil = Math.max(state.armorUntil, state.rootUntil);
         state.dirty = true;
         sound(player, SoundEvents.EVOKER_PREPARE_SUMMON, 0.8F);
-        area(player, center, METEOR_RADIUS, ATTACK, METEOR_CHANT + 20);
         for (int i = 0; i < METEOR_CHANT; i += 3) {
             int n = i;
             later(player, i, () -> {
@@ -261,7 +261,6 @@ public class UltSkills {
         sound(player, center, SoundEvents.GENERIC_EXPLODE, 4.0F, 0.5F);
         sound(player, center, SoundEvents.DRAGON_FIREBALL_EXPLODE, 2.0F, 0.7F);
         // 地形は壊さず、しばらく燃えるエリアだけを残す
-        area(player, center, METEOR_RADIUS, ATTACK, METEOR_BURN * 10);
         for (int i = 1; i <= METEOR_BURN; i++) {
             lasting(player, i * 10, () -> {
                 hitAll(player, around(player, center, METEOR_RADIUS), METEOR_BURN_POWER, null);
@@ -280,7 +279,7 @@ public class UltSkills {
         state.dirty = true;
         sound(player, SoundEvents.RAVAGER_ROAR, 0.6F);
         for (int i = 0; i < BUSTER_WINDUP; i += 3) later(player, i, () -> ring(player, ParticleTypes.CRIT, player.position(), 1.6D, 1.0D));
-        later(player, BUSTER_WINDUP - 4, () -> swing(player));
+        later(player, BUSTER_WINDUP - 1, () -> slam(player));
         later(player, BUSTER_WINDUP, () -> {
             Vec3 center = player.position().add(WeaponCombat.flatLook(player).scale(2.0D));
             BlockState ground = player.level().getBlockState(BlockPos.containing(player.position().add(0, -0.5D, 0)));
@@ -307,7 +306,6 @@ public class UltSkills {
             ring(player, ParticleTypes.CLOUD, center, BUSTER_RADIUS, 0.2D);
             sound(player, center, SoundEvents.GENERIC_EXPLODE, 3.0F, 0.5F);
             sound(player, center, SoundEvents.ANVIL_LAND, 1.5F, 0.4F);
-            area(player, center, BUSTER_RADIUS, ATTACK, BUSTER_PULSES * 10);
             for (int i = 1; i <= BUSTER_PULSES; i++) {
                 lasting(player, i * 10, () -> {
                     List<LivingEntity> zone = around(player, center, BUSTER_RADIUS);
@@ -332,6 +330,7 @@ public class UltSkills {
 
     private static void javelin(ServerPlayer player, WeaponStates.State state, long now) {
         state.armorUntil = Math.max(state.armorUntil, now + 30);
+        state.spearSkill = -1;
         List<LivingEntity> targets = WeaponCombat.targetsInFront(player, 6.0D, 0.0D);
         hitAll(player, targets, JAVELIN_SWEEP, null);
         targets.forEach(e -> SpearSkills.fillMarks(player, e));

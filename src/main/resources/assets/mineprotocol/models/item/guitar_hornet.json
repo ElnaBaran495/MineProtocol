@@ -1,0 +1,14 @@
+{
+  "parent": "mineprotocol:item/guitar_pose",
+  "textures": {
+    "layer0": "mineprotocol:item/guitar_hornet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mineprotocol:smash": 1
+      },
+      "model": "mineprotocol:item/guitar_hornet_smash"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 6,
+  "title": "響く大音量・中級",
+  "flavor": "受付まで聞こえていましたよ。素敵でした。",
+  "order": 1171,
+  "requires": [
+    "mineprotocol:c_guitar_audio_aggress_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:audio_aggress",
+      "count": 100,
+      "text": "オーディアグレスを敵に100回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 30,
+      "text": "ギターで敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_audio_aggress",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

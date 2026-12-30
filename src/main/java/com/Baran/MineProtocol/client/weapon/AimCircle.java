@@ -4,7 +4,9 @@ import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.effect.ModEffects;
 import com.Baran.MineProtocol.weapon.BowMoreSkills;
 import com.Baran.MineProtocol.weapon.BowSkills;
+import com.Baran.MineProtocol.weapon.GuitarSkills;
 import com.Baran.MineProtocol.weapon.SkillTools;
+import com.Baran.MineProtocol.weapon.WeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -22,7 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
-// 弓のスキルを引いている間、エリアができる場所を円で見せる（自分にだけ見える）
+// 弓のスキルを引いている間と、ギターのアンプをねらっている間、エリアができる場所を円で見せる（自分にだけ見える）
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, value = Dist.CLIENT)
 public class AimCircle {
 
@@ -33,14 +35,21 @@ public class AimCircle {
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && mc.player != null && mc.player.isUsingItem() && mc.player.getTicksUsingItem() >= GuitarSkills.AIM_TICKS
+                && mc.player.getUseItem().getItem() instanceof WeaponItem w && w.kind() == WeaponKind.GUITAR) {
+            float partial = event.getPartialTick();
+            circle(event, SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), GuitarSkills.AMP_RANGE),
+                    (float) (ClientWeaponData.grade("guitar_left") >= 2 ? GuitarSkills.AMP_RADIUS_G2 : GuitarSkills.AMP_RADIUS), 0xFFC24A);
+            return;
+        }
         int skill = WeaponClientEvents.drawnSkill();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || skill < 0 || mc.player == null || BowSkills.areaRange(skill) == 0) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || skill < 0 || mc.player == null || BowSkills.areaRange(skill) == 0
+                || skill >= WeaponKind.EXTRA && !BowMoreSkills.aims(skill)) return;
         float partial = event.getPartialTick();
         int own = ClientWeaponData.branch("refresh_area");
         // リフレッシュエリアは、αでなければ自分のまわりにできる
         double self = skill >= WeaponKind.EXTRA ? BowMoreSkills.selfRadius(skill, ClientWeaponData.grade("refresh_area"), own) : 0.0D;
         Vec3 center = self > 0 ? mc.player.getPosition(partial) : SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.areaRange(skill));
-        Vec3 offset = center.subtract(event.getCamera().getPosition());
         String id = skill == 4 ? "" : WeaponKind.BOW.skill(skill);
         int grade = ClientWeaponData.grade(id), branch = ClientWeaponData.branch(id);
         // 追加スキルは、ためた段階でも広さが変わる
@@ -50,8 +59,11 @@ public class AimCircle {
         if (skill == 4 && ClientWeaponData.branch("hunter_spirit") == 1 && mc.player.hasEffect(ModEffects.WEAPON_BUFFS.get("hunter_spirit").get())) radius = (float) BowMoreSkills.WIDE_CURE;
         if (self > 0) radius = (float) self;
         if (radius == 0) return;
-        int color = skill >= WeaponKind.EXTRA ? BowMoreSkills.color(skill) : COLORS[skill];
+        circle(event, center, radius, skill >= WeaponKind.EXTRA ? SkillTools.HEAL : COLORS[skill]);
+    }
 
+    private static void circle(RenderLevelStageEvent event, Vec3 center, float radius, int color) {
+        Vec3 offset = center.subtract(event.getCamera().getPosition());
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(offset.x, offset.y + 0.06D, offset.z);

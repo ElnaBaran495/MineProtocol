@@ -59,6 +59,45 @@ public class WeaponStates {
         public long bulletUntil;                    // フォローバレット
         public final List<Entity> crystals = new ArrayList<>();
         public final List<WeaponShot> mines = new ArrayList<>();
+        // ---------- ハンマーと槍の追加スキル ----------
+        public long cureUntil, cureGuardUntil, overUntil, drawUntil;
+        public LivingEntity anchor;                 // アンカーダイブ：玉を当てた敵
+        public long anchorUntil;
+        public long zoneUntil, triggerUntil;
+        public long countUntil, readyUntil;         // プリペアモード：刻印を数えている時間と、スキルが強くなっている時間の終わり
+        public int countMarks;
+        public double readyRate = 1.0D;
+        public final Set<Integer> readyUsed = new HashSet<>();
+        public int spearSkill = -1;                 // 最後に使った槍のスキル
+        public boolean spearCut;
+        // スキルを使ったときに決まる威力の倍率（オーバーリロードとプリペアモード）
+        private final Map<WeaponKind, double[]> boosts = new EnumMap<>(WeaponKind.class);
+
+        public double[] boost(WeaponKind kind) {
+            return boosts.computeIfAbsent(kind, k -> {
+                double[] all = new double[WeaponKind.EXTRA + 9];
+                java.util.Arrays.fill(all, 1.0D);
+                return all;
+            });
+        }
+        // ---------- ギター ----------
+        public Entity amp;                          // 置いてあるアンプ
+        public Vec3 ampPos = Vec3.ZERO;
+        public long ampUntil;
+        public float heat;                          // ヒートゲージ（0〜100）
+        public long heatAt;
+        public long spiritUntil;                    // ハイスピリットが終わる時刻（0 なら使っていない）
+        public int spiritLength = 1;
+        public long audioUntil;                     // オーディアグレス：もう一度押せる時刻の終わり
+        public int songSkill = -1, songHits, songBonus;   // 演奏しているスキルと、うまく押せた回数
+        public long songStart, songUntil;
+        public Runnable songPress = () -> {
+        };
+        public long musicUntil;                     // 演奏や必殺技の曲が終わる時刻（その間の左クリックは、曲を鳴らさない）
+        public int songBar = -1;                    // 左クリックの曲の、何小節目か
+        public int bindShots;                       // バインドロック：続けて撃った回数と、続きを撃てる時刻の終わり
+        public long bindUntil;
+        public long chargeHeatUntil;                // スピリットチャージ：ゲージがたまりやすい時間の終わり
         // ---------- 剣と斧の追加スキル ----------
         public long sunUntil, sunFollowUntil;       // サンライズチャージ：突進が終わる時刻と、続きを出せる時刻の終わり
         public int sunStep;
@@ -123,6 +162,8 @@ public class WeaponStates {
         public float ep = -1.0F;           // 杖（-1 は、まだ持ったことがない）
         public int cartridge = MAX_CARTRIDGE;   // ハンマー
         public boolean reloaded;
+        public final List<Entity> balls = new ArrayList<>();   // 飛んでいるハンマーの頭
+        public boolean headOut;            // 手元のハンマーに頭がないことを、クライアントに伝えてあるか
         public boolean ballOut;            // 右クリックの玉がまだ残っている（消えるまで次を撃てない）
         public long swingReady;            // ハンマー：次に全力で振れる時刻
         public long rockUntil;
@@ -162,6 +203,8 @@ public class WeaponStates {
                 case STAFF -> Math.max(0, ep);
                 case HAMMER -> cartridge;
                 case SPEAR -> now < marksUntil ? marks : 0;
+                // ハイスピリットの間は、100に残り時間の割合を足して送る
+                case GUITAR -> now < spiritUntil ? 100.0F + 100.0F * (spiritUntil - now) / spiritLength : heat;
             };
         }
 

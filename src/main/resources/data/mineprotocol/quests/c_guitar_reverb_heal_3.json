@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "癒やしの残響・上級",
+  "flavor": "診療所から、出張演奏のお願いが来ています。",
+  "order": 1176,
+  "requires": [
+    "mineprotocol:c_guitar_reverb_heal_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:reverb_heal",
+      "count": 80,
+      "text": "リバーブヒールで80回回復する"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 100,
+      "text": "ギターで敵を100体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_reverb_heal",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

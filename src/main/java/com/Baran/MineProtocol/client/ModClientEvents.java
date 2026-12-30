@@ -2,6 +2,8 @@ package com.Baran.MineProtocol.client;
 
 import com.Baran.MineProtocol.client.weapon.ClientWeaponData;
 import com.Baran.MineProtocol.client.weapon.RenseigiRenderer;
+import com.Baran.MineProtocol.client.weapon.GuitarRender;
+import com.Baran.MineProtocol.client.weapon.HammerRender;
 import com.Baran.MineProtocol.client.weapon.ShieldRender;
 import com.Baran.MineProtocol.client.weapon.WeaponHud;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
@@ -75,6 +77,8 @@ public class ModClientEvents {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.IMAGINE.get(), ImagineScreen::new);
             ShieldRender.registerProperties();
+            GuitarRender.registerProperties();
+            HammerRender.registerProperties();
 
             for (RegistryObject<Item> bow : WeaponDefs.WEAPONS.get(WeaponKind.BOW).values()) {
                 ItemProperties.register(bow.get(),

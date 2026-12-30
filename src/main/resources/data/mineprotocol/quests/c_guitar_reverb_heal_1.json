@@ -1,0 +1,29 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "癒やしの残響・初級",
+  "flavor": "アンプに向けて撃つと、もっとよく響きます。",
+  "order": 1168,
+  "requires": [
+    "mineprotocol:c_guitar_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:reverb_heal",
+      "count": 8,
+      "text": "リバーブヒールで8回回復する"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_reverb_heal",
+      "grade": 1,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 25
+    }
+  ]
+}

@@ -85,6 +85,11 @@ public class ShopCatalog {
         for (PlugType plug : PlugType.of(PlugType.Group.SINGLE)) {
             for (int grade = 1; grade <= plug.maxGrade; grade++) list.add(new ShopEntry(c, PlugItem.create(plug, grade), rose, plugPrices[grade - 1]));
         }
+        // スキル全部に効くプラグ
+        int[] allPrices = {4, 10, 32};
+        for (PlugType plug : List.of(PlugType.ALL_POWER, PlugType.ALL_SUPPORT)) {
+            for (int grade = 1; grade <= plug.maxGrade; grade++) list.add(new ShopEntry(c, PlugItem.create(plug, grade), rose, allPrices[grade - 1]));
+        }
         // ヤギの角笛のエンチャント（虎の巻から出なくなったので、ここで売る）
         for (RegistryObject<Enchantment> horn : List.of(ModEnchantments.BRAVE_NOTE, ModEnchantments.HALCYON_NOTE,
                 ModEnchantments.SOLID_GAIN, ModEnchantments.BREAKING_BEAT)) {

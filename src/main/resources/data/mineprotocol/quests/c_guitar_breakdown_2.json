@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 5,
+  "title": "壊れない一撃・中級",
+  "flavor": "楽器屋さんには見せられませんね。",
+  "order": 1170,
+  "requires": [
+    "mineprotocol:c_guitar_breakdown_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:breakdown",
+      "count": 60,
+      "text": "ブレイクダウンを敵に60回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 30,
+      "text": "ギターで敵を30体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_breakdown",
+      "grade": 2,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

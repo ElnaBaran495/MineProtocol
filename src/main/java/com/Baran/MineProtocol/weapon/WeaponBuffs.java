@@ -25,7 +25,22 @@ public class WeaponBuffs {
         show(player, "sagittarius", state.sagittariusUntil);
         show(player, "thunder_sphere", state.sphereUntil);
         show(player, "follow_bullet", state.bulletUntil);
-        show(player, "twin_flash", player.getPersistentData().getLong(WeaponCombat.ATTACK_UP));
+        show(player, "cure_cartridge", state.cureUntil);
+        show(player, "over_reload", state.overUntil);
+        show(player, "fast_draw", state.drawUntil);
+        show(player, "hunting_zone", state.zoneUntil);
+        show(player, "mark_trigger", state.triggerUntil);
+        show(player, "prepare_mode", Math.max(state.countUntil, state.readyUntil));
+        // 与ダメージアップは1つだけ効く。ギターの演奏で付いたものは、名前を分けて見せる
+        long up = player.getPersistentData().getLong(WeaponCombat.ATTACK_UP);
+        boolean song = up == player.getPersistentData().getLong(WeaponCombat.SONG);
+        show(player, "twin_flash", song ? 0 : up);
+        // ルーターズソングには、専用のアイコンがある
+        show(player, "brave_note", song && up != WeaponCombat.marked(player, "routers_song") ? up : 0);
+        show(player, "guitar_amp", state.ampUntil);
+        show(player, "high_spirit", state.spiritUntil);
+        show(player, "spirit_charge", state.chargeHeatUntil);
+        for (String skill : new String[]{"medical_chord", "routers_song", "halcyon_note", "solid_gain"}) show(player, skill, WeaponCombat.marked(player, skill));
     }
 
     private static void show(ServerPlayer player, String skill, long until) {

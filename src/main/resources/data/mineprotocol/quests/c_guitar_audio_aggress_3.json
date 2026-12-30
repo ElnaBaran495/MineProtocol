@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 9,
+  "title": "響く大音量・上級",
+  "flavor": "今日の演奏で、窓が一枚割れました。",
+  "order": 1175,
+  "requires": [
+    "mineprotocol:c_guitar_audio_aggress_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:audio_aggress",
+      "count": 250,
+      "text": "オーディアグレスを敵に250回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 80,
+      "text": "ギターで敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_audio_aggress",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}

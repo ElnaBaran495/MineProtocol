@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "mineprotocol:item/spear_muon_no_nagori"
-  }
-}
+{"parent": "mineprotocol:item/spear_solid", "textures": {"layer0": "mineprotocol:item/spear_muon_no_nagori"}}

@@ -32,7 +32,8 @@ public class HammerSkills {
     private static final double[] ROUND_LAST = {0.25D, 0.75D, 1.0D}, ROUND_PULL = {1.3D, 1.3D, 1.9D};
     private static final double ROUND_POWER = 0.25D;
     private static final int ROUND_HITS = 6;
-    private static final int TAP_TICKS = 7, RELOAD_TICKS = 30, QUICK_TICKS = 14, QUICK_CARTRIDGE = 12;
+    private static final int TAP_TICKS = 7, RELOAD_TICKS = 30, QUICK_TICKS = 14;
+    static final int QUICK_CARTRIDGE = 12;
     // 配列は {G1, G2, G3, G4} の値
     private static final double[] FALL_POWER = {4.0D, 4.8D, 4.8D, 4.8D}, FALL_RADIUS = {4.0D, 4.8D, 4.8D, 4.8D};
     private static final int[] FALL_COOLDOWN = {340, 340, 340, 260};
@@ -92,7 +93,7 @@ public class HammerSkills {
         return true;
     }
 
-    // 照準が敵に合っていなくても、目の前の地面を叩いて、範囲の中の敵に当たる
+    // 照準が敵に合っていなくても、目の前を横に振り回して、範囲の中の敵に当たる
     static void airSwing(ServerPlayer player, WeaponStates.State state) {
         if (state.holding != -1 || state.onLand != null || !startSwing(player, state)) return;
         int step = WeaponSkills.nextStep(player, state);
@@ -119,10 +120,17 @@ public class HammerSkills {
             });
         }
         hitAll(player, targets.stream().filter(e -> e != target).toList(), SWING_POWER[step], null);
-        burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 1 + step, 0.4D, 0.0D);
-        ring(player, ParticleTypes.CLOUD, center, radius - 0.6D + step * 0.4D, 0.2D);
-        sound(player, center, SoundEvents.ANVIL_LAND, 0.7F, step == 0 ? 0.7F : 0.5F);
-        sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.5F, 1.4F - step * 0.3F);
+        // 横になぎ払う跡。1発目は右から左、2発目は左から右
+        for (int i = 0; i < 5; i++) {
+            Vec3 p = player.position().add(Vec3.directionFromRotation(0, player.getYRot() + (step == 0 ? 60 - i * 30 : i * 30 - 60)).scale(2.0D)).add(0, 1.0D + step * i * 0.12D, 0);
+            later(player, i / 2, () -> burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D));
+        }
+        ring(player, ParticleTypes.CLOUD, center, radius - 0.6D + step * 0.4D, 0.8D);
+        sound(player, center, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, step == 0 ? 0.7F : 0.55F);
+        if (!targets.isEmpty()) {
+            burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.9D, 0), 1 + step, 0.4D, 0.0D);
+            sound(player, center, SoundEvents.ANVIL_LAND, 0.5F, step == 0 ? 0.8F : 0.6F);
+        }
     }
 
     // ---------- 右クリック：短く押すとラウンドショット、長く押すとリロード ----------
@@ -134,6 +142,9 @@ public class HammerSkills {
         if (used == TAP_TICKS) sound(player, SoundEvents.CROSSBOW_LOADING_MIDDLE, 0.8F);
         if (used < (quick ? QUICK_TICKS : RELOAD_TICKS)) return;
         state.cartridge = quick ? QUICK_CARTRIDGE : WeaponStates.MAX_CARTRIDGE;
+        // キュアカートリッジαは、リロードでも1発多く入る
+        if (now(player) < state.cureUntil && SkillGrades.branch(player, "cure_cartridge") == 1) state.cartridge++;
+        HammerMoreSkills.ended(state);
         state.reloaded = true;
         state.dirty = true;
         sound(player, SoundEvents.CROSSBOW_LOADING_END, quick ? 1.3F : 1.0F);
@@ -147,13 +158,14 @@ public class HammerSkills {
             player.playNotifySound(SoundEvents.DISPENSER_FAIL, player.getSoundSource(), 0.6F, 1.2F);
             return;
         }
-        if (!spend(player, state, 1)) return;
+        if (!spend(player, state, 4, 1)) return;
         state.ballOut = true;
         roundShot(player, state);
     }
 
     // カートリッジを使う。足りなければ何もしない
-    public static boolean spend(ServerPlayer player, WeaponStates.State state, int count) {
+    // skill は使うスキルの番号（右クリックは4）
+    public static boolean spend(ServerPlayer player, WeaponStates.State state, int skill, int count) {
         if (count == 0) return true;
         if (state.cartridge < count) {
             player.displayClientMessage(Component.translatable("weapon.mineprotocol.no_cartridge"), true);
@@ -162,30 +174,51 @@ public class HammerSkills {
         }
         state.cartridge -= count;
         state.dirty = true;
+        HammerMoreSkills.spent(player, state, skill, count);
         return true;
     }
 
-    private static WeaponShot ball(ServerPlayer player, double speed, double range) {
+    static WeaponShot ball(ServerPlayer player, double speed, double range) {
         Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.3D, 0).add(look.scale(0.8D));
-        swing(player);
+        shoot(player);
         sound(player, SoundEvents.PISTON_EXTEND, 1.4F);
         return new WeaponShot(from, look.scale(speed), range).radius(0.6D).particle(ParticleTypes.SMOKE)
-                .display(display(player, new ItemStack(Items.IRON_BLOCK), from, 0.7F, 0.7F));
+                .display(head(player, from, 1.6F));
+    }
+
+    // 飛んでいく玉は、持っているハンマーの頭。どれかが飛んでいる間、手元のハンマーは頭がなくなる
+    public static final String BALL = "HammerBall";
+
+    private static Entity head(ServerPlayer player, Vec3 pos, float size) {
+        ItemStack stack = gear(player).copyWithCount(1);
+        stack.getOrCreateTag().putBoolean(BALL, true);
+        Entity ball = display(player, stack, pos, size, size, player.getYRot());
+        WeaponStates.get(player).balls.add(ball);
+        return ball;
+    }
+
+    // 玉が飛び出したときと、戻ったとき
+    static void balls(ServerPlayer player, WeaponStates.State state) {
+        state.balls.removeIf(Entity::isRemoved);
+        boolean out = !state.balls.isEmpty();
+        if (out == state.headOut) return;
+        state.headOut = out;
+        headOut(player, out);
+        if (!out && WeaponSkills.held(player) == WeaponKind.HAMMER) sound(player, player.position(), SoundEvents.CHAIN_PLACE, 0.7F, 0.8F);
     }
 
     // 玉が当たった場所で6回ぶつかり、最後に敵を引き寄せる
     private static void roundShot(ServerPlayer player, WeaponStates.State state) {
         WeaponStates.get(player).shots.add(ball(player, 1.2D, 12.0D).onEnd(p -> {
-            var ball = display(player, new ItemStack(Items.IRON_BLOCK), p, 0.9F, 0.9F);
+            var ball = head(player, p, 2.0F);
             WeaponStates.get(player).fx.add(ball);
-            area(player, p, 1.8D, ATTACK, ROUND_HITS * 3);
             for (int i = 0; i < ROUND_HITS; i++) {
                 int n = i;
                 lasting(player, i * 3, () -> {
                     int grade = base(player, 1);
                     boolean last = n == ROUND_HITS - 1;
                     List<LivingEntity> targets = around(player, p, last && grade >= 3 ? 3.0D : 1.8D);
-                    hitAll(player, targets, last ? ROUND_LAST[grade - 1] : ROUND_POWER, null);
+                    hitAll(player, targets, (last ? ROUND_LAST[grade - 1] : ROUND_POWER) * state.boost(WeaponKind.HAMMER)[4], null);
                     if (last && grade >= 2) burst(player, ParticleTypes.EXPLOSION, p, grade - 1, 0.3D, 0.0D);
                     burst(player, ParticleTypes.CRIT, p, 8, 0.5D, 0.2D);
                     sound(player, p, SoundEvents.ANVIL_PLACE, 0.35F, 1.6F);
@@ -205,7 +238,6 @@ public class HammerSkills {
         double power = power(player, 0, at(player, 0, FALL_POWER)), radius = at(player, 0, FALL_RADIUS) + (alpha(player, 0) ? FALL_WIDER : 0.0D);
         leap(player, WeaponCombat.flatLook(player).scale(0.35D).add(0, 1.15D, 0), 14, () -> {
             List<LivingEntity> targets = around(player, player.position(), radius);
-            area(player, player.position(), radius, ATTACK, 12);
             // β：止まっている敵や、遅くなっている敵には1.5倍
             boolean chase = beta(player, 0);
             hitAll(player, targets.stream().filter(e -> !chase || !slowed(e)).toList(), power, "strike_fall");
@@ -213,7 +245,7 @@ public class HammerSkills {
             if (grade(player, 0) >= 3) targets.forEach(CrowdControl::stagger);
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 6, 1.6D, 0.0D);
             ring(player, ParticleTypes.CLOUD, player.position(), radius - 0.4D, 0.2D);
-            swing(player);
+            slam(player);
             sound(player, SoundEvents.GENERIC_EXPLODE, 0.8F);
             sound(player, SoundEvents.ANVIL_LAND, 0.6F);
         });
@@ -221,7 +253,7 @@ public class HammerSkills {
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.5F);
     }
 
-    private static boolean slowed(LivingEntity target) {
+    static boolean slowed(LivingEntity target) {
         return CrowdControl.isHeld(target) || target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
     }
 
@@ -258,7 +290,6 @@ public class HammerSkills {
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
         }
         if (held % 10 != 0) return;
-        aura(player, at(player, 2, VORTEX_RADIUS), ATTACK, 19);
         List<LivingEntity> targets = around(player, player.position(), at(player, 2, VORTEX_RADIUS));
         hitAll(player, targets, power(player, 2, VORTEX_POWER * (rough ? VORTEX_MORE_POWER : 1.0D)), "dust_vortex");
         // β：強くなるかわりに、当たった敵の狙いが自分に向く
@@ -297,7 +328,7 @@ public class HammerSkills {
         }
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.5D, 0), 4, 0.8D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, 2.4D, 0.2D);
-        swing(player);
+        slam(player);
         sound(player, center, SoundEvents.ANVIL_LAND, 1.0F, 0.5F);
         sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.8F, 1.2F);
         return true;

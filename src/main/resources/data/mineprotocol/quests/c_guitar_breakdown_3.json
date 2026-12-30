@@ -1,0 +1,35 @@
+{
+  "category": "class",
+  "rank": 8,
+  "title": "壊れない一撃・上級",
+  "flavor": "それだけ殴って、まだ音がずれないなんて。",
+  "order": 1174,
+  "requires": [
+    "mineprotocol:c_guitar_breakdown_2"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:breakdown",
+      "count": 150,
+      "text": "ブレイクダウンを敵に150回当てる"
+    },
+    {
+      "type": "weapon",
+      "target": "mineprotocol:guitar_kill",
+      "count": 80,
+      "text": "ギターで敵を80体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:plug_breakdown",
+      "grade": 3,
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    }
+  ]
+}
