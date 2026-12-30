@@ -91,7 +91,7 @@ public class StaffMoreSkills {
                 if (state.sphere != null) state.sphere.discard();
                 state.sphere = display(player, new ItemStack(Items.SEA_LANTERN), player.position().add(0, 2.7D, 0), 0.45F, 0.45F);
                 state.fx.add(state.sphere);
-                swing(player);
+                motion(player, Motions.STAFF_LIFT, 14);
                 sound(player, SoundEvents.BEACON_POWER_SELECT, 1.8F);
             }
             case FOLLOW -> {
@@ -104,7 +104,7 @@ public class StaffMoreSkills {
                 for (int i = 0; i < count; i++) state.crystals.add(display(player, new ItemStack(Items.AMETHYST_CLUSTER), orbit(player, i, count), 0.6F, 0.6F));
                 state.fx.addAll(state.crystals);
                 ring(player, ParticleTypes.END_ROD, player.position(), 1.2D, 1.4D);
-                swing(player);
+                motion(player, Motions.STAFF_LIFT, 14);
                 sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F);
                 QuestLogic.onWeapon(player, "follow_bullet", 1);
             }
@@ -138,6 +138,7 @@ public class StaffMoreSkills {
         if (skill == FIRE || skill == GRENADE) {
             int max = at(player, skill, CHARGE_LEVELS), step = step(player, state, skill);
             AxeSkills.charging(player, held, max, step);
+            keepMotion(player, held, Motions.STAFF_PRAY);
             if (now % 2 == 0) burst(player, ParticleTypes.FLAME, player.getEyePosition().add(player.getLookAngle()).add(0, -0.3D, 0), 1 + AxeSkills.chargeLevel(held, max, step) * 2, 0.15D, 0.01D);
             if (held >= step * max + AxeSkills.CHARGE_WAIT) release(player, state, skill);
         }
@@ -186,7 +187,7 @@ public class StaffMoreSkills {
                 lasting(player, i * 4, () -> blast(player, p, radius, linger ? power * FIRE_LINGER : power, "fire_blast"));
             }
         }));
-        swing(player);
+        motion(player, Motions.STAFF_PUSH, 10);
         sound(player, SoundEvents.BLAZE_SHOOT, 1.2F - level * 0.2F);
     }
 
@@ -210,7 +211,7 @@ public class StaffMoreSkills {
             List<LivingEntity> targets = blast(player, p, radius, power, "flame_grenade");
             if (beta(player, GRENADE)) launch(player, targets, 0.55D);
         }));
-        swing(player);
+        motion(player, Motions.STAFF_PUSH, 10);
         sound(player, SoundEvents.GHAST_SHOOT, 1.2F - level * 0.15F);
     }
 
@@ -234,6 +235,7 @@ public class StaffMoreSkills {
             sound(player, SoundEvents.FIRE_EXTINGUISH, 1.2F);
             return;
         }
+        keepMotion(player, held, Motions.STAFF_PRAY);
         long now = now(player);
         // G4：受けるダメージが減る。β：押されない
         if (grade(player, BLAZE) >= 4) {
@@ -252,7 +254,6 @@ public class StaffMoreSkills {
         List<LivingEntity> targets = WeaponCombat.targetsInFront(player, BLAZE_RANGE, 0.75D);
         hitAll(player, targets, power(player, BLAZE, at(player, BLAZE, BLAZE_POWER)), "blaze_blast");
         targets.forEach(e -> e.setSecondsOnFire(3));
-        swing(player);
     }
 
     // ---------- 氷と雷 ----------
@@ -276,7 +277,7 @@ public class StaffMoreSkills {
         }
         ring(player, ParticleTypes.SNOWFLAKE, player.position(), radius, 0.4D);
         burst(player, ParticleTypes.SNOWFLAKE, player.position().add(0, 0.8D, 0), 50, radius * 0.4D, 0.1D);
-        swing(player);
+        motion(player, Motions.STAFF_DROP, 12);
         sound(player, SoundEvents.GLASS_BREAK, 0.8F);
         sound(player, SoundEvents.PLAYER_HURT_FREEZE, 1.2F);
     }
@@ -356,6 +357,7 @@ public class StaffMoreSkills {
 
     // アークバレット：魔法の弾を続けて撃つ
     private static void arc(ServerPlayer player) {
+        motion(player, Motions.STAFF_LOOP, at(player, ARC, ARC_COUNT) * 3);
         for (int i = 0; i < at(player, ARC, ARC_COUNT); i++) {
             int n = i;
             later(player, i * 3, () -> {
@@ -373,7 +375,6 @@ public class StaffMoreSkills {
                     burst(player, ParticleTypes.EXPLOSION, p, 1, 0.0D, 0.0D);
                     sound(player, p, SoundEvents.GENERIC_EXPLODE, 0.4F, 1.9F);
                 }));
-                swing(player);
                 sound(player, SoundEvents.ILLUSIONER_CAST_SPELL, 1.4F + n * 0.1F);
             });
         }
@@ -386,7 +387,7 @@ public class StaffMoreSkills {
         double radius = at(player, UPPER, UPPER_RADIUS) - (strong ? 0.7D : 0.0D);
         Vec3 center = aim(player, 24.0D);
         WeaponStates.State state = WeaponStates.get(player);
-        swing(player);
+        motion(player, Motions.STAFF_RISE, 14);
         ring(player, ParticleTypes.ENCHANTED_HIT, center, radius, 0.15D);
         sound(player, center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 0.6F);
         lasting(player, 8, () -> {

@@ -107,7 +107,7 @@ public class SpearMoreSkills {
 
     private static void buff(ServerPlayer player, net.minecraft.core.particles.ParticleOptions particle, net.minecraft.sounds.SoundEvent event, float pitch) {
         for (int i = 0; i < 3; i++) ring(player, particle, player.position(), 1.0D, 0.3D + i * 0.7D);
-        swing(player);
+        motion(player, Motions.SPEAR_RAISE, 14);
         sound(player, event, pitch);
     }
 
@@ -128,6 +128,7 @@ public class SpearMoreSkills {
             int max = boltLevels(player), step = boltStep(player);
             long held = now - state.holdStart;
             AxeSkills.charging(player, held, max, step);
+            keepMotion(player, held, Motions.SPEAR_CHARGE);
             if (now % 3 == 0) burst(player, ParticleTypes.ELECTRIC_SPARK, player.getEyePosition().add(player.getLookAngle()).add(0, -0.4D, 0), 2, 0.15D, 0.05D);
             if (held >= step * max + AxeSkills.CHARGE_WAIT) release(player, state, BOLT);
         }
@@ -242,7 +243,7 @@ public class SpearMoreSkills {
         // 太いほど、たくさんの雷を描く
         for (int i = 0; i <= level * 2 + 1; i++) StaffSkills.bolt(player, from, to);
         burst(player, ParticleTypes.FLASH, from.add(look), 1, 0.0D, 0.0D);
-        swing(player);
+        motion(player, Motions.SPEAR_THRUST, 11);
         sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.8F - level * 0.2F);
         sound(player, SoundEvents.PLAYER_ATTACK_STRONG, 0.8F);
     }
@@ -269,7 +270,7 @@ public class SpearMoreSkills {
                 if (bind) CrowdControl.apply(e, CrowdControl.Type.BIND, 60);
             }
             burst(player, ParticleTypes.SWEEP_ATTACK, player.position().add(WeaponCombat.flatLook(player).scale(2.0D)).add(0, 1, 0), 2, 0.4D, 0.0D);
-            swing(player);
+            motion(player, Motions.SPEAR_BUTT, 11);
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F);
         });
     }
@@ -364,10 +365,11 @@ public class SpearMoreSkills {
             }
             burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 3, 1.0D, 0.0D);
             StaffSkills.bolt(player, center.add(0, 8, 0), center);
-            swing(player);
+            motion(player, Motions.SPEAR_SLAM, 14);
             sound(player, SoundEvents.TRIDENT_HIT_GROUND, 0.6F);
             sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.3F);
         });
+        SpearSkills.diving(player);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F);
     }
 
@@ -381,13 +383,11 @@ public class SpearMoreSkills {
         state.armorUntil = Math.max(state.armorUntil, now + 5);
         if (now % 4 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 1, false, false));
         for (int i = 0; i < 8; i++) {
-            Vec3 p = player.position().add(Vec3.directionFromRotation(0, now * 34 + i * 45).scale(radius * (0.4D + i * 0.075D))).add(0, i * 0.35D, 0);
+            Vec3 p = player.position().add(spinSide(player, held * 45 + i * 45).scale(radius * (0.4D + i * 0.075D))).add(0, i * 0.35D, 0);
             burst(player, i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.CRIT, p, 1, 0.05D, 0.0D);
         }
-        if (held % 6 == 0) {
-            swing(player);
-            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
-        }
+        keepSpin(player, held, 45.0F);
+        if (held % 6 == 0) sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
         int hits = tornadoHits(player);
         if (held < TORNADO_GAP * (long) hits) {
             if (held % TORNADO_GAP != 0) return;
@@ -404,7 +404,7 @@ public class SpearMoreSkills {
             targets.forEach(e -> SpearSkills.explode(player, e));
             for (int a = 0; a < 8; a++) burst(player, ParticleTypes.SWEEP_ATTACK, player.position().add(Vec3.directionFromRotation(0, a * 45).scale(radius * 0.75D)).add(0, 1, 0), 1, 0.0D, 0.0D);
             ring(player, ParticleTypes.CLOUD, player.position(), radius, 0.4D);
-            swing(player);
+            turn(player, 1, 8);
             sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F);
         });
     }

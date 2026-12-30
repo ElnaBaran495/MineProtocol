@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.client.weapon.ClientWeaponData;
 import com.Baran.MineProtocol.client.weapon.RenseigiRenderer;
 import com.Baran.MineProtocol.client.weapon.GuitarRender;
 import com.Baran.MineProtocol.client.weapon.HammerRender;
+import com.Baran.MineProtocol.client.weapon.MotionRender;
 import com.Baran.MineProtocol.client.weapon.ShieldRender;
 import com.Baran.MineProtocol.client.weapon.WeaponHud;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
@@ -18,6 +19,7 @@ import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.imagine.ModMenus;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.item.Item;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.registries.RegistryObject;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -43,6 +45,12 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntities.KOAZI.get(), KoaziRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), NpcRenderer::new);
         event.registerBlockEntityRenderer(MineProtocolBlocks.BlockEntities.TENKYU_RENSEIGI.get(), RenseigiRenderer::new);
+    }
+
+    // 槍と杖は、動きに合わせて持つ場所を変える
+    @SubscribeEvent
+    public static void onModels(ModelEvent.ModifyBakingResult event) {
+        MotionRender.wrapModels(event.getModels());
     }
 
     @SubscribeEvent

@@ -2,12 +2,14 @@ package com.Baran.MineProtocol.client.weapon;
 
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.SkillFxPacket;
+import com.Baran.MineProtocol.weapon.Motions;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -35,9 +37,17 @@ public class AreaCircles {
         if (level == null) return;
         long now = level.getGameTime();
         switch (msg.type()) {
-            case SkillFxPacket.BOTH_HANDS -> ShieldRender.swingBoth(msg.owner(), now);
+            case SkillFxPacket.BOTH_HANDS -> {
+                if (msg.ticks() == 0) ShieldRender.swingBoth(msg.owner(), now);
+                else AxeRender.receive(msg);
+            }
             case SkillFxPacket.SMASH, SkillFxPacket.STRUM -> GuitarRender.receive(msg);
             case SkillFxPacket.HAMMER, SkillFxPacket.HEAD -> HammerRender.receive(msg);
+            case SkillFxPacket.SPIN -> SpinRender.receive(msg);
+            case SkillFxPacket.MOTION -> {
+                if (msg.color() != Motions.BOW_SHOT) MotionRender.receive(msg);
+                else if (level.getEntity(msg.owner()) instanceof Player player) BowRender.shot(player);
+            }
             case SkillFxPacket.CLEAR -> AREAS.removeIf(a -> a.owner == msg.owner());
             default -> AREAS.add(new Area(msg.owner(), level.dimension(), msg.pos(), msg.radius(), msg.color(), now, now + msg.ticks()));
         }

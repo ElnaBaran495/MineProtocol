@@ -224,6 +224,7 @@ public class AxeMoreSkills {
         boolean narrow = alpha(player, FALL), far = beta(player, FALL);
         double radius = at(player, FALL, FALL_RADIUS) - (narrow ? 0.6D : 0.0D), power = power(player, FALL, at(player, FALL, FALL_POWER) * (narrow ? 1.25D : 1.0D));
         if (grade(player, FALL) >= 4) state.armorUntil = Math.max(state.armorUntil, now + 30);
+        axeLeap(player);
         leap(player, WeaponCombat.flatLook(player).scale(far ? 1.25D : 0.75D).add(0, far ? 0.7D : 0.6D, 0), far ? 13 : 9, () -> {
             Vec3 center = player.position().add(WeaponCombat.flatLook(player));
             slam(player, center, radius, power, "fall_impact");
@@ -236,7 +237,7 @@ public class AxeMoreSkills {
         hitAll(player, around(player, center, radius), power, quest);
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 2, 0.8D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, radius - 0.4D, 0.2D);
-        swingBoth(player);
+        axeLand(player);
         sound(player, SoundEvents.GENERIC_EXPLODE, 1.3F);
     }
 
@@ -302,6 +303,7 @@ public class AxeMoreSkills {
         int step = state.lavaStep++;
         boolean last = step == (grade(player, LAVA) >= 3 ? 2 : 1);
         state.lavaUntil = 0;
+        axeLeap(player);
         leap(player, motion, 9, () -> {
             Vec3 center = player.position().add(WeaponCombat.flatLook(player));
             double radius = at(player, LAVA, LAVA_RADIUS);

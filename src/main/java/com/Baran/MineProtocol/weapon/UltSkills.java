@@ -122,6 +122,7 @@ public class UltSkills {
             later(player, i * 2, () -> spiralUp(player, ParticleTypes.WAX_ON, player.position(), 1.4D, 2.6D, n * 30.0F));
         }
         sound(player, SoundEvents.BEACON_ACTIVATE, 1.4F);
+        motion(player, Motions.SWORD_LIFT, 24);
         sound(player, SoundEvents.TOTEM_USE, 1.5F);
     }
 
@@ -138,6 +139,7 @@ public class UltSkills {
             double r = i * 2.0D;
             later(player, i * 2, () -> ring(player, ParticleTypes.END_ROD, player.position(), r, 0.3D));
         }
+        motion(player, Motions.SWORD_LIFT, 16);
         sound(player, SoundEvents.BEACON_POWER_SELECT, 1.6F);
     }
 
@@ -151,6 +153,7 @@ public class UltSkills {
     private static void vortex(ServerPlayer player, WeaponStates.State state, long now) {
         state.armorUntil = Math.max(state.armorUntil, now + VORTEX_HITS * VORTEX_GAP + 40);
         sound(player, SoundEvents.RAVAGER_ROAR, 1.5F);
+        turn(player, 6, VORTEX_HITS * VORTEX_GAP);
         for (int i = 0; i < VORTEX_HITS; i++) {
             int n = i;
             later(player, i * VORTEX_GAP, () -> {
@@ -158,12 +161,11 @@ public class UltSkills {
                 hitAll(player, targets, VORTEX_POWER, null);
                 targets.forEach(e -> pull(e, player.position(), 0.35D));
                 for (int side = 0; side < 4; side++) {
-                    Vec3 p = player.position().add(Vec3.directionFromRotation(0, n * 40 + side * 90).scale(VORTEX_RADIUS * 0.6D)).add(0, 0.6D + n % 3 * 0.4D, 0);
+                    Vec3 p = player.position().add(spinSide(player, n * 40 + side * 90).scale(VORTEX_RADIUS * 0.6D)).add(0, 0.6D + n % 3 * 0.4D, 0);
                     burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D);
                     burst(player, ParticleTypes.FLAME, p, 5, 0.3D, 0.04D);
                 }
                 ring(player, ParticleTypes.CRIT, player.position(), VORTEX_RADIUS, 0.3D + n * 0.15D);
-                swing(player);
                 sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F + n * 0.07F);
             });
         }
@@ -174,11 +176,11 @@ public class UltSkills {
                 burst(player, ParticleTypes.EXPLOSION_EMITTER, center.add(0, 0.5D, 0), 1, 0.0D, 0.0D);
                 ring(player, ParticleTypes.LAVA, center, 3.0D, 0.2D);
                 ring(player, ParticleTypes.FLAME, center, VORTEX_FINISH_RADIUS, 0.2D);
-                swing(player);
-                later(player, 3, () -> swing(player));
+                axeLand(player);
                 sound(player, SoundEvents.GENERIC_EXPLODE, 0.7F);
                 sound(player, SoundEvents.ANVIL_LAND, 0.7F);
             });
+            axeLeap(player);
             sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.5F);
         });
     }
@@ -231,6 +233,7 @@ public class UltSkills {
         state.rootUntil = now + METEOR_CHANT;
         state.armorUntil = Math.max(state.armorUntil, state.rootUntil);
         state.dirty = true;
+        motion(player, Motions.STAFF_PRAY, METEOR_CHANT + 2);
         sound(player, SoundEvents.EVOKER_PREPARE_SUMMON, 0.8F);
         for (int i = 0; i < METEOR_CHANT; i += 3) {
             int n = i;
@@ -240,7 +243,7 @@ public class UltSkills {
             });
         }
         later(player, METEOR_CHANT, () -> {
-            swing(player);
+            motion(player, Motions.STAFF_DROP, 14);
             // 天井が低いところでは、天井から落とす
             Vec3 start = clip(player, center.add(0, 0.5D, 0), center.add(0, 24.0D, 0));
             Entity rock = display(player, new ItemStack(Items.MAGMA_BLOCK), start, 5.0F, 5.0F);
@@ -340,6 +343,7 @@ public class UltSkills {
             burst(player, ParticleTypes.END_ROD, p, 4, 0.3D, 0.05D);
         }
         swing(player);
+        later(player, 8, () -> motion(player, Motions.SPEAR_CHARGE, 10));
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
         for (int i = 0; i < 4; i++) later(player, 3 + i * 3, () -> spiralUp(player, ParticleTypes.END_ROD, player.position(), 0.9D, 2.6D, player.tickCount * 25.0F));
         later(player, 15, () -> hurl(player, state));
@@ -347,7 +351,7 @@ public class UltSkills {
 
     private static void hurl(ServerPlayer player, WeaponStates.State state) {
         Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.3D, 0);
-        state.shots.add(new WeaponShot(from, look.scale(2.0D), JAVELIN_RANGE).radius(1.6D).pierce().particle(ParticleTypes.END_ROD)
+        state.shots.add(new WeaponShot(from, look.scale(2.0D), JAVELIN_RANGE).radius(1.6D).pierce().particle(ParticleTypes.END_ROD).display(spear(player, from, look, 5.0F))
                 .onHit(e -> {
                     hitAll(player, List.of(e), JAVELIN_POWER, null);
                     SpearSkills.explode(player, e);
@@ -373,7 +377,7 @@ public class UltSkills {
                 }
             });
         }
-        swing(player);
+        motion(player, Motions.SPEAR_THROW, 14);
         sound(player, SoundEvents.TRIDENT_THUNDER, 1.4F);
         sound(player, SoundEvents.TRIDENT_RIPTIDE_3, 0.8F);
     }

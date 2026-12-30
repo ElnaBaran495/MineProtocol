@@ -1,6 +1,8 @@
 package com.Baran.MineProtocol.weapon;
 
 import com.Baran.MineProtocol.quest.QuestLogic;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +24,7 @@ import static com.Baran.MineProtocol.weapon.SkillTools.*;
 public class HammerSkills {
 
     // 通常攻撃は約1.25秒に1回（間隔は WeaponKind の speed）。範囲攻撃で、範囲の中の敵すべてに同じ威力で当たる
-    static final double[] SWING_POWER = {1.1D, 1.3D};
+    static final double[] SWING_POWER = {1.1D, 1.3D, 1.5D};   // 右から左、左から右、上から叩きつけ
     private static final double SWING_RADIUS = 2.8D, SWING_REACH = 2.2D;
     // 振る動きの長さと、振り下ろして地面に響くまでの時間
     public static final int SWING_TICKS = 12;
@@ -97,7 +99,7 @@ public class HammerSkills {
     static void airSwing(ServerPlayer player, WeaponStates.State state) {
         if (state.holding != -1 || state.onLand != null || !startSwing(player, state)) return;
         int step = WeaponSkills.nextStep(player, state);
-        state.chain = (step + 1) % 2;
+        state.chain = (step + 1) % SWING_POWER.length;
         later(player, IMPACT_TICKS, () -> impact(player, null, player.position().add(WeaponCombat.flatLook(player).scale(SWING_REACH)), step));
     }
 
@@ -109,9 +111,10 @@ public class HammerSkills {
 
     private static void impact(ServerPlayer player, Entity target, Vec3 center, int step) {
         int grade = base(player, 0);
-        double radius = SWING_RADIUS + (step == 1 && grade >= 2 ? SWING_WIDER : 0.0D);
+        boolean last = step == SWING_POWER.length - 1;
+        double radius = SWING_RADIUS + (last && grade >= 2 ? SWING_WIDER : 0.0D);
         List<LivingEntity> targets = around(player, center, radius);
-        if (step == 1 && grade >= 3) for (LivingEntity e : targets) {
+        if (last && grade >= 3) for (LivingEntity e : targets) {
             if (CrowdControl.isBoss(e)) continue;
             // 当てたときの押す力が消えてから打ち上げる
             later(player, 1, () -> {
@@ -120,12 +123,20 @@ public class HammerSkills {
             });
         }
         hitAll(player, targets.stream().filter(e -> e != target).toList(), SWING_POWER[step], null);
+        if (last) {
+            // 叩きつけ：当たった場所の地面が砕ける
+            Vec3 floor = clip(player, center.add(0, 1.0D, 0), center.add(0, -3.0D, 0));
+            burst(player, new BlockParticleOption(ParticleTypes.BLOCK, player.level().getBlockState(BlockPos.containing(floor.add(0, -0.2D, 0)))), floor.add(0, 0.2D, 0), 40, radius * 0.4D, 0.15D);
+            burst(player, ParticleTypes.EXPLOSION, floor.add(0, 0.3D, 0), 2, 0.6D, 0.0D);
+            ring(player, ParticleTypes.CLOUD, floor, radius - 0.3D, 0.2D);
+            sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.5F, 1.3F);
+        }
         // 横になぎ払う跡。1発目は右から左、2発目は左から右
-        for (int i = 0; i < 5; i++) {
+        else for (int i = 0; i < 5; i++) {
             Vec3 p = player.position().add(Vec3.directionFromRotation(0, player.getYRot() + (step == 0 ? 60 - i * 30 : i * 30 - 60)).scale(2.0D)).add(0, 1.0D + step * i * 0.12D, 0);
             later(player, i / 2, () -> burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D));
         }
-        ring(player, ParticleTypes.CLOUD, center, radius - 0.6D + step * 0.4D, 0.8D);
+        if (!last) ring(player, ParticleTypes.CLOUD, center, radius - 0.6D + step * 0.4D, 0.8D);
         sound(player, center, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, step == 0 ? 0.7F : 0.55F);
         if (!targets.isEmpty()) {
             burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.9D, 0), 1 + step, 0.4D, 0.0D);
@@ -245,10 +256,11 @@ public class HammerSkills {
             if (grade(player, 0) >= 3) targets.forEach(CrowdControl::stagger);
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 6, 1.6D, 0.0D);
             ring(player, ParticleTypes.CLOUD, player.position(), radius - 0.4D, 0.2D);
-            slam(player);
+            hammerLand(player);
             sound(player, SoundEvents.GENERIC_EXPLODE, 0.8F);
             sound(player, SoundEvents.ANVIL_LAND, 0.6F);
         });
+        hammerLeap(player, 14);
         burst(player, ParticleTypes.CLOUD, player.position(), 15, 0.5D, 0.1D);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.5F);
     }
@@ -282,13 +294,11 @@ public class HammerSkills {
             return;
         }
         if (held % 4 == 0) player.addEffect(new MobEffectInstance(light ? MobEffects.MOVEMENT_SPEED : MobEffects.MOVEMENT_SLOWDOWN, 8, 0, false, false));
-        Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * 40).scale(at(player, 2, VORTEX_RADIUS) - 1.2D)).add(0, 0.9D, 0);
+        Vec3 p = player.position().add(spinSide(player, held * 40).scale(at(player, 2, VORTEX_RADIUS) - 1.2D)).add(0, 0.9D, 0);
         burst(player, ParticleTypes.CLOUD, p, 3, 0.2D, 0.02D);
         burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D);
-        if (held % 5 == 0) {
-            swing(player);
-            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
-        }
+        keepSpin(player, held, 40.0F);
+        if (held % 5 == 0) sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F);
         if (held % 10 != 0) return;
         List<LivingEntity> targets = around(player, player.position(), at(player, 2, VORTEX_RADIUS));
         hitAll(player, targets, power(player, 2, VORTEX_POWER * (rough ? VORTEX_MORE_POWER : 1.0D)), "dust_vortex");

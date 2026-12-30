@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -156,7 +155,8 @@ public class SwordSkills {
         }
         QuestLogic.onWeapon(player, "counter_slash", hits);
         ring(player, 2.2D);
-        player.swing(InteractionHand.MAIN_HAND, true);
+        // まわり全部に当たるので、体ごと1周してなぎ払う
+        SkillTools.turn(player, 1, 8);
         sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.8F);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
     }
@@ -168,6 +168,7 @@ public class SwordSkills {
         state.chain = (step + 1) % 3;
         if (step != 2) return;
         state.meleeMult = (float) THRUST_POWER;
+        SkillTools.motion(player, Motions.SWORD_THRUST, 10);
         SkillTools.later(player, 1, () -> {
             SkillTools.hitAll(player, WeaponCombat.targetsInFront(player, THRUST_RANGE, 0.9D).stream().filter(e -> e != target).toList(), THRUST_POWER, null);
             Vec3 look = player.getLookAngle(), from = player.getEyePosition().add(0, -0.4D, 0);
@@ -191,7 +192,7 @@ public class SwordSkills {
         QuestLogic.onWeapon(player, "shield_charge", hits);
         ring(player, last ? 2.6D : 2.0D);
         if (last) SkillTools.burst(player, ParticleTypes.EXPLOSION, player.position().add(WeaponCombat.flatLook(player).scale(2.0D)).add(0, 1, 0), 2, 0.5D, 0.0D);
-        player.swing(InteractionHand.MAIN_HAND, true);
+        SkillTools.motion(player, last ? Motions.SWORD_CLEAVE : Motions.SWORD_SWEEP, 10);
         sound(player, last ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_SWEEP, last ? 0.7F : 1.1F);
     }
 
@@ -231,7 +232,7 @@ public class SwordSkills {
             SkillTools.later(player, i, () -> SkillTools.ring(player, ParticleTypes.END_ROD, player.position(), r, 0.6D));
         }
         SkillTools.burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 1, 0), 1 + count / 2, 1.0D, 0.0D);
-        player.swing(InteractionHand.MAIN_HAND, true);
+        SkillTools.motion(player, Motions.SWORD_BASH, 8);
         SkillTools.sound(player, player.position(), SoundEvents.GENERIC_EXPLODE, 0.8F, 1.5F);
     }
 
@@ -269,12 +270,13 @@ public class SwordSkills {
             level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.01);
             if (i % 5 == 0) level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
-        player.swing(InteractionHand.MAIN_HAND, true);
+        SkillTools.motion(player, second ? Motions.SWORD_SWEEP_BACK : Motions.SWORD_SWEEP, 11);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, second ? 1.2F : 0.9F);
     }
 
     private static void chargeTick(ServerPlayer player, WeaponStates.State state) {
         Vec3 look = WeaponCombat.flatLook(player);
+        SkillTools.keepMotion(player, player.level().getGameTime(), Motions.SWORD_RUSH);
         push(player, new Vec3(look.x * 1.1D, Math.min(0.0D, player.getDeltaMovement().y), look.z * 1.1D));
         for (LivingEntity e : WeaponCombat.targets(player, player.getBoundingBox().expandTowards(look).inflate(0.7D, 0.3D, 0.7D))) {
             if (!state.chargeHit.add(e.getId())) continue;
@@ -338,7 +340,7 @@ public class SwordSkills {
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.x, p.y, p.z, 3, 0.4 * width, 0.2, 0.4 * width, 0.0);
         }
-        player.swing(InteractionHand.MAIN_HAND, true);
+        SkillTools.motion(player, first ? Motions.SWORD_SLASH : Motions.SWORD_RETURN, first ? 10 : 7);
         sound(player, SoundEvents.PLAYER_ATTACK_STRONG, 0.7F);
         sound(player, SoundEvents.CHAIN_PLACE, 0.8F);
     }

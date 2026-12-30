@@ -2,7 +2,6 @@ package com.Baran.MineProtocol.client.weapon;
 
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.network.SkillFxPacket;
-import com.Baran.MineProtocol.weapon.HammerMoreSkills;
 import com.Baran.MineProtocol.weapon.HammerSkills;
 import com.Baran.MineProtocol.weapon.WeaponDefs;
 import com.Baran.MineProtocol.weapon.WeaponItem;
@@ -23,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -37,15 +37,20 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, value = Dist.CLIENT)
 public class HammerRender {
 
-    private static final int SPIN_TICKS = 8;   // ダストボルテックスで回っている間
     private static final Map<Player, Integer> SWINGS = new WeakHashMap<>();
     private static float raised;
 
     // 振り方。何も言われなければ横振りで、続けて振ると向きが逆になる
-    public static final int SWEEP = 0, SLAM = 1, SHOT = 2, BACK = 3;
-    private static final int BACK_TICKS = 40;    // 前の横振りからこの時間が過ぎたら、最初の向きに戻る
+    public static final int SWEEP = 0, SLAM = 1, SHOT = 2, BACK = 3, LIFT = 4, DIVE = 5, IMPACT = 6, SMASH = 7;
+    // 跳んで叩きつける技の、それぞれの長さ（LIFT と DIVE は、次の動きが来るまで続く）
+    private static final int LIFT_TICKS = 40, DIVE_TICKS = 60, IMPACT_TICKS = 14;
+    // 体が前へ倒れる角度と、地面から浮く高さ {今の角度, 前の角度, 今の高さ, 前の高さ}
+    private static final Map<Player, float[]> LEAN = new WeakHashMap<>();
+    // 左クリックの3段：右から左、左から右、上から叩きつけ。COMBO_RESET の間振らなければ、1段目に戻る
+    private static final int[] COMBO = {SWEEP, BACK, SMASH};
+    private static final int COMBO_RESET = 55;
     private static final Map<Player, Integer> STYLES = new WeakHashMap<>(), LAST = new WeakHashMap<>();
-    private static final Map<Player, Boolean> BACKS = new WeakHashMap<>();
+    private static final Map<Player, Integer> STEPS = new WeakHashMap<>();
 
     static boolean isHammer(ItemStack stack) {
         return stack.getItem() instanceof WeaponItem w && w.kind() == WeaponKind.HAMMER;
@@ -57,19 +62,24 @@ public class HammerRender {
         Player player = event.player;
         if (event.phase != TickEvent.Phase.END || !player.level().isClientSide) return;
         int t = SWINGS.getOrDefault(player, 0);
+        lean(player, t);
         if (!isHammer(player.getMainHandItem())) {
             if (t > 0) SWINGS.remove(player);
             STYLES.remove(player);
             return;
         }
         if (t == 0 && !player.swinging) return;
-        int length = player == Minecraft.getInstance().player && (WeaponClientEvents.isHeld(WeaponKind.HAMMER, 2) || WeaponClientEvents.isHeld(WeaponKind.HAMMER, HammerMoreSkills.THROW)) ? SPIN_TICKS : HammerSkills.SWING_TICKS;
+        int length = switch (STYLES.getOrDefault(player, SWEEP)) {
+            case LIFT -> LIFT_TICKS;
+            case DIVE -> DIVE_TICKS;
+            case IMPACT -> IMPACT_TICKS;
+            default -> HammerSkills.SWING_TICKS;
+        };
         if (t == 0 && !STYLES.containsKey(player)) {
-            // 1発目は外から内へ、2発目は返しながらすくい上げる
-            boolean back = player.tickCount - LAST.getOrDefault(player, -1000) < BACK_TICKS && !BACKS.getOrDefault(player, true);
-            BACKS.put(player, back);
+            int step = player.tickCount - LAST.getOrDefault(player, -1000) > COMBO_RESET ? 0 : (STEPS.getOrDefault(player, -1) + 1) % COMBO.length;
+            STEPS.put(player, step);
             LAST.put(player, player.tickCount);
-            STYLES.put(player, back ? BACK : SWEEP);
+            STYLES.put(player, COMBO[step]);
         }
         t++;
         player.oAttackAnim = Math.min(1.0F, (t - 1) / (float) length);
@@ -81,6 +91,40 @@ public class HammerRender {
             player.attackAnim = t / (float) length;
             SWINGS.put(player, t);
         }
+    }
+
+    // 跳ぶときは少しのけぞり、落ちるときは頭から突っ込み、叩きつけた瞬間は体が浮いたままになる
+    private static void lean(Player player, int t) {
+        float[] now = LEAN.get(player);
+        int style = t > 0 && isHammer(player.getMainHandItem()) ? STYLES.getOrDefault(player, SWEEP) : SWEEP;
+        if (now == null) {
+            if (style < LIFT) return;
+            LEAN.put(player, now = new float[4]);
+        }
+        float to = 0.0F, lift = 0.0F;
+        if (style == LIFT) {
+            to = -15.0F;
+        } else if (style == DIVE) {
+            double x = player.getX() - player.xo, y = player.getY() - player.yo, z = player.getZ() - player.zo;
+            to = y < -0.1D ? 90.0F + (float) Math.toDegrees(Math.atan2(-y, Math.sqrt(x * x + z * z))) : 135.0F;
+            to = Math.min(to, 150.0F);
+        } else if (style == IMPACT && t < IMPACT_TICKS / 2) {
+            to = 135.0F;
+            lift = 0.45F;
+        }
+        now[1] = now[0];
+        now[3] = now[2];
+        now[0] += (to - now[0]) * 0.55F;
+        now[2] += (lift - now[2]) * 0.7F;
+        if (style < LIFT && Math.abs(now[0]) < 2.0F) LEAN.remove(player);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderPre(RenderPlayerEvent.Pre event) {
+        float[] now = LEAN.get(event.getEntity());
+        if (now == null || SpinRender.spinning(event.getEntity())) return;
+        float partial = event.getPartialTick();
+        SpinRender.tumble(event, Mth.lerp(partial, now[1], now[0]), false, Mth.lerp(partial, now[3], now[2]));
     }
 
     // 頭が飛んでいる間は手元のハンマーを柄だけに、飛んでいる玉は頭だけにする
@@ -149,6 +193,15 @@ public class HammerRender {
                         x = curve(t, x, 0.02F, -2.9F, 0.25F, -0.7F, 0.6F, -0.7F);
                         y = -0.2F;
                     }
+                    // 大きく振りかぶってから、ダメージが入る瞬間（3ティック目）に叩きつける
+                    case SMASH -> {
+                        x = curve(t, x, 0.12F, -3.0F, 0.28F, -0.55F, 0.7F, -0.5F);
+                        y = -0.2F;
+                    }
+                    case LIFT -> x = curve(t, x, 0.12F, -3.3F, 1.0F, -3.3F);
+                    case DIVE -> x = curve(t, -3.3F, 0.05F, -3.0F, 1.0F, -3.0F);
+                    // 体が前に倒れているので、頭の上から胸の前へ振ると、玉がちょうど真下の地面に当たる
+                    case IMPACT -> x = curve(t, x, 0.02F, -3.0F, 0.15F, -2.3F, 0.5F, -2.2F);
                     case SHOT -> {
                         x = curve(t, x, 0.15F, -1.6F, 0.6F, -1.5F);
                         y = -0.1F;
@@ -172,7 +225,13 @@ public class HammerRender {
     static boolean hand(PoseStack pose, Player player, HumanoidArm arm, float equip, float t) {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F, yaw = 0.0F, pitch = 0.0F, push = 0.0F;
         if (t > 0.0F) switch (STYLES.getOrDefault(player, SWEEP)) {
-            case SLAM -> {
+            case SMASH -> {
+                yaw = curve(t, 0.0F, 0.2F, 12.0F, 0.7F, 12.0F);
+                pitch = curve(t, 0.0F, 0.12F, 50.0F, 0.28F, -16.0F, 0.7F, -16.0F);
+            }
+            case LIFT -> pitch = curve(t, 0.0F, 0.12F, 45.0F, 1.0F, 45.0F);
+            case DIVE -> pitch = 45.0F;
+            case SLAM, IMPACT -> {
                 yaw = curve(t, 0.0F, 0.2F, 12.0F, 0.6F, 12.0F);
                 pitch = curve(t, 0.0F, 0.02F, 50.0F, 0.25F, -14.0F, 0.6F, -14.0F);
             }
@@ -196,7 +255,7 @@ public class HammerRender {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderHand(RenderHandEvent event) {
         if (event.getHand() == InteractionHand.MAIN_HAND) {
-            raised = isHammer(event.getItemStack()) ? event.getEquipProgress() * 0.6F : 0;
+            raised = isHammer(event.getItemStack()) && !SpinRender.spinning(Minecraft.getInstance().player) ? event.getEquipProgress() * 0.6F : 0;
             event.getPoseStack().translate(0, raised, 0);
         } else {
             // 左手には影響させない

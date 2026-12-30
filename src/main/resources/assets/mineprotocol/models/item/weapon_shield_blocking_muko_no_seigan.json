@@ -1,6 +1,1 @@
-{
-  "parent": "mineprotocol:item/weapon_shield_blocking_base",
-  "textures": {
-    "shield": "mineprotocol:item/weapon_shield_muko_no_seigan"
-  }
-}
+{"parent": "mineprotocol:item/weapon_shield_blocking_base_c", "textures": {"shield": "mineprotocol:item/weapon_shield_muko_no_seigan"}}

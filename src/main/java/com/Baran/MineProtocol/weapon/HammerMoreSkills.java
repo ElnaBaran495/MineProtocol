@@ -198,14 +198,12 @@ public class HammerMoreSkills {
             sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F + level * 0.2F);
         }
         for (int i = 0; i < 2; i++) {
-            Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * (36 + level * 8) + i * 180).scale(radius - 0.6D)).add(0, 0.9D, 0);
+            Vec3 p = player.position().add(spinSide(player, held * (36 + level * 8) + i * 180).scale(radius - 0.6D)).add(0, 0.9D, 0);
             burst(player, level == 2 ? ParticleTypes.FLAME : ParticleTypes.CRIT, p, 3, 0.15D, 0.02D);
             if (i == 0) burst(player, ParticleTypes.SWEEP_ATTACK, p, 1, 0.0D, 0.0D);
         }
-        if (held % 5 == 0) {
-            swing(player);
-            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F + level * 0.15F);
-        }
+        keepSpin(player, held, 36.0F + level * 8);
+        if (held % 5 == 0) sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F + level * 0.15F);
         if (held % 10 != 0) return;
         hitAll(player, around(player, player.position(), radius), power(player, THROW, THROW_POWER[level]), null);
     }
@@ -233,6 +231,7 @@ public class HammerMoreSkills {
             if (grade(player, BOOST) >= 4) targets.forEach(CrowdControl::stagger);
             slamFx(player, center, BOOST_RADIUS);
         });
+        hammerLeap(player, 13);
         sound(player, SoundEvents.GENERIC_EXPLODE, 1.3F);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.6F);
     }
@@ -240,7 +239,7 @@ public class HammerMoreSkills {
     private static void slamFx(ServerPlayer player, Vec3 center, double radius) {
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 4, radius * 0.35D, 0.0D);
         ring(player, ParticleTypes.CLOUD, center, radius - 0.4D, 0.2D);
-        slam(player);
+        hammerLand(player);
         sound(player, SoundEvents.GENERIC_EXPLODE, 0.9F);
         sound(player, SoundEvents.ANVIL_LAND, 0.6F);
     }
@@ -266,6 +265,7 @@ public class HammerMoreSkills {
                 rocks(player, state, center, radius);
             });
         });
+        hammerLeap(player, 9);
         burst(player, ParticleTypes.CLOUD, player.position(), 12, 0.4D, 0.1D);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.6F);
     }
@@ -328,7 +328,7 @@ public class HammerMoreSkills {
             push(player, Vec3.ZERO);
             hitAll(player, around(player, player.position(), radius), power(player, ANCHOR, at(player, ANCHOR, ANCHOR_POWER) * (wide ? ANCHOR_MORE : 1.0D)), null);
             for (int a = 0; a < 6; a++) burst(player, ParticleTypes.SWEEP_ATTACK, player.position().add(Vec3.directionFromRotation(0, a * 60).scale(radius * 0.7D)).add(0, 1, 0), 1, 0.0D, 0.0D);
-            swing(player);
+            turn(player, 2, 14);
             sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.6F);
             sound(player, SoundEvents.ANVIL_LAND, 0.8F);
         });

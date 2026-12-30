@@ -1,6 +1,1 @@
-{
-  "parent": "mineprotocol:item/weapon_shield_base",
-  "textures": {
-    "shield": "mineprotocol:item/weapon_shield_refuge"
-  }
-}
+{"parent": "mineprotocol:item/weapon_shield_base_a", "textures": {"shield": "mineprotocol:item/weapon_shield_refuge"}}

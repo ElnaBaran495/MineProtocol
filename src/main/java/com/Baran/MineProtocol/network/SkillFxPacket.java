@@ -12,8 +12,8 @@ import java.util.function.Supplier;
 // サーバー → クライアント：スキルの見た目だけのお知らせ。owner は使ったプレイヤー、ticks は残る時間
 public record SkillFxPacket(int owner, int type, Vec3 pos, float radius, int color, int ticks) {
 
-    // その場に残る円、円を全部消す、両手の斧を同時に振る、ギターで殴る（ticks の間ネックを握る）、ギターを弾く、ハンマーの振り方（ticks が 1 なら叩きつけ、2 なら撃つ）、ハンマーの頭が飛んでいるか
-    public static final int AREA = 0, CLEAR = 1, BOTH_HANDS = 2, SMASH = 3, STRUM = 4, HAMMER = 5, HEAD = 6;
+    // その場に残る円、円を全部消す、両手の斧を同時に振る（ticks が 1 なら振り上げたまま、2 なら叩きつけ）、ギターで殴る（ticks の間ネックを握る）、ギターを弾く、ハンマーの振り方（ticks は HammerRender の番号）、ハンマーの頭が飛んでいるか、体ごと回る（radius は1ティックに回る角度、color が 1 なら頭を前に、2 なら横向きに体を寝かせて回る）、槍と杖の動き（color は Motions の番号）
+    public static final int AREA = 0, CLEAR = 1, BOTH_HANDS = 2, SMASH = 3, STRUM = 4, HAMMER = 5, HEAD = 6, SPIN = 7, MOTION = 8;
 
     public static void encode(SkillFxPacket msg, FriendlyByteBuf buf) {
         buf.writeVarInt(msg.owner);

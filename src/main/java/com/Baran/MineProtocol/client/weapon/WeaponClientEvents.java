@@ -164,12 +164,6 @@ public class WeaponClientEvents {
         return drawTicks;
     }
 
-    // その番号のスキルを置いたキーを、押し続けているか
-    public static boolean isHeld(WeaponKind kind, int skill) {
-        for (int i = 0; i < 4; i++) if (held[i] && ClientWeaponData.slot(kind, i) == skill) return true;
-        return false;
-    }
-
     @SubscribeEvent
     public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();

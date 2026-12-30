@@ -100,7 +100,7 @@ public class SwordMoreSkills {
                 if (alpha(player, TAUNT)) state.armorUntil = Math.max(state.armorUntil, now + TAUNT_ARMOR);
                 ring(player, ParticleTypes.ANGRY_VILLAGER, player.position(), 1.1D, 1.5D);
                 sound(player, SoundEvents.RAID_HORN.value(), 1.4F);
-                swing(player);
+                motion(player, Motions.SWORD_LIFT, 16);
             }
             case FORTRESS -> {
                 cooldown(player, FORTRESS, FORTRESS_COOLDOWN);
@@ -112,6 +112,7 @@ public class SwordMoreSkills {
                     state.dirty = true;
                 }
                 for (int i = 0; i < 3; i++) ring(player, ParticleTypes.ENCHANTED_HIT, player.position(), 1.2D, 0.3D + i * 0.7D);
+                motion(player, Motions.SWORD_LIFT, 16);
                 sound(player, SoundEvents.ARMOR_EQUIP_NETHERITE, 0.6F);
                 sound(player, SoundEvents.BEACON_ACTIVATE, 1.4F);
                 QuestLogic.onWeapon(player, "fortress", 1);
@@ -135,6 +136,7 @@ public class SwordMoreSkills {
         if (state.holding == PILLAR) {
             int max = at(player, PILLAR, PILLAR_LEVELS), step = pillarStep(player);
             AxeSkills.charging(player, now - state.holdStart, max, step);
+            keepMotion(player, now - state.holdStart, Motions.SWORD_LIFT);
             if (now - state.holdStart >= step * max + AxeSkills.CHARGE_WAIT) release(player, state, PILLAR);
         }
         if (state.holding == DASH) dashTick(player, state, now - state.holdStart);
@@ -181,7 +183,7 @@ public class SwordMoreSkills {
                 if (n % 4 == 0) spiralUp(player, ParticleTypes.WAX_ON, center, PILLAR_RADIUS - 0.8D, 4.0D, n * 25.0F);
             });
         }
-        swing(player);
+        motion(player, Motions.SWORD_PLANT, 14);
         sound(player, SoundEvents.BEACON_ACTIVATE, 1.5F + level * 0.15F);
     }
 
@@ -208,7 +210,7 @@ public class SwordMoreSkills {
             });
         }
         QuestLogic.onWeapon(player, "enhance_circle", 1);
-        swing(player);
+        motion(player, Motions.SWORD_PLANT, 14);
         sound(player, SoundEvents.TRIDENT_HIT_GROUND, 0.8F);
         sound(player, SoundEvents.BEACON_POWER_SELECT, 1.2F);
     }
@@ -230,6 +232,7 @@ public class SwordMoreSkills {
 
     private static void rush(ServerPlayer player, double speed) {
         Vec3 look = WeaponCombat.flatLook(player);
+        keepMotion(player, now(player), Motions.SWORD_RUSH);
         push(player, new Vec3(look.x * speed, player.onGround() ? 0.0D : -0.35D, look.z * speed));
         burst(player, ParticleTypes.CLOUD, player.position().add(0, 0.2D, 0), 2, 0.2D, 0.02D);
     }
@@ -268,7 +271,8 @@ public class SwordMoreSkills {
         hitAll(player, around(player, center, radius), power(player, DASH, FINISH_POWER * more), "shield_dash");
         ring(player, ParticleTypes.SWEEP_ATTACK, center, radius * 0.6D, 1.0D);
         burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.8D, 0), more > 1.0D ? 4 : 2, 0.8D, 0.0D);
-        swing(player);
+        // まわりをなぎ払うので、体ごと1周する
+        turn(player, 1, 8);
         sound(player, SoundEvents.PLAYER_ATTACK_CRIT, more > 1.0D ? 0.6F : 0.9F);
     }
 
@@ -295,7 +299,7 @@ public class SwordMoreSkills {
         hitAll(player, WeaponCombat.targetsInFront(player, 3.6D, 0.1D), power, "sunrise_charge");
         wave(player);
         if (last && grade(player, SUNRISE) >= 4) beam(player, state);
-        swing(player);
+        motion(player, last ? Motions.SWORD_CLEAVE : Motions.SWORD_SWEEP, 10);
         sound(player, last ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_SWEEP, last ? 0.8F : 1.1F);
         return true;
     }
@@ -337,6 +341,7 @@ public class SwordMoreSkills {
             if (i == 0) heal.run(); else lasting(player, i * gap, heal);
         }
         sound(player, SoundEvents.BEACON_POWER_SELECT, 1.7F);
+        motion(player, Motions.SWORD_LIFT, 16);
         QuestLogic.onWeapon(player, "regeneration", 1);
     }
 
@@ -364,7 +369,7 @@ public class SwordMoreSkills {
             later(player, i * 2, () -> ring(player, ParticleTypes.CRIT, player.position(), r, 0.5D));
         }
         burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 1, 0), 2, 0.6D, 0.0D);
-        swing(player);
+        motion(player, Motions.SWORD_BASH, 10);
         sound(player, SoundEvents.RAVAGER_ROAR, 1.1F);
         sound(player, SoundEvents.SHIELD_BLOCK, 0.6F);
     }
@@ -399,7 +404,7 @@ public class SwordMoreSkills {
                     sound(player, center, SoundEvents.GENERIC_EXPLODE, 0.8F, 1.3F);
                 }));
         ring(player, ParticleTypes.ENCHANTED_HIT, center, radius, 0.2D);
-        swing(player);
+        motion(player, Motions.SWORD_CLEAVE, 12);
         sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F);
     }
 

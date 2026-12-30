@@ -21,6 +21,9 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Optional;
@@ -212,7 +215,30 @@ public class SkillTools {
     }
 
     public static void swing(ServerPlayer player, boolean left) {
+        // 槍・杖・剣・弓は、自分で作った動きを使う。何も決めていない技は、なぎ払い（弓は撃つ形）になる
+        WeaponKind kind = WeaponStates.get(player).kind;
+        int id = kind == null ? -1 : switch (kind) {
+            case SPEAR -> Motions.SPEAR_SWEEP;
+            case STAFF -> Motions.STAFF_SWEEP;
+            case SWORD -> Motions.SWORD_SWEEP;
+            case BOW -> Motions.BOW_SHOT;
+            default -> -1;
+        };
+        if (id >= 0) {
+            motion(player, id, kind == WeaponKind.SWORD ? 10 : 8);
+            return;
+        }
         player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+    }
+
+    // 槍・杖・剣の動き。id は Motions の番号、ticks は動きの長さ
+    public static void motion(ServerPlayer player, int id, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.MOTION, player.position(), 0.0F, id, ticks));
+    }
+
+    // 押している間、同じ構えを続ける。毎ティック呼ぶ
+    public static void keepMotion(ServerPlayer player, long held, int id) {
+        if (held <= 1 || held % 3 == 0) motion(player, id, 6);
     }
 
     // 斧：両手の斧を同時に振る
@@ -221,10 +247,37 @@ public class SkillTools {
         fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.BOTH_HANDS, player.position(), 0.0F, 0, 0));
     }
 
+    // 斧で跳んで叩きつける技：両手の斧を振り上げて跳び、着地で axeLand を呼ぶ
+    public static void axeLeap(ServerPlayer player) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.BOTH_HANDS, player.position(), 0.0F, 0, 1));
+    }
+
+    public static void axeLand(ServerPlayer player) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.BOTH_HANDS, player.position(), 0.0F, 0, 2));
+    }
+
     // ハンマー：叩きつける動きと、玉を撃つ動き。普通の swing なら横振りになる
     public static void slam(ServerPlayer player) {
         swing(player);
         fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.HAMMER, player.position(), 0.0F, 0, 1));
+    }
+
+    // ハンマーで跳んで叩きつける技：右手を振り上げて跳び、diveAt で頭から落ち、着地で hammerLand を呼ぶ
+    public static void hammerLeap(ServerPlayer player, int diveAt) {
+        hammer(player, 4);
+        WeaponStates.State state = WeaponStates.get(player);
+        later(player, diveAt - 1, () -> {
+            if (state.onLand != null) hammer(player, 5);
+        });
+    }
+
+    // 体ごと玉を叩きつける
+    public static void hammerLand(ServerPlayer player) {
+        hammer(player, 6);
+    }
+
+    private static void hammer(ServerPlayer player, int style) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.HAMMER, player.position(), 0.0F, 0, style));
     }
 
     public static void shoot(ServerPlayer player) {
@@ -246,6 +299,31 @@ public class SkillTools {
     // ギター：構えたまま弾く
     public static void strum(ServerPlayer player) {
         fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.STRUM, player.position(), 0.0F, 0, 0));
+    }
+
+    // 体ごと回る。speed は1ティックに回る角度。押している間回る技は、短い ticks で何度も呼ぶ（止まったら正面を向いて終わる）
+    public static void spin(ServerPlayer player, float speed, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.SPIN, player.position(), speed, 0, ticks));
+    }
+
+    // ticks の間に、ちょうど turns 周する
+    public static void turn(ServerPlayer player, int turns, int ticks) {
+        spin(player, 360.0F * turns / ticks, ticks);
+    }
+
+    // ticks の間に、体を横向きに寝かせたまま、車輪のように turns 周する（2 を 1 にすると、頭を前にして寝るドリルの形になる）
+    public static void wheel(ServerPlayer player, int turns, int ticks) {
+        fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.SPIN, player.position(), 360.0F * turns / ticks, 2, ticks));
+    }
+
+    // 押している間回る技で、毎ティック呼ぶ
+    public static void keepSpin(ServerPlayer player, long held, float speed) {
+        if (held <= 1 || held % 3 == 0) spin(player, speed, 5);
+    }
+
+    // 回っている武器がある方向（粒子を出す場所）。右手の武器の位置で、上から見て左回り
+    public static Vec3 spinSide(ServerPlayer player, float angle) {
+        return Vec3.directionFromRotation(0, player.getYRot() + 90.0F - angle);
     }
 
     // エリアの色（スキルアイコンの色と同じ）。攻撃のエリアは、見づらくなるので円を出さない
@@ -315,12 +393,16 @@ public class SkillTools {
 
     // yaw は正面の向き
     public static Entity display(ServerPlayer player, ItemStack stack, Vec3 pos, float width, float height, float yaw) {
+        return display(player, stack, pos, width, height, yaw, new Quaternionf());
+    }
+
+    private static Entity display(ServerPlayer player, ItemStack stack, Vec3 pos, float width, float height, float yaw, Quaternionf turn) {
         Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, player.level());
         CompoundTag tag = new CompoundTag();
         tag.put("item", stack.save(new CompoundTag()));
         CompoundTag shape = new CompoundTag();
         shape.put("translation", floats(0, 0, 0));
-        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("left_rotation", floats(turn.x, turn.y, turn.z, turn.w));
         shape.put("scale", floats(width, height, width));
         shape.put("right_rotation", floats(0, 0, 0, 1));
         tag.put("transformation", shape);
@@ -330,6 +412,17 @@ public class SkillTools {
         entity.addTag(FX_TAG);
         player.level().addFreshEntity(entity);
         return entity;
+    }
+
+    // 槍を、穂先が look を向くように置く（絵は左下が柄の端、右上が穂先）
+    public static Entity spear(ServerPlayer player, Vec3 pos, Vec3 look, float size) {
+        Vector3f tip = look.normalize().toVector3f(), up = new Vector3f(0, 1, 0);
+        // 真上や真下に投げるときは、体の向きを上の代わりにする
+        if (Math.abs(tip.y) > 0.99F) up = WeaponCombat.flatLook(player).toVector3f();
+        up.sub(new Vector3f(tip).mul(up.dot(tip))).normalize();
+        float q = 0.70710677F;
+        Quaternionf turn = new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(up).sub(tip).mul(q), new Vector3f(up).add(tip).mul(q), new Vector3f(up).cross(tip)));
+        return display(player, player.getMainHandItem().copyWithCount(1), pos, size, size, 0.0F, turn);
     }
 
     private static ListTag floats(float... values) {

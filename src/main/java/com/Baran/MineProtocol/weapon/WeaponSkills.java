@@ -176,7 +176,7 @@ public class WeaponSkills {
         switch (kind) {
             case AXE -> state.meleeMult = AxeSkills.normal(player, state, target, step);
             case HAMMER -> {
-                state.chain = (step + 1) % 2;
+                state.chain = (step + 1) % HammerSkills.SWING_POWER.length;
                 // 持ち替えた直後でも1発目から全力で当たるように、バニラが減らしたぶんを戻す
                 float scale = player.getAttackStrengthScale(0.5F);
                 state.meleeMult = (float) HammerSkills.SWING_POWER[step] / (0.2F + scale * scale * 0.8F);
@@ -189,7 +189,7 @@ public class WeaponSkills {
                 if (step == 1 && target instanceof LivingEntity living) {
                     SkillTools.later(player, 4, () -> {
                         if (living.isAlive() && living.distanceToSqr(player) < 49.0D) WeaponCombat.hit(player, living, SpearSkills.CHAIN_POWER[1]);
-                        SkillTools.swing(player);
+                        SkillTools.motion(player, Motions.SPEAR_SWEEP, 8);
                     });
                 }
             }

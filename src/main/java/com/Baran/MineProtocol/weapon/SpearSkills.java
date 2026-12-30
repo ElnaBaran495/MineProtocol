@@ -172,7 +172,7 @@ public class SpearSkills {
         leap(player, back.add(0, back == Vec3.ZERO ? 0.95D : 0.6D, 0), 0, () -> {
         });
         burst(player, ParticleTypes.CLOUD, player.position(), 12, 0.4D, 0.08D);
-        swing(player);
+        motion(player, Motions.SPEAR_BACK, 8);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.3F);
     }
 
@@ -191,7 +191,14 @@ public class SpearSkills {
         for (int i = 0; i < count; i++) {
             Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + (i - (count - 1) / 2) * 16.0F), from = player.getEyePosition().add(look.scale(0.6D));
             state.shots.add(new WeaponShot(from, look.scale(2.2D), 26.0D).radius(0.7D + wider * 0.5D).particle(zone ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT)
-                .display(display(player, player.getMainHandItem().copyWithCount(1), from, 1.2F, 1.2F)).onEnd(p -> {
+                .display(spear(player, from, look, 1.4F)).onEnd(p -> {
+                    // 当たった場所に、少しの間だけ刺さったまま残る
+                    Entity stuck = spear(player, p.subtract(look.scale(0.5D)), look, 1.4F);
+                    state.fx.add(stuck);
+                    lasting(player, 8, () -> {
+                        stuck.discard();
+                        state.fx.remove(stuck);
+                    });
                     List<LivingEntity> targets = around(player, p, 2.4D + wider).stream().filter(e -> done.add(e.getId())).toList();
                     hitAll(player, targets, grade >= 3 ? THROW_POWER_G3 : THROW_POWER, null);
                     if (wider > 0) ring(player, ParticleTypes.CRIT, p, 2.0D + wider, 0.2D);
@@ -204,7 +211,7 @@ public class SpearSkills {
                     sound(player, p, SoundEvents.TRIDENT_HIT_GROUND, 1.0F, 0.9F);
                 }));
         }
-        swing(player);
+        motion(player, Motions.SPEAR_THROW, 9);
         sound(player, SoundEvents.TRIDENT_THROW, 1.0F);
     }
 
@@ -216,9 +223,10 @@ public class SpearSkills {
             hitAll(player, around(player, player.position(), 2.8D), DIVE_POWER, null);
             ring(player, ParticleTypes.CLOUD, player.position(), 2.4D, 0.2D);
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 2, 0.6D, 0.0D);
-            swing(player);
+            motion(player, Motions.SPEAR_SLAM, 12);
             sound(player, SoundEvents.GENERIC_EXPLODE, 1.4F);
         });
+        motion(player, Motions.SPEAR_DIVE, 60);
         sound(player, SoundEvents.TRIDENT_RIPTIDE_1, 1.4F);
     }
 
@@ -234,7 +242,8 @@ public class SpearSkills {
             Vec3 p = from.add(look.scale(d));
             player.serverLevel().sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
         }
-        swing(player);
+        // 低い音の突きは、両手で引いてから突く強い一撃
+        motion(player, pitch < 1.0F ? Motions.SPEAR_THRUST : Motions.SPEAR_JAB, pitch < 1.0F ? 11 : 3);
         sound(player, SoundEvents.PLAYER_ATTACK_STRONG, pitch);
     }
 
@@ -268,6 +277,8 @@ public class SpearSkills {
         for (int i = 0; i < 3; i++) {
             int n = i;
             later(player, i * 9, () -> {
+                // 3ティック後の当たる瞬間に、穂先が前を通る
+                motion(player, Motions.SPEAR_UPPER, n == 2 ? 13 : 9);
                 push(player, WeaponCombat.flatLook(player).scale(n == 2 ? 0.3D : 0.7D));
                 later(player, 3, () -> {
                     List<LivingEntity> targets = front(player, 4.0D, 0.3D);
@@ -287,7 +298,6 @@ public class SpearSkills {
                     Vec3 p = player.position().add(WeaponCombat.flatLook(player).scale(2.0D));
                     for (int k = 0; k < 6; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.2D, 0.05D);
                     burst(player, ParticleTypes.SWEEP_ATTACK, p.add(0, 1.0D + n * 0.3D, 0), 1, 0.0D, 0.0D);
-                    swing(player);
                     sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F + n * 0.2F);
                 });
             });
@@ -318,11 +328,21 @@ public class SpearSkills {
                 for (int k = 0; k < 4; k++) burst(player, ParticleTypes.CRIT, p.add(0, k * 0.5D, 0), 2, 0.1D, 0.02D);
             }
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.4D, 0), 3, 1.2D, 0.0D);
-            swing(player);
+            motion(player, Motions.SPEAR_SLAM, 14);
             sound(player, SoundEvents.TRIDENT_HIT_GROUND, 0.6F);
             sound(player, SoundEvents.GENERIC_EXPLODE, 1.3F);
         });
+        diving(player);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F);
+    }
+
+    // 跳び上がってから急降下する技の動き。落ち始めるところで、頭から突っ込む形になる
+    static void diving(ServerPlayer player) {
+        motion(player, Motions.SPEAR_LEAP, 12);
+        WeaponStates.State state = WeaponStates.get(player);
+        later(player, 9, () -> {
+            if (state.onLand != null) motion(player, Motions.SPEAR_DIVE, 60);
+        });
     }
 
     private static void stab(ServerPlayer player) {

@@ -1,6 +1,1 @@
-{
-  "parent": "mineprotocol:item/weapon_shield_blocking_base",
-  "textures": {
-    "shield": "mineprotocol:item/weapon_shield_dragon_nail"
-  }
-}
+{"parent": "mineprotocol:item/weapon_shield_blocking_base_b", "textures": {"shield": "mineprotocol:item/weapon_shield_dragon_nail"}}

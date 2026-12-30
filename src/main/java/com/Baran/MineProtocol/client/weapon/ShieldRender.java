@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.weapon.SwordWeaponItem;
 import com.Baran.MineProtocol.weapon.WeaponDefs;
 import com.Baran.MineProtocol.weapon.WeaponItem;
+import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.Baran.MineProtocol.weapon.WeaponSeries;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -83,6 +84,10 @@ public class ShieldRender {
         });
     }
 
+    private static WeaponKind main(Player player) {
+        return player.getMainHandItem().getItem() instanceof WeaponItem weapon ? weapon.kind() : null;
+    }
+
     // 左手に出す物。何も出さない武器なら null
     private static ItemStack leftHand(Player player) {
         ItemStack main = player.getMainHandItem();
@@ -107,7 +112,7 @@ public class ShieldRender {
         if (player.isSpectator() || left == null) return;
         HIDDEN.put(player.getUUID(), player.getInventory().offhand.get(0));
         player.getInventory().offhand.set(0, left);
-        HumanoidModel.ArmPose pose = isGuarding(player) ? HumanoidModel.ArmPose.BLOCK : isBoth(player) ? BOTH_POSE : HumanoidModel.ArmPose.ITEM;
+        HumanoidModel.ArmPose pose = SpinRender.spinning(player) ? main(player) == WeaponKind.AXE ? SpinRender.POSE : HumanoidModel.ArmPose.BLOCK : AxeRender.active(player) ? AxeRender.POSE : isGuarding(player) ? HumanoidModel.ArmPose.BLOCK : isBoth(player) ? BOTH_POSE : HumanoidModel.ArmPose.ITEM;
         if (player.getMainArm() == HumanoidArm.RIGHT) event.getRenderer().getModel().leftArmPose = pose;
         else event.getRenderer().getModel().rightArmPose = pose;
     }
@@ -128,9 +133,17 @@ public class ShieldRender {
         boolean left = player.getMainArm() == HumanoidArm.RIGHT;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        int side = left ? -1 : 1;
+        HumanoidArm arm = left ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+        if (!SpinRender.hand(pose, player, arm, event.getPartialTick()) && !AxeRender.hand(pose, player, arm, event.getPartialTick())) swing(pose, player, event, left ? -1 : 1);
+        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, stack,
+                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, left,
+                pose, event.getMultiBufferSource(), event.getPackedLight());
+        pose.popPose();
+    }
+
+    // バニラの右手の振りと同じ動きを、左手でもする
+    private static void swing(PoseStack pose, LocalPlayer player, RenderHandEvent event, int side) {
         float swing = isBoth(player) ? player.getAttackAnim(event.getPartialTick()) : event.getSwingProgress(), root = Mth.sqrt(swing);
-        // バニラの右手の振りと同じ動きを、左手でもする
         pose.translate(side * -0.4F * Mth.sin(root * Mth.PI), 0.2F * Mth.sin(root * Mth.TWO_PI), -0.2F * Mth.sin(swing * Mth.PI));
         pose.translate(side * 0.56F, -0.52F + event.getEquipProgress() * -0.6F, -0.72F);
         pose.mulPose(Axis.YP.rotationDegrees(side * (45.0F + Mth.sin(swing * swing * Mth.PI) * -20.0F)));
@@ -138,9 +151,5 @@ public class ShieldRender {
         pose.mulPose(Axis.ZP.rotationDegrees(side * f * -20.0F));
         pose.mulPose(Axis.XP.rotationDegrees(f * -80.0F));
         pose.mulPose(Axis.YP.rotationDegrees(side * -45.0F));
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, stack,
-                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, left,
-                pose, event.getMultiBufferSource(), event.getPackedLight());
-        pose.popPose();
     }
 }

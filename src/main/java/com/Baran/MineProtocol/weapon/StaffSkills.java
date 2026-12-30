@@ -74,6 +74,7 @@ public class StaffSkills {
                     });
                 }
                 ring(player, ParticleTypes.END_ROD, player.position(), 1.2D, 0.3D);
+                motion(player, Motions.STAFF_PRAY, 16);
                 sound(player, SoundEvents.BEACON_POWER_SELECT, 1.4F);
                 QuestLogic.onWeapon(player, "concentrate", 1);
             }
@@ -149,7 +150,8 @@ public class StaffSkills {
                     ring(player, ParticleTypes.END_ROD, p, BLAST_RADIUS, 0.0D);
                     sound(player, p, SoundEvents.GENERIC_EXPLODE, 0.7F, 1.6F);
                 }));
-        swing(player);
+        // 1発目は右、2発目は左の輪、3発目は続けて両方。つなげると、杖の頭が「∞」を描く
+        motion(player, last ? Motions.STAFF_LOOP : step == 0 ? Motions.STAFF_LOOP_RIGHT : Motions.STAFF_LOOP_LEFT, last ? SHOT_GAP * 2 : SHOT_GAP);
         sound(player, last ? SoundEvents.EVOKER_CAST_SPELL : SoundEvents.ILLUSIONER_CAST_SPELL, last ? 1.3F : 1.6F + step * 0.2F);
         sound(player, SoundEvents.FIRECHARGE_USE, last ? 1.0F : 1.8F);
         StaffMoreSkills.follow(player, state, -1);
@@ -215,7 +217,7 @@ public class StaffSkills {
     }
 
     private static void icicle(ServerPlayer player, Vec3 center) {
-        swing(player);
+        motion(player, Motions.STAFF_DROP, 12);
         for (int i = 0; i < at(player, 2, ICICLE_COUNT); i++) {
             double power = power(player, 2, (i == 0 ? ICICLE_POWER : ICICLE_NEXT_POWER) * (alpha(player, 2) ? ICICLE_MORE_POWER : 1.0D));
             lasting(player, i * 7, () -> iceDrop(player, center, power));
@@ -241,7 +243,7 @@ public class StaffSkills {
     }
 
     private static void blizzard(ServerPlayer player, Vec3 center) {
-        swing(player);
+        motion(player, Motions.STAFF_DROP, 14);
         sound(player, center, SoundEvents.POWDER_SNOW_BREAK, 1.5F, 0.6F);
         double power = power(player, 3, at(player, 3, BLIZZARD_POWER)), radius = at(player, 3, BLIZZARD_RADIUS) + (alpha(player, 3) ? BLIZZARD_WIDER : 0.0D);
         int count = at(player, 3, BLIZZARD_HITS) + (beta(player, 3) ? BLIZZARD_LONGER : 0);

@@ -187,16 +187,21 @@ public class AxeSkills {
             player.heal((float) (hitAll(player, around(player, player.position(), 3.6D), TORNADO_FINISH, null) * TORNADO_HEAL));
             ring(player, ParticleTypes.SWEEP_ATTACK, player.position(), 2.4D, 0.9D);
             burst(player, ParticleTypes.EXPLOSION, player.position().add(0, 0.6D, 0), 2, 1.0D, 0.0D);
-            swing(player);
-            later(player, 3, () -> swing(player));
             sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F);
         });
+        // ドレインスパイラルを横に寝かせた形で、縦に回る
+        wheel(player, grade >= 3 ? 3 : 2, length);
         for (int i = 0; i < 3; i++) {
             int n = i;
             later(player, i * 5, () -> {
                 player.heal((float) (hitAll(player, around(player, player.position(), 3.0D), TORNADO_POWER, null) * TORNADO_HEAL));
-                ring(player, ParticleTypes.SWEEP_ATTACK, player.position(), 1.4D, 0.9D);
-                swing(player);
+                // 斬った跡も、体のまわりに縦の輪で出す
+                Vec3 look = WeaponCombat.flatLook(player), middle = player.position().add(0, 1.0D, 0);
+                for (int a = 0; a < 360; a += 45) {
+                    double r = Math.toRadians(a);
+                    burst(player, ParticleTypes.SWEEP_ATTACK, middle.add(look.scale(Math.cos(r) * 1.6D)).add(0, Math.sin(r) * 1.6D, 0), 1, 0.0D, 0.0D);
+                }
+                ring(player, ParticleTypes.CRIT, player.position(), 2.6D, 0.3D);
                 sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F + n * 0.15F);
             });
         }
@@ -218,6 +223,7 @@ public class AxeSkills {
             sound(player, SoundEvents.FIRECHARGE_USE, 1.4F);
         }
         if (spin) {
+            turn(player, 1, 8);
             ring(player, ParticleTypes.SWEEP_ATTACK, player.position(), 1.5D, 1.0D);
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F);
         } else {
@@ -244,11 +250,11 @@ public class AxeSkills {
     // まわっている間の見た目。両手の斧の軌跡が、反対側どうしで回る
     private static void spin(ServerPlayer player, long held) {
         for (int side = 0; side < 2; side++) {
-            Vec3 p = player.position().add(Vec3.directionFromRotation(0, held * 45 + side * 180).scale(2.0D)).add(0, 0.9D, 0);
+            Vec3 p = player.position().add(spinSide(player, held * 45 + side * 180).scale(2.0D)).add(0, 0.9D, 0);
             player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             burst(player, ParticleTypes.DAMAGE_INDICATOR, p, 1, 0.1D, 0.02D);
         }
-        if (held % 4 == 0) swing(player);
+        keepSpin(player, held, 45.0F);
     }
 
     private static void desperado(ServerPlayer player, WeaponStates.State state) {
@@ -268,10 +274,10 @@ public class AxeSkills {
             if (alpha(player, 3)) state.followUntil = now(player) + AGAIN_WINDOW;
             burst(player, ParticleTypes.EXPLOSION, center.add(0, 0.4D, 0), 3 + level * 2, 1.0D, 0.0D);
             ring(player, ParticleTypes.LAVA, center, 2.0D, 0.2D);
-            swing(player);
-            later(player, 3, () -> swing(player));
+            axeLand(player);
             sound(player, SoundEvents.GENERIC_EXPLODE, 1.1F - level * 0.12F);
         });
+        axeLeap(player);
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.6F);
     }
 
