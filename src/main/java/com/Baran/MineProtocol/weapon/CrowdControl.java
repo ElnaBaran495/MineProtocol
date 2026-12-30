@@ -1,5 +1,8 @@
 package com.Baran.MineProtocol.weapon;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -74,8 +77,37 @@ public class CrowdControl {
         return hold != null && entity.level().getGameTime() < hold.until;
     }
 
+    // ---------- 挑発：敵の狙いを自分に固定し、武器で受けるダメージを+10%にする ----------
+
+    private record Taunt(UUID player, long until) {
+    }
+
+    private static final Map<UUID, Taunt> TAUNTED = new HashMap<>();
+
+    public static void taunt(ServerPlayer player, LivingEntity target, int ticks) {
+        if (!target.isAlive()) return;
+        TAUNTED.put(target.getUUID(), new Taunt(player.getUUID(), target.level().getGameTime() + ticks));
+        WeaponCombat.expose(target, ticks);
+        if (target instanceof Mob mob) mob.setTarget(player);
+        SkillTools.burst(player, ParticleTypes.ANGRY_VILLAGER, target.position().add(0, target.getBbHeight() + 0.3D, 0), 2, 0.2D, 0.0D);
+    }
+
+    private static void tauntTick(LivingEntity entity) {
+        Taunt taunt = TAUNTED.get(entity.getUUID());
+        if (taunt == null) return;
+        long now = entity.level().getGameTime();
+        if (now >= taunt.until || !entity.isAlive()) {
+            TAUNTED.remove(entity.getUUID());
+            return;
+        }
+        if (now % 10 != 0 || !(entity instanceof Mob mob)) return;
+        Player player = entity.level().getPlayerByUUID(taunt.player);
+        if (player != null && player.isAlive() && !player.getAbilities().invulnerable) mob.setTarget(player);
+    }
+
     // 敵の処理の直前に毎回呼ぶ
     public static void tick(LivingEntity entity) {
+        if (!TAUNTED.isEmpty()) tauntTick(entity);
         if (HELD.isEmpty()) return;
         Hold hold = HELD.get(entity.getUUID());
         if (hold == null) return;
@@ -96,5 +128,6 @@ public class CrowdControl {
 
     public static void forget(Entity entity) {
         if (!HELD.isEmpty()) HELD.remove(entity.getUUID());
+        if (!TAUNTED.isEmpty()) TAUNTED.remove(entity.getUUID());
     }
 }

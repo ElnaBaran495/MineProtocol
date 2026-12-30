@@ -126,7 +126,7 @@ public class AxeSkills {
         }
         if (now < state.warCryUntil && now % 8 == 0) burst(player, ParticleTypes.FLAME, player.position().add(0, 0.3D, 0), 2, 0.3D, 0.02D);
         // HPが3割以下になるか、20秒当てないと、コンボが消える
-        if (state.combo > 0 && (weak(player) || now - state.comboAt > 400)) {
+        if (state.combo > 0 && (weak(player) && !AxeMoreSkills.keepCombo(player, state, now) || now - state.comboAt > 400)) {
             state.combo = 0;
             state.dirty = true;
         }
@@ -296,7 +296,7 @@ public class AxeSkills {
         if (held % 3 == 0) burst(player, ParticleTypes.ENCHANTED_HIT, player.position().add(0, 1, 0), 1 + chargeLevel(held, max, step) * 2, 0.4D, 0.0D);
     }
 
-    private static void slash(ServerPlayer player, int angle, double radius) {
+    static void slash(ServerPlayer player, int angle, double radius) {
         Vec3 p = player.position().add(Vec3.directionFromRotation(0, player.getYRot() + angle).scale(radius)).add(0, 1.0D, 0);
         player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
     }

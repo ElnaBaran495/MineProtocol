@@ -13,12 +13,39 @@ public enum WeaponKind {
     public final double mult;
     public final double speed;
     public final String[] skills;
+    // 依頼で覚える追加スキル。番号は EXTRA から（4は右クリック、5は必殺技がクールタイムに使っている）
+    public static final int EXTRA = 6;
+    public final String[] extras;
 
     WeaponKind(String id, double mult, double speed, String... skills) {
         this.id = id;
         this.mult = mult;
         this.speed = speed;
         this.skills = skills;
+        this.extras = extras(id);
+    }
+
+    private static String[] extras(String id) {
+        return switch (id) {
+            case "sword" -> new String[]{"celest_pillar", "enhance_circle", "shield_dash", "sunrise_charge", "regeneration", "brow_beat", "taunt", "fortress", "hate_collect"};
+            case "axe" -> new String[]{"fall_impact", "cross_blood", "brutal_blow", "burning_rush", "soul_ripper", "crimson_blow", "blood_axe", "lava_impact", "ignition"};
+            default -> new String[0];
+        };
+    }
+
+    // スキルの番号（0〜3 は最初から使えるもの、6〜 は追加スキル）とIDの変換
+    public String skill(int index) {
+        return index < skills.length ? skills[index] : extras[index - EXTRA];
+    }
+
+    // その番号のスキルがなければ false
+    public boolean has(int index) {
+        return index >= 0 && index < skills.length || index >= EXTRA && index < EXTRA + extras.length;
+    }
+
+    public int index(String skill) {
+        for (int i = 0; i < EXTRA + extras.length; i++) if (has(i) && skill(i).equals(skill)) return i;
+        return -1;
     }
 
     // ベーススキル（0：左クリック、1：右クリック）を強化するときのID

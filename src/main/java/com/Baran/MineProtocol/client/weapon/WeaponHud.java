@@ -76,11 +76,15 @@ public class WeaponHud {
     }
 
     private static void drawSkill(GuiGraphics g, Font font, WeaponKind kind, int skill, int x, int y) {
+        // skill はキーの番号（0〜3、必殺技は4）、index は置いてあるスキルの番号
+        int index = skill == 4 ? -1 : ClientWeaponData.slot(kind, skill);
+        String id = skill == 4 ? kind.ult() : kind.skill(index);
         g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, 0xC0201A28);
-        g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + (skill == 4 ? kind.ult() : kind.skills[skill]) + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
+        g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + id + ".png"), x, y, ICON, ICON, 0, 0, TEXTURE, TEXTURE, TEXTURE, TEXTURE);
         int remain = ClientWeaponData.cooldown(skill);
         // EPやカートリッジが足りないとき、盾が割れているときは暗くする
-        boolean lack = skill < 4 && (kind.cost(skill, ClientWeaponData.grade(kind.skills[skill]), ClientWeaponData.branch(kind.skills[skill])) > ClientWeaponData.gauge() || kind == WeaponKind.SWORD && (skill == 0 || skill == 2) && ClientWeaponData.broken() > 0);
+        boolean lack = skill < 4 && (kind.cost(index, ClientWeaponData.grade(id), ClientWeaponData.branch(id)) > ClientWeaponData.gauge()
+                || kind == WeaponKind.SWORD && ClientWeaponData.broken() > 0 && (index == 0 || index == 2 || index == 8 || index == 9 || index == 13 && ClientWeaponData.grade(id) < 4));
         if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);

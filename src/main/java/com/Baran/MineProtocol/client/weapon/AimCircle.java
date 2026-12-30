@@ -31,7 +31,7 @@ public class AimCircle {
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        int skill = WeaponClientEvents.drawSkill();
+        int skill = WeaponClientEvents.drawnSkill();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || skill < 0 || mc.player == null || BowSkills.AREA_RADIUS[skill] == 0) return;
         float partial = event.getPartialTick();
         Vec3 center = SkillTools.aim(mc.player, mc.player.getEyePosition(partial), mc.player.getViewVector(partial), BowSkills.AREA_RANGE[skill]);

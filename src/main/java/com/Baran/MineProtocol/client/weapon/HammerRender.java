@@ -41,7 +41,7 @@ public class HammerRender {
             return;
         }
         if (t == 0 && !player.swinging) return;
-        int length = player == Minecraft.getInstance().player && WeaponClientEvents.isHeld(2) ? SPIN_TICKS : HammerSkills.SWING_TICKS;
+        int length = player == Minecraft.getInstance().player && WeaponClientEvents.isHeld(WeaponKind.HAMMER, 2) ? SPIN_TICKS : HammerSkills.SWING_TICKS;
         t++;
         player.oAttackAnim = Math.min(1.0F, (t - 1) / (float) length);
         if (t >= length) {

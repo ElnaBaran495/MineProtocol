@@ -49,6 +49,24 @@ public class WeaponStates {
         public int rampartCount;      // ランパートβ：防いだ回数
         public long toughUntil;       // グラビティドライブβ：受けるダメージが減る時間の終わり
         public float epBonus;         // コンセントレイトβ：増えているEPの最大値
+        // ---------- 剣と斧の追加スキル ----------
+        public long sunUntil, sunFollowUntil;       // サンライズチャージ：突進が終わる時刻と、続きを出せる時刻の終わり
+        public int sunStep;
+        public boolean sunWave;                     // この突進で、もう衝撃波を出したか
+        public long tauntUntil, tauntEnd;           // タウント：構えている時間の終わりと、当てた時刻
+        public long fortressUntil, fortressBlast;
+        public long regenUntil;
+        public long softUntil;                      // 受けるダメージが減る時間の終わり（リジェネレーションG4、ヘイトコレクトG4）
+        public float softRate = 1.0F;
+        public long burnUntil;                      // バーニングラッシュ：与えるダメージが上がる時間の終わり
+        public int burnStacks;
+        public float burnRate;
+        public long bloodUntil;
+        public long igniteUntil;
+        public int igniteSkill = -1;                // イグニッションで強くなっているスキル
+        public double igniteMult = 1.0D;
+        public long lavaUntil;                      // ラーヴァインパクト：続きを出せる時刻の終わり
+        public int lavaStep;
         public long guardPowerUntil;  // ランパートG4：防いだあと、与えるダメージが上がる時間の終わり
         public long lastRampartBlock; // ランパートで防いだ回数を、0.5秒に1回だけ数えるため
         public final Set<Integer> chargeHit = new HashSet<>();
@@ -107,7 +125,7 @@ public class WeaponStates {
         private final Map<WeaponKind, long[]> cooldowns = new EnumMap<>(WeaponKind.class);
 
         public long[] cooldowns(WeaponKind kind) {
-            return cooldowns.computeIfAbsent(kind, k -> new long[6]);
+            return cooldowns.computeIfAbsent(kind, k -> new long[WeaponKind.EXTRA + 9]);
         }
 
         public boolean ready(WeaponKind kind, int skill, long now) {
@@ -169,17 +187,19 @@ public class WeaponStates {
         State state = get(player);
         long now = player.level().getGameTime();
         state.lastGuard = now;
-        state.shield -= damage * 5.0F * multiplier * (now < state.steadyUntil ? STEADY : 1.0F);
+        state.shield -= damage * 5.0F * multiplier * (now < state.steadyUntil ? STEADY : 1.0F) * SwordMoreSkills.guardCost(player, state, now);
         state.dirty = true;
         if (state.shield <= 0) {
             state.shield = 0;
             state.breakUntil = now + BREAK_TICKS;
             state.counterUntil = 0;
             state.chargeUntil = 0;
+            state.sunUntil = 0;
             player.stopUsingItem();
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, SkillTools.VOLUME, 0.8F);
         } else {
             openCounter(state, now);
+            SwordMoreSkills.guarded(player, state, now);
         }
     }
 
@@ -214,7 +234,7 @@ public class WeaponStates {
         long now = player.level().getGameTime();
         WeaponKind kind = player.getMainHandItem().getItem() instanceof WeaponItem w ? w.kind() : WeaponKind.SWORD;
         int[] cooldowns = new int[5];
-        for (int i = 0; i < 4; i++) cooldowns[i] = remain(state.cooldowns(kind)[i], now);
+        for (int i = 0; i < 4; i++) cooldowns[i] = remain(state.cooldowns(kind)[SkillGrades.slot(player, kind, i)], now);
         cooldowns[4] = remain(state.cooldowns(kind)[UltSkills.SLOT], now);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new WeaponStatePacket(state.gauge(kind, now), remain(state.breakUntil, now),
                 remain(state.counterUntil, now), remain(Math.max(state.rampartUntil, state.rootUntil), now), cooldowns));

@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "習得・タウント",
+  "flavor": "目立つのも、立派なお仕事ですよ。終わったら、スキル「タウント」をお教えします。",
+  "order": 1026,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:sword_kill",
+      "count": 15,
+      "text": "剣で敵を15体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「タウント」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

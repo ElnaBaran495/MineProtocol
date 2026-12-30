@@ -1,6 +1,9 @@
 package com.Baran.MineProtocol.weapon;
 
 import com.Baran.MineProtocol.entity.NpcEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -116,6 +119,24 @@ public class WeaponCombat {
                 e -> e.isAlive() && (isProtected(e) || e instanceof AbstractGolem && !(e instanceof Enemy)));
     }
 
+    // エンハンスサークル：中にいる間、受けるダメージが減る。element なら火・雷・氷・爆発をさらに減らし、attack なら与えるダメージが上がる
+    private static final String SHELTER = "MineProtocolShelter", SHELTER_RATE = "MineProtocolShelterRate", SHELTER_KIND = "MineProtocolShelterKind";
+
+    public static void shelter(LivingEntity target, int ticks, float rate, boolean element, boolean attack) {
+        CompoundTag data = target.getPersistentData();
+        data.putLong(SHELTER, target.level().getGameTime() + ticks);
+        data.putFloat(SHELTER_RATE, rate);
+        data.putInt(SHELTER_KIND, element ? 1 : attack ? 2 : 0);
+    }
+
+    public static float sheltered(DamageSource source, LivingEntity target, float amount) {
+        CompoundTag data = target.getPersistentData();
+        if (data.getLong(SHELTER) <= target.level().getGameTime() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        amount *= 1.0F - data.getFloat(SHELTER_RATE);
+        boolean element = source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypeTags.IS_EXPLOSION);
+        return data.getInt(SHELTER_KIND) == 1 && element ? amount * 0.7F : amount;
+    }
+
     // テンペストラッシュG2：与えるダメージが25%下がる
     private static final String DULL = "MineProtocolDull";
     private static final float DULL_RATE = 0.75F;
@@ -133,6 +154,7 @@ public class WeaponCombat {
     public static float buffs(Entity attacker, LivingEntity target, float amount) {
         long now = target.level().getGameTime();
         if (attacker != null && attacker.getPersistentData().getLong(ATTACK_UP) > now) amount *= rate(attacker, ATTACK_UP_RATE);
+        if (attacker != null && attacker.getPersistentData().getLong(SHELTER) > now && attacker.getPersistentData().getInt(SHELTER_KIND) == 2) amount *= 1.1F;
         if (attacker != null && attacker.getPersistentData().getLong(DULL) > now) amount *= DULL_RATE;
         if (target.getPersistentData().getLong(WEAK_POINT) > now) amount *= rate(target, WEAK_POINT_RATE);
         return amount;

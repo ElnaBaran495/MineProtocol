@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・ブルータルブロウ",
+  "flavor": "骨のある相手で、力試しをしてみませんか？終わったら、スキル「ブルータルブロウ」をお教えします。",
+  "order": 1122,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:skeleton",
+      "count": 5,
+      "text": "スケルトンを5体倒す"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「ブルータルブロウ」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

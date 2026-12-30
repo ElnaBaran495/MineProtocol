@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.client.weapon;
 
 import com.Baran.MineProtocol.network.WeaponStatePacket;
 import com.Baran.MineProtocol.weapon.SkillGrades;
+import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.Baran.MineProtocol.weapon.WeaponRecipe;
 import com.Baran.MineProtocol.weapon.WeaponSeries;
 import com.Baran.MineProtocol.weapon.WeaponStates;
@@ -57,6 +58,17 @@ public class ClientWeaponData {
     // 使っているα・β（0：なし、1：α、2：β）と、開けたもの
     public static int branch(String skill) {
         return grades.getOrDefault(skill + SkillGrades.ACTIVE, 0);
+    }
+
+    // slot 番目のキーに置いているスキルの番号
+    public static int slot(WeaponKind kind, int slot) {
+        return grades.getOrDefault(kind.id + SkillGrades.SLOT + slot, slot);
+    }
+
+    // 覚えているか。クリエイティブでは、覚えていなくても使える
+    public static boolean learned(WeaponKind kind, int index) {
+        return index < WeaponKind.EXTRA || grades.getOrDefault(kind.skill(index) + SkillGrades.LEARNED, 0) == 1
+                || Minecraft.getInstance().player != null && Minecraft.getInstance().player.getAbilities().instabuild;
     }
 
     public static int openBranches(String skill) {

@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "習得・ブロウビート",
+  "flavor": "敵を集めて、まとめて相手をするのがコツです。終わったら、スキル「ブロウビート」をお教えします。",
+  "order": 1025,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:crescent_light",
+      "count": 15,
+      "text": "クレセントライトを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「ブロウビート」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

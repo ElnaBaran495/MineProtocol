@@ -161,7 +161,7 @@ public class WeaponEvents {
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
         LivingEntity target = event.getEntity();
-        event.setAmount(WeaponCombat.buffs(source.getEntity(), target, event.getAmount()));
+        event.setAmount(WeaponCombat.sheltered(source, target, WeaponCombat.buffs(source.getEntity(), target, event.getAmount())));
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)) return;
         WeaponItem weapon = weapon(player);
         if (weapon == null) return;
@@ -170,7 +170,7 @@ public class WeaponEvents {
         boolean normal = !WeaponCombat.skill;
         state.combatAt = now;
         if (normal) event.setAmount(event.getAmount() * state.meleeMult);
-        if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.fierceUntil ? AxeSkills.FIERCE : 1.0F));
+        if (weapon.kind() == WeaponKind.AXE) event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.fierceUntil ? AxeSkills.FIERCE : 1.0F) * AxeMoreSkills.damage(player, state, now));
         if (weapon.kind() == WeaponKind.SWORD && normal) SwordSkills.normalHit(player, state, now);
         if (weapon.kind() == WeaponKind.SWORD && now < state.guardPowerUntil) event.setAmount(event.getAmount() * 1.2F);
         float amount = event.getAmount();
@@ -178,8 +178,9 @@ public class WeaponEvents {
         // 雷の追加効果で当たった分は、コンボや刻印に数えない
         if (WeaponCombat.isChaining()) return;
         switch (weapon.kind()) {
+            case SWORD -> SwordMoreSkills.onHit(player, state, target, now);
             case AXE -> {
-                if (!AxeSkills.weak(player)) AxeSkills.addCombo(state, now);
+                AxeMoreSkills.onHit(player, state, target, event.getAmount(), now);
             }
             case BOW -> BowSkills.addHeal(player, state, amount, now);
             case SPEAR -> {
@@ -198,6 +199,7 @@ public class WeaponEvents {
         if (now - state.lastRampartBlock < 10) return;
         state.lastRampartBlock = now;
         if (SkillTools.beta(player, 2)) state.rampartCount++;
+        SwordMoreSkills.guarded(player, state, now);
         QuestLogic.onWeapon(player, "rampart", 1);
     }
 
@@ -212,6 +214,7 @@ public class WeaponEvents {
         if (weapon(player).kind() == WeaponKind.AXE) {
             event.setAmount(event.getAmount() * AxeSkills.comboMult(player, state) * (now < state.warCryUntil ? AxeSkills.cryGuard(player) : 1.0F) * (now < state.tornadoUntil ? AxeSkills.TORNADO_GUARD : 1.0F));
         }
+        if (now < state.softUntil) event.setAmount(event.getAmount() * state.softRate);
         if (now < state.toughUntil) event.setAmount(event.getAmount() * HammerSkills.TOUGH_GUARD);
         if (now < state.glitterUntil) event.setAmount(event.getAmount() * UltSkills.GLITTER_GUARD);
         if (weapon(player).kind() == WeaponKind.HAMMER && HammerSkills.rockBlock(player, state, event.getAmount())) event.setCanceled(true);
@@ -284,13 +287,13 @@ public class WeaponEvents {
         if (source.getEntity() == null || event.getAmount() <= 0 || source.is(DamageTypeTags.BYPASSES_SHIELD)) return;
         WeaponStates.State state = WeaponStates.get(player);
         long now = player.level().getGameTime();
-        boolean rampart = now < state.rampartUntil, charge = now < state.chargeUntil;
-        if (!rampart && !charge) return;
+        boolean rampart = now < state.rampartUntil, charge = now < state.chargeUntil, dash = SwordMoreSkills.dashing(state, now);
+        if (!rampart && !charge && !dash) return;
         event.setCanceled(true);
         if (rampart) {
             countRampart(player, state, now);
         }
-        else if (!SkillTools.beta(player, 0)) WeaponStates.onGuard(player, event.getAmount(), 1.5F);   // シールドチャージβはゲージが減らない
+        else if (dash ? !SwordMoreSkills.freeDash(player, state) : !SkillTools.beta(player, 0)) WeaponStates.onGuard(player, event.getAmount(), 1.5F);   // シールドチャージβはゲージが減らない
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, SkillTools.VOLUME, 0.8F);
     }
 

@@ -40,7 +40,7 @@ public class SkillTools {
 
     public static int grade(ServerPlayer player, int skill) {
         WeaponKind kind = WeaponStates.get(player).kind;
-        return kind == null ? 1 : SkillGrades.get(player, kind.skills[skill]);
+        return kind == null ? 1 : SkillGrades.get(player, kind.skill(skill));
     }
 
     // ベーススキルの段階（0：左クリック、1：右クリック）
@@ -59,7 +59,7 @@ public class SkillTools {
 
     public static int branch(ServerPlayer player, int skill) {
         WeaponKind kind = WeaponStates.get(player).kind;
-        return kind == null ? 0 : SkillGrades.branch(player, kind.skills[skill]);
+        return kind == null ? 0 : SkillGrades.branch(player, kind.skill(skill));
     }
 
     // {G1, G2, G3, G4} の並びから、今の段階の値を選ぶ
@@ -74,7 +74,10 @@ public class SkillTools {
     // ---------- プラグ ----------
 
     public static double power(ServerPlayer player, int skill, double base) {
-        return base * (1.0D + WeaponData.skillBonus(player.getMainHandItem(), skill, true));
+        WeaponStates.State state = WeaponStates.get(player);
+        // イグニッションで強くなっているスキルなら、その分も掛ける
+        double ignite = state.kind == WeaponKind.AXE && state.igniteSkill == skill ? state.igniteMult : 1.0D;
+        return base * ignite * (1.0D + WeaponData.skillBonus(player.getMainHandItem(), skill, true));
     }
 
     public static void cooldown(ServerPlayer player, int skill, int ticks) {

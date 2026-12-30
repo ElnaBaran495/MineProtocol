@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 1,
+  "title": "習得・クロスブラッド",
+  "flavor": "傷ついても、攻めながら治せるのが斧の強みです。終わったら、スキル「クロスブラッド」をお教えします。",
+  "order": 1121,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:drain_spiral",
+      "count": 15,
+      "text": "ドレインスパイラルを敵に15回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「クロスブラッド」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

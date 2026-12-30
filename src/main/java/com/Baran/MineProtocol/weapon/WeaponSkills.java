@@ -18,10 +18,16 @@ public class WeaponSkills {
         return player.getMainHandItem().getItem() instanceof WeaponItem w ? w.kind() : null;
     }
 
-    public static void press(ServerPlayer player, int skill) {
+    // slot はキーの番号（0〜3）。置いてあるスキルの番号に直してから使う
+    public static void press(ServerPlayer player, int slot) {
         WeaponKind kind = held(player);
         WeaponStates.State state = WeaponStates.get(player);
         if (kind == null || state.kind != kind) return;
+        int skill = SkillGrades.slot(player, kind, slot);
+        if (!SkillGrades.learned(player, kind.skill(skill))) {
+            player.displayClientMessage(Component.translatable("skillset.mineprotocol.not_learned"), true);
+            return;
+        }
         if (kind == WeaponKind.SWORD) {
             SwordSkills.press(player, skill);
             return;
@@ -30,6 +36,8 @@ public class WeaponSkills {
         if (kind == WeaponKind.HAMMER && skill == 3 && HammerSkills.smash(player, state)) return;
         // デスペラードαの追撃も、クールタイム中に出せる
         if (kind == WeaponKind.AXE && skill == 3 && AxeSkills.again(player, state)) return;
+        // ラーヴァインパクトの2回目と3回目も同じ
+        if (kind == WeaponKind.AXE && AxeMoreSkills.again(player, state, skill)) return;
         // ほかのスキルの途中（ためている間、跳んでいる間）は出せない
         if (!state.ready(kind, skill, SkillTools.now(player)) || state.holding != -1 || state.onLand != null && kind != WeaponKind.SPEAR) return;
         int cost = kind.cost(skill, SkillTools.grade(player, skill), SkillTools.branch(player, skill));
@@ -43,7 +51,11 @@ public class WeaponSkills {
             StaffSkills.addEp(player, state, -cost);
         }
         switch (kind) {
-            case AXE -> AxeSkills.press(player, state, skill);
+            case AXE -> {
+                AxeMoreSkills.ignite(player, state, skill);
+                if (skill >= WeaponKind.EXTRA) AxeMoreSkills.press(player, state, skill);
+                else AxeSkills.press(player, state, skill);
+            }
             case BOW -> BowSkills.press(player, state, skill);
             case STAFF -> StaffSkills.press(player, state, skill);
             case HAMMER -> HammerSkills.press(player, state, skill);
@@ -53,13 +65,17 @@ public class WeaponSkills {
         }
     }
 
-    public static void release(ServerPlayer player, int skill) {
+    public static void release(ServerPlayer player, int slot) {
         WeaponKind kind = held(player);
         WeaponStates.State state = WeaponStates.get(player);
         if (kind == null || state.kind != kind) return;
+        int skill = SkillGrades.slot(player, kind, slot);
         switch (kind) {
             case SWORD -> SwordSkills.release(player, skill);
-            case AXE -> AxeSkills.release(player, state, skill);
+            case AXE -> {
+                AxeSkills.release(player, state, skill);
+                AxeMoreSkills.release(player, state, skill);
+            }
             case BOW -> BowSkills.release(player, state, skill);
             case HAMMER -> HammerSkills.release(player, state, skill);
             default -> {
@@ -181,7 +197,10 @@ public class WeaponSkills {
         UltSkills.tick(player, state, now);
 
         switch (kind) {
-            case AXE -> AxeSkills.tick(player, state, now);
+            case AXE -> {
+                AxeSkills.tick(player, state, now);
+                AxeMoreSkills.tick(player, state, now);
+            }
             case BOW -> BowSkills.tick(player, state, now);
             case STAFF -> StaffSkills.tick(player, state, now);
             case HAMMER -> HammerSkills.tick(player, state, now);
@@ -217,6 +236,15 @@ public class WeaponSkills {
         state.meleeMult = 1.0F;
         state.armorUntil = 0;
         state.warCryUntil = 0;
+        state.sunUntil = state.sunFollowUntil = 0;
+        state.tauntUntil = state.tauntEnd = 0;
+        state.fortressUntil = 0;
+        state.regenUntil = 0;
+        state.softUntil = 0;
+        state.burnUntil = state.bloodUntil = 0;
+        state.igniteUntil = 0;
+        state.igniteSkill = -1;
+        state.lavaUntil = 0;
         state.fierceUntil = 0;
         state.tornadoUntil = 0;
         state.steadyUntil = 0;

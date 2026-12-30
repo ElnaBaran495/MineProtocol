@@ -66,7 +66,12 @@ public class SwordSkills {
             follow(player, state, now);
             return;
         }
-        if (!state.ready(WeaponKind.SWORD, skill, now) || now < state.rampartUntil) return;
+        if (SwordMoreSkills.follow(player, state, skill, now)) return;
+        if (!state.ready(WeaponKind.SWORD, skill, now) || now < state.rampartUntil || state.holding != -1) return;
+        if (skill >= WeaponKind.EXTRA) {
+            SwordMoreSkills.press(player, state, skill, now);
+            return;
+        }
         // シールドチャージとランパートは盾を使うので、割れている間は出せない
         if ((skill == 0 || skill == 2) && state.broken()) return;
         switch (skill) {
@@ -115,8 +120,9 @@ public class SwordSkills {
 
     // ランパートはキーを離すと終わる
     public static void release(ServerPlayer player, int skill) {
-        if (skill != 2) return;
         WeaponStates.State state = WeaponStates.get(player);
+        SwordMoreSkills.release(player, state, skill);
+        if (skill != 2) return;
         if (state.rampartUntil != 0) {
             state.rampartUntil = 0;
             state.dirty = true;
@@ -125,6 +131,7 @@ public class SwordSkills {
 
     public static void tick(ServerPlayer player, WeaponStates.State state) {
         long now = player.level().getGameTime();
+        SwordMoreSkills.tick(player, state, now);
         if (now < state.chargeUntil) chargeTick(player, state);
         if (now < state.rampartUntil) rampartTick(player, now);
         else if (state.rampartCount > 0) rampartWave(player, state);
@@ -141,7 +148,7 @@ public class SwordSkills {
         Vec3 look = WeaponCombat.flatLook(player);
         push(player, look.scale(0.6D));
         int hits = 0;
-        for (LivingEntity e : WeaponCombat.targets(player, player.getBoundingBox().inflate(3.0D, 1.0D, 3.0D))) {
+        for (LivingEntity e : WeaponCombat.targets(player, player.getBoundingBox().inflate(SwordMoreSkills.counterRange(player, state), 1.0D, SwordMoreSkills.counterRange(player, state)))) {
             if (!WeaponCombat.skillHit(player, e, COUNTER_POWER)) continue;
             hits++;
             e.knockback(0.6D, player.getX() - e.getX(), player.getZ() - e.getZ());

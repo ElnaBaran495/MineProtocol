@@ -14,6 +14,13 @@ public class WeaponBuffs {
         show(player, "war_cry", state.warCryUntil);
         show(player, "concentrate", state.concentrateUntil);
         show(player, "rock_body", state.rockUntil);
+        show(player, "regeneration", state.regenUntil);
+        show(player, "taunt", state.tauntUntil);
+        show(player, "fortress", state.fortressUntil);
+        show(player, "hate_collect", Math.max(state.softUntil, state.steadyUntil - 100));
+        show(player, "burning_rush", state.burnUntil);
+        show(player, "blood_axe", state.bloodUntil);
+        show(player, "ignition", state.igniteUntil);
         show(player, "twin_flash", player.getPersistentData().getLong(WeaponCombat.ATTACK_UP));
     }
 

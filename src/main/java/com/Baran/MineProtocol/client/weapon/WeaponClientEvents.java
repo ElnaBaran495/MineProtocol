@@ -100,7 +100,7 @@ public class WeaponClientEvents {
             drawTicks++;
             boolean pressed = drawSkill == RIGHT ? physical(mc, mc.options.keyUse) : held[drawSkill];
             // エリアのスキルは、すぐに離しても少しは引く
-            if (usable && kind == WeaponKind.BOW && mc.player.isUsingItem() && (pressed || drawSkill > 0 && drawTicks < 10)) {
+            if (usable && kind == WeaponKind.BOW && mc.player.isUsingItem() && (pressed || drawnSkill() > 0 && drawTicks < 10)) {
                 mc.options.keyUse.setDown(true);
             } else {
                 mc.options.keyUse.setDown(false);
@@ -146,13 +146,15 @@ public class WeaponClientEvents {
         return key.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(window, key.getValue());
     }
 
-    // 弓を引いているスキル（0〜3、右クリックは4、引いていなければ -1）
-    public static int drawSkill() {
-        return drawSkill;
+    // 弓を引いているスキルの番号（右クリックは4、引いていなければ -1）
+    public static int drawnSkill() {
+        return drawSkill < 0 || drawSkill == RIGHT ? drawSkill : ClientWeaponData.slot(WeaponKind.BOW, drawSkill);
     }
 
-    public static boolean isHeld(int skill) {
-        return held[skill];
+    // その番号のスキルを置いたキーを、押し続けているか
+    public static boolean isHeld(WeaponKind kind, int skill) {
+        for (int i = 0; i < 4; i++) if (held[i] && ClientWeaponData.slot(kind, i) == skill) return true;
+        return false;
     }
 
     @SubscribeEvent

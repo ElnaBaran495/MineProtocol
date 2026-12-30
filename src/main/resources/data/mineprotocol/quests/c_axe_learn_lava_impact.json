@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "習得・ラーヴァインパクト",
+  "flavor": "地面が溶けるほどの一撃、見てみたいです！終わったら、スキル「ラーヴァインパクト」をお教えします。",
+  "order": 1127,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:desperado",
+      "count": 8,
+      "text": "デスペラードを敵に8回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「ラーヴァインパクト」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

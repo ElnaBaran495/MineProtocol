@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 3,
+  "title": "習得・イグニッション",
+  "flavor": "心に火をつけるのは、いつだって雄叫びです。終わったら、スキル「イグニッション」をお教えします。",
+  "order": 1128,
+  "requires": [
+    "mineprotocol:c_axe_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:war_cry",
+      "count": 4,
+      "text": "ウォークライを4回使う"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「イグニッション」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}

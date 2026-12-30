@@ -1,0 +1,25 @@
+{
+  "category": "class",
+  "rank": 2,
+  "title": "習得・シールドダッシュ",
+  "flavor": "盾で受けて、すかさず反撃。これができれば一人前です。終わったら、スキル「シールドダッシュ」をお教えします。",
+  "order": 1023,
+  "requires": [
+    "mineprotocol:c_sword_1"
+  ],
+  "objectives": [
+    {
+      "type": "weapon",
+      "target": "mineprotocol:counter_slash",
+      "count": 5,
+      "text": "カウンタースラッシュを敵に5回当てる"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 10
+    }
+  ],
+  "clear_message": "スキル「シールドダッシュ」を覚えた！ スキル画面の「入れ替え」でセットできます"
+}
