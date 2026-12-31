@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_nappo_a",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_nappo",
+      "count": 3
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 16
+    }
+  ]
+}

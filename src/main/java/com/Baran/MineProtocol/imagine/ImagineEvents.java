@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.imagine;
 
 import com.Baran.MineProtocol.main.MineProtocol;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,16 +54,19 @@ public class ImagineEvents {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         ImagineStats.apply(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) BImagines.sync(player);
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         ImagineStats.apply(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) BImagines.sync(player);
     }
 
     @SubscribeEvent
     public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         ImagineStats.apply(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) BImagines.sync(player);
     }
 
     @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)

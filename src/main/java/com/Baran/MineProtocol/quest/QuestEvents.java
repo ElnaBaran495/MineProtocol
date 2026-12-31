@@ -35,7 +35,7 @@ import java.util.UUID;
 public class QuestEvents {
 
     // 一度でもダメージを与えたプレイヤーを、倒されるまで敵に記録しておく
-    private static final String DAMAGERS = "mineprotocol_damagers";
+    public static final String DAMAGERS = "mineprotocol_damagers";
 
     @SubscribeEvent
     public static void onAddReloadListener(AddReloadListenerEvent event) {

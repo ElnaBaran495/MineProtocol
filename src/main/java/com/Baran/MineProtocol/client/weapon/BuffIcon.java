@@ -9,7 +9,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
+import net.minecraftforge.registries.ForgeRegistries;
 
 // 画面右上のポーション効果の枠に、スキルのアイコンと残りの秒数を出す
 public class BuffIcon implements IClientMobEffectExtensions {
@@ -36,6 +39,12 @@ public class BuffIcon implements IClientMobEffectExtensions {
 
     private static void icon(MobEffectInstance instance, GuiGraphics g, int x, int y) {
         String skill = ((WeaponBuffEffect) instance.getEffect()).skill();
+        // Bイマジンの効果は、そのイマジンのアイコンをそのまま使う
+        if (skill.startsWith("b_")) {
+            Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(MineProtocol.MOD_ID, skill));
+            g.renderItem(new ItemStack(item), x + 1, y + 1);
+            return;
+        }
         g.blit(new ResourceLocation(MineProtocol.MOD_ID, "textures/gui/skill/" + skill + ".png"), x, y, 18, 18, 0, 0, 32, 32, 32, 32);
     }
 }

@@ -6,6 +6,7 @@ import com.Baran.MineProtocol.weapon.WeaponData;
 import com.Baran.MineProtocol.weapon.WeaponDefs;
 import com.Baran.MineProtocol.weapon.WeaponKind;
 import com.Baran.MineProtocol.weapon.WeaponSeries;
+import com.Baran.MineProtocol.imagine.BImagineDefs;
 import com.Baran.MineProtocol.imagine.EImagineItem;
 import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -40,6 +41,7 @@ public class MineProTabs {
                         for (PlugType plug : PlugType.values()) {
                             for (int grade = 1; grade <= plug.maxGrade; grade++) output.accept(PlugItem.create(plug, grade));
                         }
+                        for (RegistryObject<Item> imagine : BImagineDefs.ITEMS.values()) output.accept(imagine.get());
                         // Eイマジンは★1〜3を並べる
                         for (RegistryObject<Item> imagine : ImagineDefs.ITEMS.values()) {
                             for (int star = 1; star <= EImagineItem.MAX_STAR; star++) {

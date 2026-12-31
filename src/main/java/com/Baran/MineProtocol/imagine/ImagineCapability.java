@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.imagine;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
@@ -28,7 +29,9 @@ public class ImagineCapability {
 
         public Provider(Player player) {
             inventory.setOnChange(() -> {
-                if (!player.level().isClientSide) ImagineStats.apply(player);
+                if (player.level().isClientSide) return;
+                ImagineStats.apply(player);
+                if (player instanceof ServerPlayer server) BImagines.sync(server);
             });
         }
 

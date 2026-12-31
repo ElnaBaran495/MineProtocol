@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModNetwork {
 
-    private static final String VERSION = "17";
+    private static final String VERSION = "18";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MineProtocol.MOD_ID, "main"),
@@ -84,6 +84,16 @@ public class ModNetwork {
                 .encoder(SkillFxPacket::encode)
                 .decoder(SkillFxPacket::decode)
                 .consumerMainThread(SkillFxPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(BImaginePacket.class, 15, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BImaginePacket::encode)
+                .decoder(BImaginePacket::decode)
+                .consumerMainThread(BImaginePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(BImagineStatePacket.class, 16, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BImagineStatePacket::encode)
+                .decoder(BImagineStatePacket::decode)
+                .consumerMainThread(BImagineStatePacket::handle)
                 .add();
         CHANNEL.messageBuilder(QuestStatePacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(QuestStatePacket::encode)

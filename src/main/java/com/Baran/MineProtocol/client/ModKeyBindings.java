@@ -24,6 +24,15 @@ public class ModKeyBindings {
     public static final KeyMapping ULT = new KeyMapping("key.mineprotocol.ult",
             InputConstants.Type.KEYSYM, InputConstants.KEY_X, "key.categories.mineprotocol");
 
+    // Bイマジン1と2
+    public static final KeyMapping[] BATTLE = {
+            battle(1, InputConstants.KEY_C), battle(2, InputConstants.KEY_H)
+    };
+
+    private static KeyMapping battle(int number, int key) {
+        return new KeyMapping("key.mineprotocol.battle" + number, InputConstants.Type.KEYSYM, key, "key.categories.mineprotocol");
+    }
+
     private static KeyMapping skill(int number, int key) {
         return new KeyMapping("key.mineprotocol.skill" + number, InputConstants.Type.KEYSYM, key, "key.categories.mineprotocol");
     }

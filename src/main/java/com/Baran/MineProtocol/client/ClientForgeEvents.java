@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.client;
 
 import com.Baran.MineProtocol.client.weapon.SkillScreen;
 import com.Baran.MineProtocol.main.MineProtocol;
+import com.Baran.MineProtocol.network.BImaginePacket;
 import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.OpenImaginePacket;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,18 @@ public class ClientForgeEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onBattleKeys(TickEvent.ClientTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.END || mc.player == null) return;
+        if (!mc.isPaused()) BImagineHud.tick();
+        for (int i = 0; i < ModKeyBindings.BATTLE.length; i++) {
+            while (ModKeyBindings.BATTLE[i].consumeClick()) {
+                if (mc.screen == null) ModNetwork.CHANNEL.sendToServer(new BImaginePacket(i));
+            }
+        }
+    }
+
     // インベントリ画面に、イマジンの画面を開くボタンを足す（レシピ本のボタンの右）
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
@@ -42,5 +55,6 @@ public class ClientForgeEvents {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientQuestData.clear();
+        BImagineHud.clear();
     }
 }

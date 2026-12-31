@@ -1,0 +1,26 @@
+{
+  "result": "mineprotocol:b_spider",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_spider",
+      "count": 3
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 8
+    },
+    {
+      "item": "minecraft:string",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_pink_uribo",
+  "rank": 1,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_pink_uribo",
+      "count": 3
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 7
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

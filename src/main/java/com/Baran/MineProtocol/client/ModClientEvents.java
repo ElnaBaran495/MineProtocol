@@ -44,7 +44,22 @@ public class ModClientEvents {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.KOAZI.get(), KoaziRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), NpcRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAPPO.get(), NappoRenderer::new);
+        event.registerEntityRenderer(ModEntities.URIBO.get(), UriboRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAMED_PINK_URIBO.get(), UriboRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAPPO_SPIT.get(), NappoSpitRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAMED_NAPPO.get(), NappoRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAMED_SILVER_NAPPO.get(), NappoRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAMED_GOLD_NAPPO.get(), NappoRenderer::new);
+        NamedRenderers.register(event);
+        event.registerEntityRenderer(ModEntities.SUMMON.get(), SummonRenderer::new);
         event.registerBlockEntityRenderer(MineProtocolBlocks.BlockEntities.TENKYU_RENSEIGI.get(), RenseigiRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(NappoModel.LAYER, NappoModel::createLayer);
+        event.registerLayerDefinition(UriboModel.LAYER, UriboModel::createLayer);
     }
 
     // 槍と杖は、動きに合わせて持つ場所を変える
@@ -60,6 +75,7 @@ public class ModClientEvents {
         event.register(ModKeyBindings.SKILL_INFO);
         event.register(ModKeyBindings.ULT);
         for (KeyMapping skill : ModKeyBindings.SKILLS) event.register(skill);
+        for (KeyMapping battle : ModKeyBindings.BATTLE) event.register(battle);
     }
 
     // Eイマジンの地の色と模様の色（スポーンエッグと同じ仕組み）
@@ -78,6 +94,7 @@ public class ModClientEvents {
         event.registerAboveAll("quest_hud", QuestHud::render);
         // 防具の表示のすぐ上に出すので、防具のあとに描く
         event.registerAbove(VanillaGuiOverlay.ARMOR_LEVEL.id(), "weapon_hud", WeaponHud::render);
+        event.registerAbove(VanillaGuiOverlay.MOUNT_HEALTH.id(), "battle_hud", BImagineHud::render);
     }
 
     @SubscribeEvent

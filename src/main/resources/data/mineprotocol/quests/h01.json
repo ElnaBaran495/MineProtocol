@@ -20,6 +20,10 @@
     {
       "item": "mineprotocol:e_cat",
       "count": 1
+    },
+    {
+      "item": "mineprotocol:idea_cat",
+      "count": 3
     }
   ]
 }

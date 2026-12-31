@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.client;
 
+import com.Baran.MineProtocol.imagine.BImagineItem;
 import com.Baran.MineProtocol.imagine.EImagineItem;
 import com.Baran.MineProtocol.imagine.ImagineLab;
 import com.Baran.MineProtocol.imagine.ImagineRecipe;
@@ -11,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
@@ -29,7 +31,7 @@ public class ImagineLabScreen extends Screen {
     private static final int TAB_W = 26;
 
     private final int npcId;
-    private int tab = -1; // -1 は全部、0〜4 は形
+    private int tab = -1; // -1 は全部、0〜4 は形、5 はBイマジン
     private List<ImagineRecipe> rows = new ArrayList<>();
     private ImagineRecipe selected;
     private int scroll;
@@ -52,8 +54,10 @@ public class ImagineLabScreen extends Screen {
         refresh();
     }
 
-    private static ImagineShape shapeOf(ImagineRecipe recipe) {
-        return recipe.result() instanceof EImagineItem imagine ? imagine.shape() : ImagineShape.CLOVER;
+    private static final int B_TAB = ImagineShape.values().length;
+
+    private static int tabOf(ImagineRecipe recipe) {
+        return recipe.result() instanceof EImagineItem imagine ? imagine.shape().ordinal() : B_TAB;
     }
 
     // 作れるものを先に、まだ作れないもの（ランク不足）は下に灰色で並べる
@@ -61,7 +65,7 @@ public class ImagineLabScreen extends Screen {
         List<ImagineRecipe> ok = new ArrayList<>();
         List<ImagineRecipe> locked = new ArrayList<>();
         for (ImagineRecipe recipe : ClientQuestData.recipes()) {
-            if (tab >= 0 && shapeOf(recipe).ordinal() != tab) continue;
+            if (tab >= 0 && tabOf(recipe) != tab) continue;
             if (ClientQuestData.canCraft(recipe)) ok.add(recipe);
             else if (!recipe.unlock()) locked.add(recipe);
         }
@@ -112,7 +116,7 @@ public class ImagineLabScreen extends Screen {
         Component rank = Component.translatable("quest.mineprotocol.ui.rank_short", ClientQuestData.rank());
         g.drawString(font, rank, left + PANEL_W - 16 - font.width(rank), top + 6, QuestUi.GOLD, true);
 
-        // 形のタブ（全部＋5つの形）
+        // 形のタブ（全部＋5つの形＋Bイマジン）
         QuestUi.drawTab(g, font, left + 6, top + 26, TAB_W, Component.translatable("imagine.mineprotocol.lab.all"), tab == -1, false, QuestUi.GOLD);
         for (int i = 0; i < ImagineShape.values().length; i++) {
             int x = tabX(i);
@@ -121,6 +125,8 @@ public class ImagineLabScreen extends Screen {
             g.blit(new net.minecraft.resources.ResourceLocation("mineprotocol", "textures/item/imagine_" + ImagineShape.values()[i].id + "_frame.png"),
                     x + 5, top + 27, 0, 0, 16, 16, 16, 16);
         }
+
+        QuestUi.drawTab(g, font, tabX(B_TAB), top + 26, TAB_W, Component.literal("B"), tab == B_TAB, false, QuestUi.GOLD);
 
         int listX = left + 6, listY = top + LIST_Y;
         g.fill(listX - 1, listY - 1, listX + LIST_W + 1, listY + VISIBLE_ROWS * ROW_H, 0x50000000);
@@ -145,8 +151,8 @@ public class ImagineLabScreen extends Screen {
         ItemStack hoveredItem = ItemStack.EMPTY;
         if (selected != null) hoveredItem = renderDetail(g, mouseX, mouseY);
 
-        // 天井（選んでいるイマジンの分）
-        if (selected != null) {
+        // 天井（選んでいるイマジンの分）。Bイマジンに★はない
+        if (selected != null && selected.result() instanceof EImagineItem) {
             int remaining = ImagineLab.PITY - ClientQuestData.pity(selected.id());
             g.drawString(font, Component.translatable("imagine.mineprotocol.lab.pity", remaining), listX, top + PANEL_H - 16, QuestUi.GOLD, false);
         }
@@ -185,6 +191,26 @@ public class ImagineLabScreen extends Screen {
                 g.pose().popPose();
                 y += 10;
             }
+        } else if (result.getItem() instanceof BImagineItem imagine) {
+            g.drawString(font, imagine.typeText(), x + 22, y + 11, QuestUi.TEXT_DIM, false);
+            y += 21;
+            for (FormattedCharSequence line : font.split(imagine.describe(), w)) {
+                g.drawString(font, line, x, y, QuestUi.TEXT, false);
+                y += 9;
+            }
+            y += 2;
+            g.drawString(font, imagine.power(), x, y, 0xFF8FB4FF, false);
+            g.drawString(font, imagine.cooldownText(), x, y + 10, 0xFF8FB4FF, false);
+            // アビリティは1行にまとめ、長ければ小さくする
+            StringBuilder sb = new StringBuilder(imagine.abilityText().getString()).append("　");
+            for (EImagineItem.Stat stat : imagine.stats()) sb.append(ImagineStats.describe(stat, 1).getString()).append(" ");
+            float scale = Math.min(1.0F, (float) w / font.width(sb.toString()));
+            g.pose().pushPose();
+            g.pose().translate(x, y + 20, 0);
+            g.pose().scale(scale, scale, 1.0F);
+            g.drawString(font, sb.toString(), 0, 0, QuestUi.GOLD, false);
+            g.pose().popPose();
+            y += 30;
         } else {
             y += 22;
         }
@@ -226,7 +252,7 @@ public class ImagineLabScreen extends Screen {
                 refresh();
                 return true;
             }
-            for (int i = 0; i < ImagineShape.values().length; i++) {
+            for (int i = 0; i <= B_TAB; i++) {
                 if (mouseX >= tabX(i) && mouseX < tabX(i) + TAB_W) {
                     tab = i;
                     scroll = 0;

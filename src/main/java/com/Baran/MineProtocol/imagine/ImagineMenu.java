@@ -8,11 +8,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
-// イマジンの画面の中身。上にソケット5つ、下に自分のインベントリ
+// イマジンの画面の中身。上にEイマジンのソケット5つ、その下にBイマジンの2つ、いちばん下に自分のインベントリ
 public class ImagineMenu extends AbstractContainerMenu {
 
     public static final int SOCKET_Y = 32;
-    public static final int INVENTORY_Y = 118;
+    // Bイマジンの段
+    public static final int BATTLE_Y = 66;
+    public static final int INVENTORY_Y = 150;
+    private static final int SOCKETS = ImagineInventory.E_SLOTS + ImagineInventory.B_SLOTS;
 
     public static int socketX(int index) {
         return 15 + index * 32;
@@ -25,12 +28,13 @@ public class ImagineMenu extends AbstractContainerMenu {
 
     public ImagineMenu(int id, Inventory playerInventory, ItemStackHandler imagines) {
         super(ModMenus.IMAGINE.get(), id);
-        for (int i = 0; i < ImagineInventory.E_SLOTS; i++) {
+        for (int i = 0; i < SOCKETS; i++) {
             int index = i;
-            addSlot(new SlotItemHandler(imagines, i, socketX(i), SOCKET_Y) {
+            boolean battle = i >= ImagineInventory.E_SLOTS;
+            addSlot(new SlotItemHandler(imagines, i, socketX(battle ? i - ImagineInventory.E_SLOTS : i), battle ? BATTLE_Y : SOCKET_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return ImagineInventory.fits(index, stack);
+                    return imagines.isItemValid(index, stack);
                 }
 
                 @Override
@@ -56,13 +60,15 @@ public class ImagineMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        int sockets = ImagineInventory.E_SLOTS;
+        int sockets = SOCKETS;
 
         if (index < sockets) {
             if (!moveItemStackTo(stack, sockets, slots.size(), true)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof EImagineItem imagine) {
             int target = imagine.shape().ordinal();
             if (!moveItemStackTo(stack, target, target + 1, false)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof BImagineItem) {
+            if (!moveItemStackTo(stack, ImagineInventory.E_SLOTS, SOCKETS, false)) return ItemStack.EMPTY;
         } else {
             return ItemStack.EMPTY;
         }

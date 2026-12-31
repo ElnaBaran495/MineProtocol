@@ -14,7 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 // イマジン研究所でイマジンを作る（サーバー側）。★1が60%、★2が35%、★3が5%。
-// 同じイマジンを★3が出ないまま10回作ると、次は★3確定（天井はイマジンごとに別々に数える）
+// 同じイマジンを★3が出ないまま10回作ると、次は★3確定（天井はイマジンごとに別々に数える）。
+// Bイマジンだけは★がなく、抽選もしない
 public class ImagineLab {
 
     public static final int PITY = 10;
@@ -55,6 +56,16 @@ public class ImagineLab {
         }
         for (ItemStack need : recipe.ingredients()) {
             player.getInventory().clearOrCountMatchingItems(s -> s.is(need.getItem()), need.getCount(), player.inventoryMenu.getCraftSlots());
+        }
+
+        // Bイマジンに★はない。作れば必ず同じものができる
+        if (recipe.result() instanceof BImagineItem) {
+            ItemStack battle = new ItemStack(recipe.result());
+            ItemHandlerHelper.giveItemToPlayer(player, battle.copy());
+            player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.0F);
+            player.displayClientMessage(Component.translatable("imagine.mineprotocol.lab.crafted", battle.getHoverName()), false);
+            QuestLogic.sync(player);
+            return;
         }
 
         String key = pityKey(recipe.id());

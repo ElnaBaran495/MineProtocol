@@ -1,0 +1,48 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/zombie/zombie"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/skeleton/skeleton"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/spider/spider"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/creeper/creeper"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/enderman/enderman"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/enderman/enderman_eyes"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mineprotocol:entity/nappo/purple"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mineprotocol:entity/nappo/green"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mineprotocol:entity/uribo/pink"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/cat/tabby"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/chicken"
+    }
+  ]
+}

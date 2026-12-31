@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.client.weapon;
 
+import com.Baran.MineProtocol.client.BImagineHud;
 import com.Baran.MineProtocol.client.ModKeyBindings;
 import com.Baran.MineProtocol.client.QuestUi;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -24,11 +25,13 @@ public class WeaponHud {
     public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int screenWidth, int screenHeight) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.player.isSpectator()) return;
-        if (!(mc.player.getMainHandItem().getItem() instanceof WeaponItem weapon)) return;
         Font font = mc.font;
         int left = screenWidth / 2 - 91;
 
         int y = screenHeight - gui.leftHeight - ICON + 7;
+        // Bイマジンのアイコンは、武器を持っていなくても同じ高さの右側に出す
+        BImagineHud.row = y;
+        if (!(mc.player.getMainHandItem().getItem() instanceof WeaponItem weapon)) return;
         for (int i = 0; i < 4; i++) drawSkill(g, font, weapon.kind(), i, left + i * (ICON + GAP), y);
         // 必殺技。使えるときは金色のふちが光る
         int x = left + 4 * (ICON + GAP) + 3;

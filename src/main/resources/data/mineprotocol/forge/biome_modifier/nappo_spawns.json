@@ -1,0 +1,20 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:savanna"
+  ],
+  "spawners": {
+    "type": "mineprotocol:nappo",
+    "weight": 95,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

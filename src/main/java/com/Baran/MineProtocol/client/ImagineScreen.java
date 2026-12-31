@@ -1,6 +1,7 @@
 package com.Baran.MineProtocol.client;
 
 import com.Baran.MineProtocol.imagine.EImagineItem;
+import com.Baran.MineProtocol.imagine.ImagineInventory;
 import com.Baran.MineProtocol.imagine.ImagineMenu;
 import com.Baran.MineProtocol.imagine.ImagineShape;
 import com.Baran.MineProtocol.imagine.ImagineStats;
@@ -23,7 +24,7 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
     public ImagineScreen(ImagineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 202;
+        imageHeight = 234;
         inventoryLabelY = ImagineMenu.INVENTORY_Y - 11;
     }
 
@@ -50,9 +51,18 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
             }
         }
 
+        // Bイマジンのソケット
+        g.fill(x + 6, y + 60, x + imageWidth - 6, y + 91, 0x50000000);
+        for (int i = 0; i < ImagineInventory.B_SLOTS; i++) {
+            int sx = x + ImagineMenu.socketX(i), sy = y + ImagineMenu.BATTLE_Y;
+            g.fill(sx - 3, sy - 3, sx + 19, sy + 19, 0xFF4E8FA8);
+            g.fill(sx - 2, sy - 2, sx + 18, sy + 18, 0xFF15111C);
+            if (!menu.getSlot(shapes.length + i).hasItem()) g.drawCenteredString(font, "B", sx + 8, sy + 4, 0xFF4A5A66);
+        }
+
         // インベントリの枠
         for (Slot slot : menu.slots) {
-            if (slot.index < shapes.length) continue;
+            if (slot.index < shapes.length + ImagineInventory.B_SLOTS) continue;
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF4A3F58);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF1E1928);
         }
@@ -63,14 +73,27 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
         g.drawString(font, title, 16, 6, QuestUi.GOLD, true);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, QuestUi.TEXT_DIM, false);
 
+        // Bイマジン：名前と、呼び出すキー
+        for (int i = 0; i < ImagineInventory.B_SLOTS; i++) {
+            ItemStack stack = menu.getSlot(ImagineInventory.E_SLOTS + i).getItem();
+            Component key = ModKeyBindings.BATTLE[i].getTranslatedKeyMessage();
+            Component line = stack.isEmpty() ? Component.translatable("imagine.mineprotocol.b.empty", key) : Component.translatable("imagine.mineprotocol.b.set", key, stack.getHoverName());
+            int width = imageWidth - 10 - ImagineMenu.socketX(2);
+            float scale = Math.min(1.0F, (float) width / font.width(line));
+            g.pose().pushPose();
+            g.pose().translate(ImagineMenu.socketX(2) - 4, 65 + i * 12 + (1.0F - scale) * 4, 0);
+            g.pose().scale(scale, scale, 1.0F);
+            g.drawString(font, line, 0, 0, stack.isEmpty() ? QuestUi.TEXT_DIM : QuestUi.TEXT, false);
+            g.pose().popPose();
+        }
+
         // 効果の合計（同じ効果はまとめて足す）
         Map<String, EImagineItem.Stat> kinds = new LinkedHashMap<>();
         Map<String, Double> sums = new LinkedHashMap<>();
-        for (int i = 0; i < ImagineShape.values().length; i++) {
+        for (int i = 0; i < ImagineShape.values().length + ImagineInventory.B_SLOTS; i++) {
             ItemStack stack = menu.getSlot(i).getItem();
-            if (!(stack.getItem() instanceof EImagineItem imagine)) continue;
             int star = EImagineItem.getStar(stack);
-            for (EImagineItem.Stat stat : imagine.stats()) {
+            for (EImagineItem.Stat stat : ImagineStats.stats(stack)) {
                 double value = stat.value(star);
                 if (value == 0) continue;
                 String key = stat.attribute().get().getDescriptionId() + stat.operation();
@@ -78,9 +101,9 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
                 sums.merge(key, value, Double::sum);
             }
         }
-        g.drawString(font, Component.translatable("imagine.mineprotocol.ui.effects"), 8, 62, QuestUi.HEADER, false);
+        g.drawString(font, Component.translatable("imagine.mineprotocol.ui.effects"), 8, 95, QuestUi.HEADER, false);
         if (sums.isEmpty()) {
-            g.drawString(font, Component.translatable("imagine.mineprotocol.ui.no_effects"), 12, 74, QuestUi.TEXT_DIM, false);
+            g.drawString(font, Component.translatable("imagine.mineprotocol.ui.no_effects"), 12, 106, QuestUi.TEXT_DIM, false);
         }
         int i = 0;
         for (Map.Entry<String, Double> e : sums.entrySet()) {
@@ -90,7 +113,7 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
                     new double[]{e.getValue(), e.getValue(), e.getValue()}, base.percent());
             // 列の幅に収まらない文は、収まるまで小さくして描く
             Component line = ImagineStats.describe(total, 1);
-            int x = 12 + (i / 3) * 82, y = 74 + (i % 3) * 10, colWidth = 76;
+            int x = 12 + (i / 3) * 82, y = 106 + (i % 3) * 10, colWidth = 76;
             float scale = Math.min(1.0F, (float) colWidth / font.width(line));
             g.pose().pushPose();
             g.pose().translate(x, y + (1.0F - scale) * 4, 0);
@@ -111,6 +134,12 @@ public class ImagineScreen extends AbstractContainerScreen<ImagineMenu> {
             int sx = leftPos + ImagineMenu.socketX(i), sy = topPos + ImagineMenu.SOCKET_Y;
             if (!menu.getSlot(i).hasItem() && mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16 && menu.getCarried().isEmpty()) {
                 g.renderTooltip(font, Component.translatable("imagine.mineprotocol.ui.socket", shapes[i].displayName()), mouseX, mouseY);
+            }
+        }
+        for (int i = 0; i < ImagineInventory.B_SLOTS; i++) {
+            int sx = leftPos + ImagineMenu.socketX(i), sy = topPos + ImagineMenu.BATTLE_Y;
+            if (!menu.getSlot(shapes.length + i).hasItem() && mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16 && menu.getCarried().isEmpty()) {
+                g.renderTooltip(font, Component.translatable("imagine.mineprotocol.b.socket"), mouseX, mouseY);
             }
         }
         renderTooltip(g, mouseX, mouseY);
