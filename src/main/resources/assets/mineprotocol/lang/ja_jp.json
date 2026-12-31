@@ -621,6 +621,7 @@
   "item.mineprotocol.kenkyujo_summon.text1": "地面に置くと、イマジン研究所の研究者が現れる。",
   "entity.mineprotocol.npc.kenkyujo": "イマジン研究所",
   "shop.mineprotocol.category.imagine": "イマジン",
+  "shop.mineprotocol.category.battle": "バトルイマジン",
   "imagine.mineprotocol.lab.title": "イマジン研究所",
   "imagine.mineprotocol.lab.craft": "作る",
   "imagine.mineprotocol.lab.all": "全",
@@ -1978,5 +1979,20 @@
   "imagine.mineprotocol.b.b_chicken.power": "スーパーアーマー　20秒",
   "effect.mineprotocol.buff_b_nappo_a": "B-ナッポα",
   "effect.mineprotocol.buff_b_cat": "B-ネコ",
-  "effect.mineprotocol.buff_b_chicken": "B-ニワトリ"
+  "effect.mineprotocol.buff_b_chicken": "B-ニワトリ",
+
+  "item.mineprotocol.b_feste_a": "B-フェステα",
+  "imagine.mineprotocol.b.b_feste_a": "狙った場所へびっくりボトルを投げる。割れるとまわりの敵にダメージを与え、スタンさせる。",
+  "imagine.mineprotocol.b.b_feste_a.power": "威力：600%%　スタン3秒　半径4",
+  "item.mineprotocol.b_feste_b": "B-フェステβ",
+  "imagine.mineprotocol.b.b_feste_b": "その場で応援する。自分の与えるダメージと移動速度が上がり、スキルのクールタイムが短くなり、押されなくなる。",
+  "imagine.mineprotocol.b.b_feste_b.power": "与ダメ+25%%　CT-20%%　25秒",
+  "item.mineprotocol.b_einrain_a": "B-アインレインα",
+  "imagine.mineprotocol.b.b_einrain_a": "まわりに結界を張る。敵の矢や弾を消し、中にいる味方の受けるダメージを減らす。",
+  "imagine.mineprotocol.b.b_einrain_a.power": "被ダメージ-30%%　12秒　半径5",
+  "item.mineprotocol.b_einrain_b": "B-アインレインβ",
+  "imagine.mineprotocol.b.b_einrain_b": "まわりの敵の足元に結界を広げて攻撃する。敵の動きが遅くなり、受けるダメージが増える。氷属性の武器には、さらに弱くなる。",
+  "imagine.mineprotocol.b.b_einrain_b.power": "威力：150%%×4　被ダメ+15%%　10秒",
+  "effect.mineprotocol.buff_b_feste_b": "B-フェステβ",
+  "effect.mineprotocol.buff_b_einrain_a": "B-アインレインα"
 }

@@ -22,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.registries.RegistryObject;
+import com.Baran.MineProtocol.client.weapon.UltCutIn;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.client.player.LocalPlayer;
@@ -92,6 +93,7 @@ public class ModClientEvents {
     @SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("quest_hud", QuestHud::render);
+        event.registerAboveAll("ult_cut_in", UltCutIn::render);
         // 防具の表示のすぐ上に出すので、防具のあとに描く
         event.registerAbove(VanillaGuiOverlay.ARMOR_LEVEL.id(), "weapon_hud", WeaponHud::render);
         event.registerAbove(VanillaGuiOverlay.MOUNT_HEALTH.id(), "battle_hud", BImagineHud::render);

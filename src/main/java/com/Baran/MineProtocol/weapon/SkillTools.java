@@ -103,7 +103,7 @@ public class SkillTools {
 
     public static void cooldown(ServerPlayer player, int skill, int ticks) {
         WeaponStates.State state = WeaponStates.get(player);
-        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * (1.0D - WeaponData.skillBonus(gear(player), skill, false))));
+        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * WeaponCombat.quickRate(player) * (1.0D - WeaponData.skillBonus(gear(player), skill, false))));
     }
 
     // 右クリックのクールタイム。ホットバーのアイテムにも、バニラと同じ白い表示を出す
@@ -340,6 +340,11 @@ public class SkillTools {
 
     private static void fx(ServerPlayer player, SkillFxPacket packet) {
         ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
+    }
+
+    // 必殺技のカットイン。本人の画面にだけ出す
+    public static void cutIn(ServerPlayer player, int color) {
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SkillFxPacket(player.getId(), SkillFxPacket.CUT_IN, player.position(), 0.0F, color, 0));
     }
 
     public static void sound(ServerPlayer player, SoundEvent event, float pitch) {

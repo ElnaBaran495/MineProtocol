@@ -26,6 +26,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -36,16 +38,18 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 // Bイマジンで呼び出したMob。技を1つ出したら消える。
 // 本物のMobではなく見た目だけの体なので、攻撃されず、敵からも狙われず、ワールドにも保存されない。描くのは SummonRenderer
 public class SummonEntity extends Entity {
 
-    // 見た目：BKind の番号。ARROW はスケルトンが撃った矢
-    public static final int ARROW = 100;
+    // 見た目：BKind の番号。ARROW はスケルトンが撃った矢、BOTTLE はフェステが投げた瓶
+    public static final int ARROW = 100, BOTTLE = 101;
     // 姿勢
     public static final int NORMAL = 0, HIT = 1, SWELL = 2;
 
@@ -103,6 +107,9 @@ public class SummonEntity extends Entity {
             case ENDERMAN -> {
                 if (near(player, 10.0D).isEmpty()) return 0;
             }
+            case EINRAIN_B -> {
+                if (near(player, SEAL_RANGE).isEmpty()) return 0;
+            }
             default -> {
             }
         }
@@ -110,8 +117,8 @@ public class SummonEntity extends Entity {
             case SKELETON -> player.position().add(right.scale(1.3D)).add(look.scale(0.4D));
             case SPIDER -> player.position().add(right.scale(-1.5D)).add(look.scale(0.8D));
             case CREEPER -> player.position().add(look.scale(1.2D));
-            // 回復のエリアは、自分も入る場所に作る
-            case NAPPO_B, PINK_URIBO -> player.position().add(look.scale(1.5D));
+            // 回復と結界のエリアは、自分も入る場所に作る
+            case NAPPO_B, PINK_URIBO, EINRAIN_A -> player.position().add(look.scale(1.5D));
             default -> player.position().add(right.scale(1.3D)).add(look.scale(0.6D));
         };
         SummonEntity mob = create(player, kind, at);
@@ -170,6 +177,10 @@ public class SummonEntity extends Entity {
             arrow(player);
             return;
         }
+        if (look() == BOTTLE) {
+            bottle(player);
+            return;
+        }
         if (doneAt >= 0) {
             if (age >= doneAt) vanish(player);
             return;
@@ -185,6 +196,10 @@ public class SummonEntity extends Entity {
             case PINK_URIBO -> heal(player, 4.0D, 1.0F, 160);
             case CAT -> groom(player);
             case CHICKEN -> crow(player);
+            case FESTE_A -> toss(player);
+            case FESTE_B -> cheer(player);
+            case EINRAIN_A -> fortress(player);
+            case EINRAIN_B -> seal(player);
         }
     }
 
@@ -451,6 +466,138 @@ public class SummonEntity extends Entity {
         WeaponCombat.mark(player, "b_chicken", until);
         WeaponCombat.armor(player, until);
         blessed(player, SoundEvents.ARMOR_EQUIP_IRON, 1.0F);
+    }
+
+    // ---------- NPC ----------
+
+    private static final int BOTTLE_TICKS = 10, CHEER_TIME = 500, FORTRESS_TICKS = 240;
+    private static final double BOTTLE_RADIUS = 4.0D, FORTRESS_RADIUS = 5.0D, SEAL_RANGE = 12.0D, SEAL_RADIUS = 1.8D;
+    private static final int SEAL_TARGETS = 8;
+
+    // フェステα：狙った場所へ瓶を投げる
+    private void toss(ServerPlayer player) {
+        if (age < 12) {
+            goal = SkillTools.aim(player, 20.0D);
+            face(goal);
+        }
+        if (age != 12) return;
+        pose(HIT);
+        SummonEntity bottle = new SummonEntity(ModEntities.SUMMON.get(), level());
+        bottle.owner = owner;
+        bottle.kind = kind;
+        bottle.attack = attack;
+        bottle.home = position().add(0, 1.6D, 0);
+        bottle.goal = goal;
+        bottle.entityData.set(LOOK, BOTTLE);
+        bottle.setPos(bottle.home);
+        bottle.setYRot(getYRot());
+        level().addFreshEntity(bottle);
+        SkillTools.sound(player, position(), SoundEvents.SPLASH_POTION_THROW, 1.2F, 0.8F);
+        done(24);
+    }
+
+    private void bottle(ServerPlayer player) {
+        double t = Math.min(1.0D, (double) age / BOTTLE_TICKS);
+        setPos(home.lerp(goal, t).add(0, Math.sin(t * Math.PI) * 2.0D, 0));
+        if (t < 1.0D) return;
+        for (LivingEntity e : SkillTools.around(player, goal, BOTTLE_RADIUS)) {
+            damage(player, e, 6.0D);
+            if (e.isAlive()) CrowdControl.apply(e, CrowdControl.Type.STUN, 60);
+        }
+        SkillTools.burst(player, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), goal.add(0, 0.3D, 0), 40, 0.6D, 0.2D);
+        SkillTools.burst(player, ParticleTypes.FLASH, goal.add(0, 0.8D, 0), 1, 0.0D, 0.0D);
+        SkillTools.burst(player, ParticleTypes.FIREWORK, goal.add(0, 0.6D, 0), 40, 0.4D, 0.2D);
+        SkillTools.ring(player, ParticleTypes.ELECTRIC_SPARK, goal, BOTTLE_RADIUS, 0.3D);
+        SkillTools.sound(player, goal, SoundEvents.SPLASH_POTION_BREAK, 1.4F, 0.9F);
+        SkillTools.sound(player, goal, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2F, 1.2F);
+        discard();
+    }
+
+    // フェステβ：主人を応援する
+    private void cheer(ServerPlayer player) {
+        face(player.position());
+        if (age % 7 == 0 && age < 60) {
+            SkillTools.burst(player, ParticleTypes.NOTE, position().add(0, 2.2D, 0), 1, 0.4D, 1.0D);
+            SkillTools.sound(player, position(), SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, new float[]{1.0F, 1.26F, 1.5F, 2.0F}[age / 7 % 4]);
+        }
+        if (age == 20) {
+            long until = level().getGameTime() + CHEER_TIME;
+            WeaponCombat.mark(player, "b_feste_b", until);
+            WeaponCombat.attackUp(player, until, 0.25F, false);
+            WeaponCombat.quick(player, until, 0.2F);
+            WeaponCombat.armor(player, until);
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, CHEER_TIME, 0));
+            blessed(player, SoundEvents.PLAYER_LEVELUP, 1.2F);
+        }
+        if (age >= 64) vanish(player);
+    }
+
+    // アインレインα：敵の飛び道具を消し、中の味方を守る結界
+    private void fortress(ServerPlayer player) {
+        int start = 14;
+        if (age < start) return;
+        Vec3 center = position();
+        long now = level().getGameTime(), end = now + start + FORTRESS_TICKS - age;
+        if (age == start) {
+            SkillTools.area(player, center, FORTRESS_RADIUS, SkillTools.BUFF, FORTRESS_TICKS);
+            SkillTools.sound(player, center, SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
+        }
+        AABB box = AABB.ofSize(center.add(0, 1.5D, 0), FORTRESS_RADIUS * 2 + 2, 8.0D, FORTRESS_RADIUS * 2 + 2);
+        for (Projectile shot : level().getEntitiesOfClass(Projectile.class, box, e -> e.getOwner() instanceof Enemy)) {
+            // 速い矢が通り抜けないように、次に進む場所でも調べる
+            Vec3 at = shot.position();
+            if (at.distanceTo(center) > FORTRESS_RADIUS && at.add(shot.getDeltaMovement()).distanceTo(center) > FORTRESS_RADIUS) continue;
+            SkillTools.burst(player, ParticleTypes.ENCHANTED_HIT, at, 10, 0.2D, 0.1D);
+            SkillTools.sound(player, at, SoundEvents.SHIELD_BLOCK, 0.7F, 1.6F);
+            shot.discard();
+        }
+        if (age % 5 == 0) {
+            for (LivingEntity ally : WeaponCombat.allies(player, center, FORTRESS_RADIUS + 6.0D)) {
+                boolean inside = age < start + FORTRESS_TICKS && ally.position().distanceTo(center) <= FORTRESS_RADIUS + ally.getBbWidth() / 2;
+                if (inside) WeaponCombat.barrier(ally, now + 8, 0.3F);
+                if (inside) WeaponCombat.mark(ally, "b_einrain_a", end);
+                else if (WeaponCombat.marked(ally, "b_einrain_a") > now) WeaponCombat.mark(ally, "b_einrain_a", 0);
+            }
+        }
+        if (age % 10 == 0) SkillTools.ring(player, ParticleTypes.END_ROD, center, FORTRESS_RADIUS, 0.2D + age / 10 % 4 * 0.7D);
+        if (age >= start + FORTRESS_TICKS) vanish(player);
+    }
+
+    // アインレインβ：まわりの敵の足元に結界を広げる
+    private List<LivingEntity> sealed = List.of();
+
+    private void seal(ServerPlayer player) {
+        int start = 14, beat = age - start;
+        if (beat < 0) return;
+        if (beat == 0) {
+            pose(HIT);
+            sealed = near(player, SEAL_RANGE).stream().limit(SEAL_TARGETS).toList();
+            SkillTools.sound(player, position(), SoundEvents.EVOKER_CAST_SPELL, 1.2F, 1.2F);
+        }
+        if (beat % 10 != 0) return;
+        if (beat >= 40) {
+            done(6);
+            return;
+        }
+        long until = level().getGameTime() + 200;
+        // 重なっている敵が、何人分もの結界に当たらないように、1回ごとに1人1発
+        Set<LivingEntity> struck = new HashSet<>();
+        for (LivingEntity center : sealed) {
+            if (!center.isAlive() || center.level() != level()) continue;
+            SkillTools.ring(player, ParticleTypes.ENCHANT, center.position(), SEAL_RADIUS, 0.2D);
+            SkillTools.ring(player, ParticleTypes.SNOWFLAKE, center.position(), SEAL_RADIUS * 0.6D, 0.1D);
+            struck.addAll(SkillTools.around(player, center.position(), SEAL_RADIUS));
+            struck.add(center);
+        }
+        for (LivingEntity e : struck) {
+            damage(player, e, 1.5D);
+            if (!e.isAlive()) continue;
+            WeaponCombat.weaken(e, until, 0.15F);
+            WeaponCombat.chill(e, until);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 0), player);
+            SkillTools.burst(player, ParticleTypes.END_ROD, e.position().add(0, 0.2D, 0), 6, 0.3D, 0.08D);
+        }
+        if (!struck.isEmpty()) SkillTools.sound(player, struck.iterator().next().position(), SoundEvents.AMETHYST_CLUSTER_HIT, 1.3F, 0.8F + beat * 0.02F);
     }
 
     private void music(ServerPlayer player) {

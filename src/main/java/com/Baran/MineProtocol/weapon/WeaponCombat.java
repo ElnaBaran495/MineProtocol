@@ -165,6 +165,7 @@ public class WeaponCombat {
         CompoundTag data = target.getPersistentData();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         if (data.getLong(GUARD) > target.level().getGameTime()) amount *= 1.0F - data.getFloat(GUARD_RATE);
+        if (data.getLong(BARRIER) > target.level().getGameTime()) amount *= 1.0F - data.getFloat(BARRIER_RATE);
         if (data.getLong(SHELTER) <= target.level().getGameTime()) return amount;
         amount *= 1.0F - data.getFloat(SHELTER_RATE);
         boolean element = source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypeTags.IS_EXPLOSION);
@@ -227,6 +228,35 @@ public class WeaponCombat {
         return target.getPersistentData().getLong(DRAIN) > target.level().getGameTime();
     }
 
+    // ---------- Bイマジンの結界と応援 ----------
+
+    private static final String BARRIER = "MineProtocolBarrier", BARRIER_RATE = "MineProtocolBarrierRate", QUICK = "MineProtocolQuick", QUICK_RATE = "MineProtocolQuickRate", CHILL = "MineProtocolChill";
+
+    // 結界の中にいる間だけ、受けるダメージが減る。ほかの軽減とは別に数えるので、残り時間を消してしまうことがない
+    public static void barrier(LivingEntity target, long until, float rate) {
+        strong(target, BARRIER, BARRIER_RATE, until, rate);
+    }
+
+    // スキルのクールタイムが短くなる
+    public static void quick(LivingEntity target, long until, float rate) {
+        strong(target, QUICK, QUICK_RATE, until, rate);
+    }
+
+    public static float quickRate(LivingEntity target) {
+        CompoundTag data = target.getPersistentData();
+        return data.getLong(QUICK) > target.level().getGameTime() ? 1.0F - data.getFloat(QUICK_RATE) : 1.0F;
+    }
+
+    // 敵の受けるダメージが増える
+    public static void weaken(LivingEntity target, long until, float rate) {
+        strong(target, WEAK_POINT, WEAK_POINT_RATE, until, rate);
+    }
+
+    // 氷属性の武器で受けるダメージ+15%
+    public static void chill(LivingEntity target, long until) {
+        target.getPersistentData().putLong(CHILL, until);
+    }
+
     // スーパーアーマー（押されない）
     public static void armor(LivingEntity target, long until) {
         target.getPersistentData().putLong(ARMOR, until);
@@ -269,6 +299,7 @@ public class WeaponCombat {
         long now = target.level().getGameTime();
         if (target.getPersistentData().getLong(EARTH_KEY) > now) amount *= 1.15F;
         if (target.getPersistentData().getLong(EXPOSED) > now) amount *= 1.1F;
+        if (series.element == WeaponElement.ICE && target.getPersistentData().getLong(CHILL) > now) amount *= 1.15F;
         if (series.element == WeaponElement.NONE || chaining || now < target.getPersistentData().getLong(ELEMENT_KEY)) return amount;
         boolean dusted = target.getPersistentData().getLong(DUST) > now;
         target.getPersistentData().putLong(ELEMENT_KEY, now + (dusted ? target.getPersistentData().getInt(DUST_GAP) : ELEMENT_COOLDOWN));

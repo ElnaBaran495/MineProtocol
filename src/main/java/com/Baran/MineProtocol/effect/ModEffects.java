@@ -49,7 +49,7 @@ public class ModEffects {
                 "cure_cartridge", "over_reload", "fast_draw", "hunting_zone", "mark_trigger", "prepare_mode",
                 "brave_note", "guitar_amp", "high_spirit",
                 "medical_chord", "routers_song", "halcyon_note", "solid_gain", "spirit_charge",
-                "b_nappo_a", "b_cat", "b_chicken"}) {
+                "b_nappo_a", "b_cat", "b_chicken", "b_feste_b", "b_einrain_a"}) {
             WEAPON_BUFFS.put(skill, EFFECTS.register("buff_" + skill, () -> new WeaponBuffEffect(skill)));
         }
     }

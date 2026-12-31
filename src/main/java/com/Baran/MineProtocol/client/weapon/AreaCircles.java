@@ -49,6 +49,7 @@ public class AreaCircles {
                 else if (level.getEntity(msg.owner()) instanceof Player player) BowRender.shot(player);
             }
             case SkillFxPacket.CLEAR -> AREAS.removeIf(a -> a.owner == msg.owner());
+            case SkillFxPacket.CUT_IN -> UltCutIn.start(msg.color());
             default -> AREAS.add(new Area(msg.owner(), level.dimension(), msg.pos(), msg.radius(), msg.color(), now, now + msg.ticks()));
         }
     }

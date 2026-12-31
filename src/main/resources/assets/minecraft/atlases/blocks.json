@@ -43,6 +43,14 @@
     {
       "type": "minecraft:single",
       "resource": "minecraft:entity/chicken"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mineprotocol:entity/npc/feste"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mineprotocol:entity/npc/einrain"
     }
   ]
 }

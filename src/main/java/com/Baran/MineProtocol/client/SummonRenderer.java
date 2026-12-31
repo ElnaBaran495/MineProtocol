@@ -6,9 +6,12 @@ import com.Baran.MineProtocol.entity.UriboEntity;
 import com.Baran.MineProtocol.entity.summon.SummonEntity;
 import com.Baran.MineProtocol.imagine.BKind;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -26,8 +29,11 @@ import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -38,20 +44,26 @@ public class SummonRenderer extends EntityRenderer<SummonEntity> {
 
     private static final int APPEAR = 4, SWING = 8;
 
+    private static final ItemStack BOTTLE = PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), Potions.SWIFTNESS);
+
     private static class Body {
         Entity mob;
         int look = -1, tick = -1, pose, poseStart;
     }
 
     private final Map<SummonEntity, Body> bodies = new HashMap<>();
+    private final NpcBody feste, einrain;
 
     public SummonRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0.4F;
+        feste = new NpcBody(context, "feste");
+        einrain = new NpcBody(context, "einrain");
     }
 
     private static Entity create(SummonEntity summon, Body body, int look) {
         Level level = summon.level();
+        if (look == SummonEntity.BOTTLE) return null;
         if (look == SummonEntity.ARROW) return new Arrow(EntityType.ARROW, level);
         return switch (BKind.values()[Math.min(look, BKind.values().length - 1)]) {
             case ZOMBIE -> {
@@ -100,6 +112,8 @@ public class SummonRenderer extends EntityRenderer<SummonEntity> {
                 yield cat;
             }
             case CHICKEN -> new Chicken(EntityType.CHICKEN, level);
+            // NPCは NpcBody が描く
+            default -> null;
         };
     }
 
@@ -131,7 +145,7 @@ public class SummonRenderer extends EntityRenderer<SummonEntity> {
             bodies.put(summon, new Body());
         }
         Body body = bodies.get(summon);
-        if (body.mob == null || body.look != summon.look()) {
+        if (body.look != summon.look()) {
             body.look = summon.look();
             body.mob = create(summon, body, body.look);
         }
@@ -140,6 +154,26 @@ public class SummonRenderer extends EntityRenderer<SummonEntity> {
             body.poseStart = summon.tickCount;
         }
         Entity mob = body.mob;
+        if (body.look == SummonEntity.BOTTLE) {
+            // 回りながら飛ぶ瓶
+            pose.pushPose();
+            pose.translate(0.0F, 0.15F, 0.0F);
+            pose.mulPose(Axis.YP.rotationDegrees(-summon.getYRot()));
+            pose.mulPose(Axis.XP.rotationDegrees((summon.tickCount + partialTick) * 40.0F));
+            Minecraft.getInstance().getItemRenderer().renderStatic(BOTTLE, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffer, summon.level(), 0);
+            pose.popPose();
+            return;
+        }
+        if (mob == null) {
+            BKind kind = BKind.values()[body.look];
+            float age = summon.tickCount + partialTick, size = Mth.clamp(age / APPEAR, 0.05F, 1.0F);
+            pose.pushPose();
+            pose.scale(size, size, size);
+            (kind == BKind.FESTE_A || kind == BKind.FESTE_B ? feste : einrain).render(kind, age, body.pose == SummonEntity.HIT ? age - body.poseStart : -1.0F,
+                    Mth.rotLerp(partialTick, summon.yRotO, summon.getYRot()), pose, buffer, light);
+            pose.popPose();
+            return;
+        }
         mob.setPos(summon.position());
         mob.tickCount = summon.tickCount;
         mob.setYRot(summon.getYRot());

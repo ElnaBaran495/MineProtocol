@@ -63,6 +63,19 @@ public class UltSkills {
         };
     }
 
+    // カットインの帯の色
+    private static int color(WeaponKind kind) {
+        return switch (kind) {
+            case SWORD -> 0xFFC83C;
+            case AXE -> 0xE8483C;
+            case BOW -> 0x4FC46A;
+            case STAFF -> 0x9A5CF0;
+            case HAMMER -> 0xF08A30;
+            case SPEAR -> 0x3CA0F0;
+            case GUITAR -> 0xF05AA8;
+        };
+    }
+
     public static void press(ServerPlayer player) {
         WeaponKind kind = WeaponSkills.held(player);
         WeaponStates.State state = WeaponStates.get(player);
@@ -76,6 +89,7 @@ public class UltSkills {
         state.setCooldown(kind, SLOT, now + (player.getAbilities().instabuild ? CREATIVE_COOLDOWN : cooldown(kind)));
         player.stopUsingItem();
         flash(player);
+        cutIn(player, color(kind));
         // 音がはっきり聞こえるように、一拍おいてから技を始める
         later(player, FLASH_WAIT, () -> start(player, state, kind));
     }

@@ -6,6 +6,8 @@ import com.Baran.MineProtocol.weapon.PlugType;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import com.Baran.MineProtocol.imagine.BImagineDefs;
+import com.Baran.MineProtocol.imagine.BKind;
 import com.Baran.MineProtocol.imagine.ImagineDefs;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks.BlockItems;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
@@ -114,6 +116,13 @@ public class ShopCatalog {
         add(list, c, ImagineDefs.ITEMS.get("e_geboku_ni_meromero"), 1, gc, 16);
         add(list, c, ImagineDefs.ITEMS.get("e_muuku_no_nawabari"), 1, gc, 16);
         add(list, c, ImagineDefs.ITEMS.get("e_zombie_horse"), 1, rose, 2);
+
+        // NPCのBイマジン。αはローズオーブ、βはBPポイント
+        c = "battle";
+        add(list, c, BImagineDefs.ITEMS.get(BKind.FESTE_A), 1, rose, 1);
+        add(list, c, BImagineDefs.ITEMS.get(BKind.EINRAIN_A), 1, rose, 1);
+        add(list, c, BImagineDefs.ITEMS.get(BKind.FESTE_B), 1, bpp, 1);
+        add(list, c, BImagineDefs.ITEMS.get(BKind.EINRAIN_B), 1, bpp, 1);
         return List.copyOf(list);
     }
 
