@@ -92,7 +92,9 @@ public enum BKind {
     ELDER_GUARDIAN("b_elder_guardian", Role.ATTACK, 120, PlugType.FUKUTSU, 3),
     WITHER("b_wither", Role.ATTACK, 150, PlugType.SHISHI, 3),
     WARDEN("b_warden", Role.ATTACK, 150, PlugType.HAGANE, 3),
-    ENDER_DRAGON("b_ender_dragon", Role.ATTACK, 180, PlugType.SHISHI, 3);
+    ENDER_DRAGON("b_ender_dragon", Role.ATTACK, 180, PlugType.SHISHI, 3),
+    // オリジナルのMob。CTとアビリティは原作と同じ
+    LAND_FOX("b_land_fox", Role.ATTACK, 60, PlugType.KIAI, 1);
 
     public enum Role { ATTACK, SUPPORT, HEAL }
 

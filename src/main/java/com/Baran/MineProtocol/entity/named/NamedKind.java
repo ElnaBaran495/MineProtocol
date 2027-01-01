@@ -46,6 +46,7 @@ public enum NamedKind {
     GUARDIAN(() -> EntityType.GUARDIAN, 6, Time.ANY, 0, 0x40A0A0, BossEvent.BossBarColor.BLUE, () -> ModEntities.NAMED_GUARDIAN.get(), () -> MineProtocolItems.IDEA_GUARDIAN.get()),
     SHULKER(() -> EntityType.SHULKER, 4, Time.ANY, 0, 0xB080D0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_SHULKER.get(), () -> MineProtocolItems.IDEA_SHULKER.get()),
     ZOMBIE_VILLAGER(() -> EntityType.ZOMBIE_VILLAGER, 3, Time.ANY, 3, 0x9040B0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_ZOMBIE_VILLAGER.get(), () -> MineProtocolItems.IDEA_ZOMBIE_VILLAGER.get()),
+    LAND_FOX(() -> ModEntities.LAND_FOX.get(), 8, Time.ANY, 4, 0xD8C060, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_LAND_FOX.get(), () -> MineProtocolItems.IDEA_LAND_FOX.get()),
     // 銀と金は決まった敵を倒しても出ない。ナッポのネームドが、低い確率でこの2つに変わる。イデアはなく、報酬は同じ色のブロック
     SILVER_NAPPO(() -> null, 0, Time.ANY, 0, 0xB8DCE0, BossEvent.BossBarColor.WHITE, () -> ModEntities.NAMED_SILVER_NAPPO.get(), () -> MineProtocolBlocks.BlockItems.SILVER_NAPPO_BLOCK_ITEM.get()),
     GOLD_NAPPO(() -> null, 0, Time.ANY, 0, 0xFFD830, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_GOLD_NAPPO.get(), () -> MineProtocolBlocks.BlockItems.GOLD_NAPPO_BLOCK_ITEM.get());
@@ -118,7 +119,7 @@ public enum NamedKind {
             case SKELETON -> pos.getY() < 40;
             case PINK_URIBO -> Time.DAY.now(level) && onSurface(level, pos);
             case ZOMBIE, SPIDER, CREEPER, NAPPO, PIGLIN, ZOMBIFIED_PIGLIN, IRON_GOLEM, HUSK, DROWNED, STRAY, CAVE_SPIDER, WITCH, PHANTOM, SLIME, MAGMA_CUBE,
-                 BLAZE, GHAST, WITHER_SKELETON, HOGLIN, PIGLIN_BRUTE, GUARDIAN, SHULKER, ZOMBIE_VILLAGER -> true;
+                 BLAZE, GHAST, WITHER_SKELETON, HOGLIN, PIGLIN_BRUTE, GUARDIAN, SHULKER, ZOMBIE_VILLAGER, LAND_FOX -> true;
             case SILVER_NAPPO, GOLD_NAPPO -> false;
         };
     }

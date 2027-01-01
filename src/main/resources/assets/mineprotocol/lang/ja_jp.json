@@ -1,5 +1,9 @@
 {
-  "itemGroup.minepro_main" : "MINEPROTOCOL",
+  "itemGroup.minepro_main": "MineProtocol：アイテム",
+  "itemGroup.minepro_weapons": "MineProtocol：武器",
+  "itemGroup.minepro_e_imagines": "MineProtocol：Eイマジン",
+  "itemGroup.minepro_b_imagines": "MineProtocol：Bイマジン",
+  "itemGroup.minepro_m_imagines": "MineProtocol：Mイマジン",
 
   "item.mineprotocol.tokoyo" : "トコヨ草",
   "item.mineprotocol.tokoyo.text1" : "様々な場所で採取できる草。\n困った時にもすぐに手に入る素材として長く愛されている。",
@@ -2324,5 +2328,17 @@
   "item.mineprotocol.b_ender_dragon": "B-エンダードラゴン",
   "imagine.mineprotocol.b.b_ender_dragon": "頭上を飛び抜けながらブレスを吐き、通った道を焼き続ける。",
   "imagine.mineprotocol.b.b_ender_dragon.power": "威力：600%%＋250%%×6　長さ20",
-  "item.mineprotocol.idea_ender_dragon": "エンダードラゴンのイデア"
+  "item.mineprotocol.idea_ender_dragon": "エンダードラゴンのイデア",
+
+  "entity.mineprotocol.land_fox": "ランドフォックス",
+  "item.mineprotocol.land_fox_spawn_egg": "ランドフォックスのスポーンエッグ",
+  "entity.mineprotocol.named_land_fox": "草原の早駆け",
+  "item.mineprotocol.named_land_fox_spawn_egg": "草原の早駆けのスポーンエッグ",
+  "item.mineprotocol.idea_land_fox": "ランドフォックスのイデア",
+  "item.mineprotocol.b_land_fox": "B-ランドフォックス",
+  "imagine.mineprotocol.b.b_land_fox": "狙った敵に飛びかかり、まわりの敵も一緒によろけさせる。",
+  "imagine.mineprotocol.b.b_land_fox.power": "威力：450%%　半径2.5",
+
+  "fish.mineprotocol.catch": "%s「%s、捕ったどーー！！」",
+  "fish.mineprotocol.hint": "右クリックで見せびらかす。食べるには、焼く必要がある"
 }

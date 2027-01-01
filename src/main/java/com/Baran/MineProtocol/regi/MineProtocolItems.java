@@ -125,6 +125,10 @@ public class MineProtocolItems {
             () -> new ForgeSpawnEggItem(ModEntities.TUNA, 0x0F1C30, 0xB8B8C0, new Item.Properties()));
     public static final RegistryObject<Item> URIBO_SPAWN_EGG = ITEMS.register("uribo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.URIBO, 0xCBA85E, 0x85502A, new Item.Properties()));
+    public static final RegistryObject<Item> LAND_FOX_SPAWN_EGG = ITEMS.register("land_fox_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.LAND_FOX, 0xCFC16D, 0x5B392F, new Item.Properties()));
+    public static final RegistryObject<Item> NAMED_LAND_FOX_SPAWN_EGG = ITEMS.register("named_land_fox_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_LAND_FOX, 0xCFC16D, 0xD5D0BA, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_PINK_URIBO_SPAWN_EGG = ITEMS.register("named_pink_uribo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_PINK_URIBO, 0xF1DEDE, 0xF1A8A8, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_PIGLIN_SPAWN_EGG = ITEMS.register("named_piglin_spawn_egg",
@@ -189,6 +193,7 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> IDEA_NAPPO = ITEMS.register("idea_nappo", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_NAPPO_B = ITEMS.register("idea_nappo_b", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_PINK_URIBO = ITEMS.register("idea_pink_uribo", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_LAND_FOX = ITEMS.register("idea_land_fox", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_CAT = ITEMS.register("idea_cat", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_CHICKEN = ITEMS.register("idea_chicken", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_AJI = ITEMS.register("idea_aji", ItemIdea::new);

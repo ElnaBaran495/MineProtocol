@@ -289,6 +289,7 @@ public class SummonEntity extends Entity {
             case SNOW_GOLEM -> snow(player);
             case ALLAY -> comfort(player);
             case GOAT, HOGLIN -> ram(player);
+            case LAND_FOX -> pounce(player);
             case PILLAGER -> crossbow(player);
             case ZOGLIN -> rampage(player);
             case VINDICATOR -> whirl(player);
@@ -1602,6 +1603,44 @@ public class SummonEntity extends Entity {
             SkillTools.sound(player, position(), SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F);
         }
         if (age >= 42) vanish(player);
+    }
+
+    // ランドフォックス：低く構えてから飛びかかり、着地した所の敵をよろけさせる
+    private void pounce(ServerPlayer player) {
+        int ready = 12, fly = 9;
+        if (age <= ready) {
+            goal = SkillTools.aim(player, 14.0D);
+            goal = ground(goal.add(0, 0.3D, 0), new Vec3(goal.x, home.y, goal.z));
+            face(goal);
+            if (age == 3) {
+                pose(SWELL);
+                SkillTools.sound(player, position(), SoundEvents.FOX_AGGRO, 1.0F, 1.0F);
+            }
+            if (age == ready) {
+                // 狙った場所の近くに敵がいれば、その敵に飛びかかる
+                target = SkillTools.around(player, goal, 3.0D).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(goal))).orElse(null);
+                home = position();
+                pose(HIT);
+            }
+            return;
+        }
+        if (target != null && target.isAlive()) goal = target.position();
+        double t = Math.min(1.0D, (double) (age - ready) / fly);
+        setPos(home.lerp(goal, t).add(0, Math.sin(t * Math.PI) * 2.2D, 0));
+        face(goal);
+        if (t < 1.0D) return;
+        double radius = 2.5D;
+        for (LivingEntity e : SkillTools.around(player, goal, radius)) {
+            damage(player, e, 4.5D);
+            if (e.isAlive()) CrowdControl.stagger(e);
+        }
+        pose(NORMAL);
+        dirt(player, goal, 20);
+        SkillTools.burst(player, ParticleTypes.SWEEP_ATTACK, goal.add(0, 0.8D, 0), 3, 0.6D, 0.0D);
+        SkillTools.burst(player, ParticleTypes.CLOUD, goal.add(0, 0.2D, 0), 14, 0.8D, 0.05D);
+        SkillTools.sound(player, goal, SoundEvents.FOX_BITE, 1.2F, 0.9F);
+        SkillTools.sound(player, goal, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 0.9F);
+        done(14);
     }
 
     // ゾグリン：近くの敵をでたらめに選び、5回突き上げる

@@ -24,12 +24,14 @@ import com.Baran.MineProtocol.entity.named.NamedWitch;
 import com.Baran.MineProtocol.entity.named.NamedPhantom;
 import com.Baran.MineProtocol.entity.named.NamedSlime;
 import com.Baran.MineProtocol.entity.named.NamedMagma;
+import com.Baran.MineProtocol.entity.named.NamedLandFox;
 import com.Baran.MineProtocol.entity.named.NamedUribo;
 import com.Baran.MineProtocol.entity.named.NamedZombie;
 import com.Baran.MineProtocol.entity.summon.SummonEntity;
 import com.Baran.MineProtocol.main.MineProtocol;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -76,6 +78,20 @@ public class ModEntities {
                     .sized(0.7F, 0.8F)
                     .clientTrackingRange(10)
                     .build("uribo"));
+
+    public static final RegistryObject<EntityType<LandFox>> LAND_FOX = ENTITY_TYPES.register("land_fox",
+            () -> EntityType.Builder.of(LandFox::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.28F)
+                    .immuneTo(Blocks.SWEET_BERRY_BUSH)
+                    .clientTrackingRange(8)
+                    .build("land_fox"));
+
+    public static final RegistryObject<EntityType<NamedLandFox>> NAMED_LAND_FOX = ENTITY_TYPES.register("named_land_fox",
+            () -> EntityType.Builder.of(NamedLandFox::new, MobCategory.MONSTER)
+                    .sized(1.35F, 1.92F)
+                    .immuneTo(Blocks.SWEET_BERRY_BUSH)
+                    .clientTrackingRange(8)
+                    .build("named_land_fox"));
 
     public static final RegistryObject<EntityType<NamedUribo>> NAMED_PINK_URIBO = ENTITY_TYPES.register("named_pink_uribo",
             () -> EntityType.Builder.of(NamedUribo::new, MobCategory.MONSTER)

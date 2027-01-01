@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_land_fox",
+  "rank": 1,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_land_fox",
+      "count": 3
+    },
+    {
+      "item": "mineprotocol:tokoyo",
+      "count": 7
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

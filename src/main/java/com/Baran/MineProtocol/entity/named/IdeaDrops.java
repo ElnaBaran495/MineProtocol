@@ -95,6 +95,7 @@ public class IdeaDrops {
             ideas.put(EntityType.VEX, MineProtocolItems.IDEA_VEX);
             ideas.put(EntityType.EVOKER, MineProtocolItems.IDEA_EVOKER);
             ideas.put(EntityType.RAVAGER, MineProtocolItems.IDEA_RAVAGER);
+            ideas.put(ModEntities.LAND_FOX.get(), MineProtocolItems.IDEA_LAND_FOX);
             ideas.put(ModEntities.SUZUME.get(), MineProtocolItems.IDEA_SUZUME);
             ideas.put(ModEntities.KUJYAKU.get(), MineProtocolItems.IDEA_KUJYAKU);
             ideas.put(ModEntities.HUGU.get(), MineProtocolItems.IDEA_HUGU);

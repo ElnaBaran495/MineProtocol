@@ -13,7 +13,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,7 +38,8 @@ public class SeaFishRenderer extends EntityRenderer<SeaFish> {
 
     // 体の厚み（一番厚い所の半分。単位はドット）
     private static float fat(String kind) {
-        return switch (kind) {
+        return switch (kind.startsWith("oo") ? kind.substring(2) : kind) {
+            case "koazi", "maazi" -> 1.9F;
             case "suzume" -> 1.5F;
             case "kujyaku" -> 2.2F;
             case "hugu" -> 3.2F;
@@ -44,12 +48,14 @@ public class SeaFishRenderer extends EntityRenderer<SeaFish> {
         };
     }
 
-    private static FishShape shape(SeaFish fish) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getItemRenderer().getModel(fish.look(), fish.level(), null, 0).getParticleIcon(ModelData.EMPTY);
-        Made made = SHAPES.get(fish.kind());
+    // 魚のアイテムの立体（手に持って見せるときにも使う）
+    public static FishShape shape(ItemStack stack, Level level) {
+        String kind = ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath();
+        TextureAtlasSprite sprite = Minecraft.getInstance().getItemRenderer().getModel(stack, level, null, 0).getParticleIcon(ModelData.EMPTY);
+        Made made = SHAPES.get(kind);
         if (made == null || made.sprite != sprite) {
-            made = new Made(sprite, new FishShape(sprite, fat(fish.kind())));
-            SHAPES.put(fish.kind(), made);
+            made = new Made(sprite, new FishShape(sprite, fat(kind)));
+            SHAPES.put(kind, made);
         }
         return made.shape;
     }
@@ -71,7 +77,7 @@ public class SeaFishRenderer extends EntityRenderer<SeaFish> {
         pose.mulPose(Axis.YP.rotationDegrees(90.0F));
         pose.mulPose(Axis.ZP.rotationDegrees(-45.0F));
         pose.scale(size, size, size);
-        shape(fish).render(pose.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(fish))), light, OverlayTexture.pack(0.0F, fish.hurtTime > 0 || fish.deathTime > 0), wave, fish.deathTime > 0 ? 0.0F : lying ? 0.1F : 0.22F, fish.puff);
+        shape(fish.look(), fish.level()).render(pose.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(fish))), light, OverlayTexture.pack(0.0F, fish.hurtTime > 0 || fish.deathTime > 0), wave, fish.deathTime > 0 ? 0.0F : lying ? 0.1F : 0.22F, fish.puff);
         pose.popPose();
         super.render(fish, yaw, partialTick, pose, buffer, light);
     }

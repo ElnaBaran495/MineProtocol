@@ -1,5 +1,7 @@
 package com.Baran.MineProtocol.client;
 
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.Baran.MineProtocol.client.weapon.FishRender;
 import com.Baran.MineProtocol.client.weapon.ClientWeaponData;
 import com.Baran.MineProtocol.client.weapon.RenseigiRenderer;
 import com.Baran.MineProtocol.client.weapon.GuitarRender;
@@ -54,6 +56,8 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntities.NAPPO.get(), NappoRenderer::new);
         event.registerEntityRenderer(ModEntities.URIBO.get(), UriboRenderer::new);
         event.registerEntityRenderer(ModEntities.NAMED_PINK_URIBO.get(), UriboRenderer::new);
+        event.registerEntityRenderer(ModEntities.LAND_FOX.get(), LandFoxRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAMED_LAND_FOX.get(), LandFoxRenderer::new);
         event.registerEntityRenderer(ModEntities.NAPPO_SPIT.get(), NappoSpitRenderer::new);
         event.registerEntityRenderer(ModEntities.NAMED_NAPPO.get(), NappoRenderer::new);
         event.registerEntityRenderer(ModEntities.NAMED_SILVER_NAPPO.get(), NappoRenderer::new);
@@ -105,6 +109,14 @@ public class ModClientEvents {
         event.registerAbove(VanillaGuiOverlay.MOUNT_HEALTH.id(), "battle_hud", BImagineHud::render);
     }
 
+    // 魚をつるして見せるときの、立体の魚
+    @SubscribeEvent
+    public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (String skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new FishRender.Layer(renderer));
+        }
+    }
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
@@ -112,6 +124,7 @@ public class ModClientEvents {
             ShieldRender.registerProperties();
             GuitarRender.registerProperties();
             HammerRender.registerProperties();
+            FishRender.registerProperties();
 
             for (RegistryObject<Item> bow : WeaponDefs.WEAPONS.get(WeaponKind.BOW).values()) {
                 ItemProperties.register(bow.get(),

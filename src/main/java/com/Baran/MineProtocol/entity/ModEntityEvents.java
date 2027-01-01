@@ -23,6 +23,7 @@ import com.Baran.MineProtocol.entity.named.NamedWitch;
 import com.Baran.MineProtocol.entity.named.NamedPhantom;
 import com.Baran.MineProtocol.entity.named.NamedSlime;
 import com.Baran.MineProtocol.entity.named.NamedMagma;
+import com.Baran.MineProtocol.entity.named.NamedLandFox;
 import com.Baran.MineProtocol.entity.named.NamedUribo;
 import com.Baran.MineProtocol.entity.named.NamedZombie;
 import com.Baran.MineProtocol.main.MineProtocol;
@@ -56,6 +57,8 @@ public class ModEntityEvents {
         event.put(ModEntities.NAPPO.get(), NappoEntity.createAttributes().build());
         event.put(ModEntities.URIBO.get(), UriboEntity.createAttributes().build());
         event.put(ModEntities.NAMED_PINK_URIBO.get(), NamedUribo.createAttributes().build());
+        event.put(ModEntities.LAND_FOX.get(), LandFox.createAttributes().build());
+        event.put(ModEntities.NAMED_LAND_FOX.get(), NamedLandFox.createAttributes().build());
         event.put(ModEntities.NAMED_NAPPO.get(), NamedNappo.createAttributes(600.0D, 0.0D).build());
         event.put(ModEntities.NAMED_SILVER_NAPPO.get(), NamedNappo.createAttributes(1000.0D, 12.0D).build());
         event.put(ModEntities.NAMED_GOLD_NAPPO.get(), NamedNappo.createAttributes(1000.0D, 4.0D).build());
@@ -103,6 +106,9 @@ public class ModEntityEvents {
         // ウリボは、ウシやヒツジと同じ決まりで出る（明るい所の、草の上）
         event.register(ModEntities.URIBO.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        // ランドフォックスは、昼も夜も草の上に出る
+        event.register(ModEntities.LAND_FOX.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                LandFox::canSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
         // ナッポは、ほかの敵と同じように暗い所の、草の上に出る
         event.register(ModEntities.NAPPO.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON)

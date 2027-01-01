@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.client;
 
 import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.entity.KoaziEntity;
+import com.Baran.MineProtocol.entity.LandFox;
 import com.Baran.MineProtocol.entity.NappoEntity;
 import com.Baran.MineProtocol.entity.SeaFish;
 import com.Baran.MineProtocol.entity.UriboEntity;
@@ -354,6 +355,17 @@ public class SummonRenderer extends EntityRenderer<SummonEntity> {
                 villager.setAggressive(true);
                 yield villager;
             }
+            case LAND_FOX -> new LandFox(ModEntities.LAND_FOX.get(), level) {
+                @Override
+                public boolean crouching() {
+                    return body.pose == SummonEntity.SWELL;
+                }
+
+                @Override
+                public boolean leaping() {
+                    return body.pose == SummonEntity.HIT;
+                }
+            };
             case PILLAGER -> {
                 Pillager pillager = new Pillager(EntityType.PILLAGER, level);
                 pillager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));

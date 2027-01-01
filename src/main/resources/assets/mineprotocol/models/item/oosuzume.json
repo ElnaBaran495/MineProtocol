@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "mineprotocol:item/oosuzume"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mineprotocol:shown": 1
+      },
+      "model": "mineprotocol:item/nothing"
+    }
+  ]
 }
