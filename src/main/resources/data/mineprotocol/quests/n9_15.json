@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "村の門番",
+  "flavor": "襲撃のたびに、大きな獣に畑を踏み荒らされている。3頭倒して、村を守ってほしい。",
+  "order": 335,
+  "requires": [
+    "mineprotocol:n9_5"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ravager",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    },
+    {
+      "item": "mineprotocol:idea_ravager",
+      "count": 3
+    }
+  ]
+}

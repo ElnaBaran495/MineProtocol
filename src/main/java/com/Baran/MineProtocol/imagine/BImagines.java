@@ -8,7 +8,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
@@ -19,13 +22,14 @@ import java.util.Map;
 import java.util.UUID;
 
 // Bイマジンを呼び出すときの処理とクールタイム（サーバー側）。
-// クールタイムは、呼んだMobが全部消えたときから数える。着け替えても消えないように、種類ごとに覚えておく
+// クールタイムは、呼んだMobが全部消えて、付けた効果も切れたときから数える。着け替えても消えないように、種類ごとに覚えておく
 @Mod.EventBusSubscriber(modid = MineProtocol.MOD_ID)
 public class BImagines {
 
     private static class Use {
         int alive;
-        long ready;
+        // 付けた効果が切れる時刻と、次に使える時刻
+        long effect, ready;
     }
 
     private static final Map<UUID, Map<BKind, Use>> USES = new HashMap<>();
@@ -43,7 +47,8 @@ public class BImagines {
         ItemStack stack = equipped(player, index);
         if (!(stack.getItem() instanceof BImagineItem imagine)) return;
         Use use = use(player.getUUID(), imagine.kind());
-        if (use.alive > 0 || player.level().getGameTime() < use.ready) return;
+        long now = player.level().getGameTime();
+        if (use.alive > 0 || now < use.effect || now < use.ready) return;
         int count = SummonEntity.summon(player, imagine.kind());
         if (count == 0) {
             player.displayClientMessage(Component.translatable("imagine.mineprotocol.b.no_target"), true);
@@ -57,9 +62,35 @@ public class BImagines {
     public static void gone(MinecraftServer server, UUID owner, BKind kind) {
         Use use = use(owner, kind);
         if (use.alive <= 0 || --use.alive > 0) return;
-        use.ready = server.overworld().getGameTime() + kind.cooldown();
+        use.ready = Math.max(server.overworld().getGameTime(), use.effect) + kind.cooldown();
         ServerPlayer player = server.getPlayerList().getPlayer(owner);
         if (player != null) sync(player);
+    }
+
+    // 主人に付けた効果が、until まで続く
+    public static void effect(ServerPlayer player, BKind kind, long until) {
+        use(player.getUUID(), kind).effect = until;
+    }
+
+    // 効果が切れた瞬間に、画面の表示をクールタイムに変える
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || !USES.containsKey(player.getUUID())) return;
+        long now = player.level().getGameTime();
+        for (Use use : USES.get(player.getUUID()).values()) if (use.effect == now) sync(player);
+    }
+
+    // 倒れると効果も消えるので、そこからクールタイムを数える
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !USES.containsKey(player.getUUID())) return;
+        long now = player.level().getGameTime();
+        USES.get(player.getUUID()).forEach((kind, use) -> {
+            if (use.effect <= now) return;
+            use.effect = now;
+            if (use.alive == 0) use.ready = now + kind.cooldown();
+        });
+        sync(player);
     }
 
     // 画面のアイコンのために、着けているものと残り時間を送る
@@ -72,8 +103,9 @@ public class BImagines {
             items[i] = equipped(player, i);
             if (!(items[i].getItem() instanceof BImagineItem imagine)) continue;
             Use use = use(player.getUUID(), imagine.kind());
-            // 呼び出している間は -1
-            left[i] = use.alive > 0 ? -1 : (int) Math.max(0L, use.ready - player.level().getGameTime());
+            // 呼び出している間と、効果が続いている間は -1
+            long now = player.level().getGameTime();
+            left[i] = use.alive > 0 || now < use.effect ? -1 : (int) Math.max(0L, use.ready - now);
             total[i] = imagine.kind().cooldown();
         }
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BImagineStatePacket(items, left, total));

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_aji",
+  "rank": 1,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_aji",
+      "count": 3
+    },
+    {
+      "item": "mineprotocol:sazanami",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 8
+    }
+  ]
+}

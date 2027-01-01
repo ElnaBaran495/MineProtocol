@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_silverfish",
+  "rank": 8,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_silverfish",
+      "count": 3
+    },
+    {
+      "item": "minecraft:stone_bricks",
+      "count": 32
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    }
+  ]
+}

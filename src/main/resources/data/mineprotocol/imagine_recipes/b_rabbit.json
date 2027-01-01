@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_rabbit",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_rabbit",
+      "count": 3
+    },
+    {
+      "item": "minecraft:carrot",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

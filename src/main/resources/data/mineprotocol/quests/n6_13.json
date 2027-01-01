@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "溶岩さんぽの準備",
+  "flavor": "ネザーの溶岩を歩く生き物は、ゆがんだキノコが大好物。釣竿につけて、さんぽに誘いましょう。",
+  "order": 320,
+  "requires": [
+    "mineprotocol:n6_1"
+  ],
+  "objectives": [
+    {
+      "type": "craft",
+      "target": "minecraft:warped_fungus_on_a_stick",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:idea_strider",
+      "count": 3
+    }
+  ]
+}

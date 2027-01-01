@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "歌う相棒",
+  "flavor": "にぎやかな相棒がほしい？　それならジャングルのオウムだね。種をあげると、なついてくれるよ。",
+  "order": 312,
+  "objectives": [
+    {
+      "type": "tame",
+      "target": "minecraft:parrot",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:idea_parrot",
+      "count": 3
+    }
+  ]
+}

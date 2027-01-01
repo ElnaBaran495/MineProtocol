@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "食いしん坊のごちそう",
+  "flavor": "竹林のパンダが、竹を食べつくしてしまったそうです。おかわりを集めてきてください。",
+  "order": 325,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "minecraft:bamboo",
+      "count": 16
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:idea_panda",
+      "count": 3
+    }
+  ]
+}

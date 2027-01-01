@@ -34,7 +34,7 @@ public class ClientWeaponData {
         for (int i = 0; i < 5; i++) {
             int value = msg.cooldowns()[i];
             // 残りが増えたら新しく使ったということなので、全体の長さとして覚える
-            if (value > cooldowns[i] + 5 || cooldowns[i] == 0) cooldownMax[i] = value;
+            if (value > cooldowns[i] + 5 || cooldowns[i] <= 0) cooldownMax[i] = value;
             cooldowns[i] = value;
         }
         WeaponStates.clientBroken = broken > 0;

@@ -1,0 +1,25 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "暗闇の案内人",
+  "flavor": "洞窟の奥は、コウモリたちが道を教えてくれるんだ。鉄を掘るついでに、あいつらに会ってきな。",
+  "order": 308,
+  "objectives": [
+    {
+      "type": "mine",
+      "target": "#minecraft:iron_ores",
+      "count": 10,
+      "label": "鉄鉱石"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 14
+    },
+    {
+      "item": "mineprotocol:idea_bat",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_sheep",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_sheep",
+      "count": 3
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

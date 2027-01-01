@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "連れてきてはいけない",
+  "flavor": "ホグリンをネザーから地上に連れてくると、恐ろしい姿に変わるそうです。本当かどうか、確かめて、倒してください。",
+  "order": 330,
+  "requires": [
+    "mineprotocol:n6_3"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:zoglin",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:idea_zoglin",
+      "count": 3
+    }
+  ]
+}

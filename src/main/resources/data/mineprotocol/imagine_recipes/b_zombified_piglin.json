@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_zombified_piglin",
+  "rank": 5,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_zombified_piglin",
+      "count": 3
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 32
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    }
+  ]
+}

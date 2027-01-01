@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "青い迷子",
+  "flavor": "前哨基地に、青くて小さな子がつかまっているみたいなんです。助けて、なでてあげてください。",
+  "order": 321,
+  "requires": [
+    "mineprotocol:n6_6"
+  ],
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:allay",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:idea_allay",
+      "count": 3
+    }
+  ]
+}

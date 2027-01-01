@@ -205,8 +205,7 @@ public class SpearMoreSkills {
         // G4：刻印を爆発させたスキルの、残りのクールタイムを減らす（1回使うごとに1度だけ）
         if (grade(player, TRIGGER) >= 4 && state.spearSkill >= 0 && !state.spearCut) {
             state.spearCut = true;
-            long left = state.cooldowns(WeaponKind.SPEAR)[state.spearSkill] - now;
-            if (left > 0) state.setCooldown(WeaponKind.SPEAR, state.spearSkill, now + Math.round(left * (1.0D - TRIGGER_CUT)));
+            state.cutCooldown(WeaponKind.SPEAR, state.spearSkill, TRIGGER_CUT, now);
         }
         return TRIGGER_POWER;
     }

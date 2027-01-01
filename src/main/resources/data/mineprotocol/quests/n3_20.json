@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "つばに注意",
+  "flavor": "山のラマを荷物運びに育てたいんだが、怒らせるとつばを吐くんだ。なんとか、なつかせてくれないか？",
+  "order": 324,
+  "objectives": [
+    {
+      "type": "tame",
+      "target": "minecraft:llama",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:idea_llama",
+      "count": 3
+    }
+  ]
+}

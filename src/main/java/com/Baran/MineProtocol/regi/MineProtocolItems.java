@@ -111,10 +111,28 @@ public class MineProtocolItems {
     // ナッポとネームドエネミーのスポーンエッグ、ネームドが落とすイデア
     public static final RegistryObject<Item> NAPPO_SPAWN_EGG = ITEMS.register("nappo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAPPO, 0xA236D8, 0x42E15F, new Item.Properties()));
+    public static final RegistryObject<Item> SUZUME_SPAWN_EGG = ITEMS.register("suzume_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SUZUME, 0x2E8CFF, 0xFF5A1F, new Item.Properties()));
+    public static final RegistryObject<Item> KUJYAKU_SPAWN_EGG = ITEMS.register("kujyaku_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.KUJYAKU, 0x8B1A10, 0xFFB03A, new Item.Properties()));
+    public static final RegistryObject<Item> HUGU_SPAWN_EGG = ITEMS.register("hugu_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.HUGU, 0xA0A0A0, 0xE79CFF, new Item.Properties()));
+    public static final RegistryObject<Item> ANKOU_SPAWN_EGG = ITEMS.register("ankou_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ANKOU, 0xFF4048, 0xD800FF, new Item.Properties()));
+    public static final RegistryObject<Item> KATUO_SPAWN_EGG = ITEMS.register("katuo_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.KATUO, 0x7A5050, 0xFFF0D0, new Item.Properties()));
+    public static final RegistryObject<Item> TUNA_SPAWN_EGG = ITEMS.register("tuna_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TUNA, 0x0F1C30, 0xB8B8C0, new Item.Properties()));
     public static final RegistryObject<Item> URIBO_SPAWN_EGG = ITEMS.register("uribo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.URIBO, 0xCBA85E, 0x85502A, new Item.Properties()));
     public static final RegistryObject<Item> NAMED_PINK_URIBO_SPAWN_EGG = ITEMS.register("named_pink_uribo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_PINK_URIBO, 0xF1DEDE, 0xF1A8A8, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_PIGLIN_SPAWN_EGG = ITEMS.register("named_piglin_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_PIGLIN, 0x995F40, 0xF9F3A4, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_ZOMBIFIED_PIGLIN_SPAWN_EGG = ITEMS.register("named_zombified_piglin_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_ZOMBIFIED_PIGLIN, 0xEA9393, 0x4C7129, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_IRON_GOLEM_SPAWN_EGG = ITEMS.register("named_iron_golem_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_IRON_GOLEM, 0xDBCDC2, 0x74A332, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_NAPPO_SPAWN_EGG = ITEMS.register("named_nappo_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_NAPPO, 0x682E75, 0x42E15F, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_SILVER_NAPPO_SPAWN_EGG = ITEMS.register("named_silver_nappo_spawn_egg",
@@ -125,6 +143,38 @@ public class MineProtocolItems {
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_ZOMBIE, 0x00AFAF, 0x799C65, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_SKELETON_SPAWN_EGG = ITEMS.register("named_skeleton_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_SKELETON, 0xC1C1C1, 0x494949, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_HUSK_SPAWN_EGG = ITEMS.register("named_husk_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_HUSK, 0x797061, 0xE6CC94, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_DROWNED_SPAWN_EGG = ITEMS.register("named_drowned_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_DROWNED, 0x8FF1D7, 0x799C65, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_STRAY_SPAWN_EGG = ITEMS.register("named_stray_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_STRAY, 0x617677, 0xDDEAEA, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_CAVE_SPIDER_SPAWN_EGG = ITEMS.register("named_cave_spider_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_CAVE_SPIDER, 0x0C424E, 0xA80E0E, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_WITCH_SPAWN_EGG = ITEMS.register("named_witch_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_WITCH, 0x340000, 0x51A03E, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_PHANTOM_SPAWN_EGG = ITEMS.register("named_phantom_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_PHANTOM, 0x43518A, 0x88FF00, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_SLIME_SPAWN_EGG = ITEMS.register("named_slime_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_SLIME, 0x51A03E, 0x7EBF6E, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_MAGMA_CUBE_SPAWN_EGG = ITEMS.register("named_magma_cube_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_MAGMA_CUBE, 0x340000, 0xFCFC00, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_BLAZE_SPAWN_EGG = ITEMS.register("named_blaze_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_BLAZE, 0xF6B201, 0xFFF87E, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_GHAST_SPAWN_EGG = ITEMS.register("named_ghast_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_GHAST, 0xF9F9F9, 0xBCBCBC, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_WITHER_SKELETON_SPAWN_EGG = ITEMS.register("named_wither_skeleton_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_WITHER_SKELETON, 0x141414, 0x474D4D, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_HOGLIN_SPAWN_EGG = ITEMS.register("named_hoglin_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_HOGLIN, 0xC66E55, 0x5F6464, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_PIGLIN_BRUTE_SPAWN_EGG = ITEMS.register("named_piglin_brute_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_PIGLIN_BRUTE, 0x592A10, 0xF9F3A4, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_GUARDIAN_SPAWN_EGG = ITEMS.register("named_guardian_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_GUARDIAN, 0x5A8272, 0xF17D30, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_SHULKER_SPAWN_EGG = ITEMS.register("named_shulker_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_SHULKER, 0x946794, 0x4D3852, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NAMED_ZOMBIE_VILLAGER_SPAWN_EGG = ITEMS.register("named_zombie_villager_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NAMED_ZOMBIE_VILLAGER, 0x563C33, 0x799C65, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_SPIDER_SPAWN_EGG = ITEMS.register("named_spider_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.NAMED_SPIDER, 0x342D27, 0xA80E0E, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NAMED_CREEPER_SPAWN_EGG = ITEMS.register("named_creeper_spawn_egg",
@@ -141,6 +191,71 @@ public class MineProtocolItems {
     public static final RegistryObject<Item> IDEA_PINK_URIBO = ITEMS.register("idea_pink_uribo", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_CAT = ITEMS.register("idea_cat", ItemIdea::new);
     public static final RegistryObject<Item> IDEA_CHICKEN = ITEMS.register("idea_chicken", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_AJI = ITEMS.register("idea_aji", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_COW = ITEMS.register("idea_cow", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SHEEP = ITEMS.register("idea_sheep", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_RABBIT = ITEMS.register("idea_rabbit", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_MOOSHROOM = ITEMS.register("idea_mooshroom", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_HORSE = ITEMS.register("idea_horse", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_GOAT = ITEMS.register("idea_goat", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PIGLIN = ITEMS.register("idea_piglin", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ZOMBIFIED_PIGLIN = ITEMS.register("idea_zombified_piglin", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_IRON_GOLEM = ITEMS.register("idea_iron_golem", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_OCELOT = ITEMS.register("idea_ocelot", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_FOX = ITEMS.register("idea_fox", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PARROT = ITEMS.register("idea_parrot", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_BAT = ITEMS.register("idea_bat", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_TURTLE = ITEMS.register("idea_turtle", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_AXOLOTL = ITEMS.register("idea_axolotl", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_FROG = ITEMS.register("idea_frog", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SQUID = ITEMS.register("idea_squid", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_GLOW_SQUID = ITEMS.register("idea_glow_squid", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_CAMEL = ITEMS.register("idea_camel", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SNIFFER = ITEMS.register("idea_sniffer", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_STRIDER = ITEMS.register("idea_strider", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SNOW_GOLEM = ITEMS.register("idea_snow_golem", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ALLAY = ITEMS.register("idea_allay", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_VILLAGER = ITEMS.register("idea_villager", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_WOLF = ITEMS.register("idea_wolf", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_POLAR_BEAR = ITEMS.register("idea_polar_bear", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_BEE = ITEMS.register("idea_bee", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_LLAMA = ITEMS.register("idea_llama", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_DOLPHIN = ITEMS.register("idea_dolphin", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PANDA = ITEMS.register("idea_panda", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SUZUME = ITEMS.register("idea_suzume", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_KUJYAKU = ITEMS.register("idea_kujyaku", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_HUGU = ITEMS.register("idea_hugu", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ANKOU = ITEMS.register("idea_ankou", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_KATUO = ITEMS.register("idea_katuo", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_TUNA = ITEMS.register("idea_tuna", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_HUSK = ITEMS.register("idea_husk", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_DROWNED = ITEMS.register("idea_drowned", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_STRAY = ITEMS.register("idea_stray", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_CAVE_SPIDER = ITEMS.register("idea_cave_spider", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_WITCH = ITEMS.register("idea_witch", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PHANTOM = ITEMS.register("idea_phantom", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SLIME = ITEMS.register("idea_slime", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_MAGMA_CUBE = ITEMS.register("idea_magma_cube", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_BLAZE = ITEMS.register("idea_blaze", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_GHAST = ITEMS.register("idea_ghast", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_WITHER_SKELETON = ITEMS.register("idea_wither_skeleton", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_HOGLIN = ITEMS.register("idea_hoglin", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PIGLIN_BRUTE = ITEMS.register("idea_piglin_brute", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_GUARDIAN = ITEMS.register("idea_guardian", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SHULKER = ITEMS.register("idea_shulker", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ZOMBIE_VILLAGER = ITEMS.register("idea_zombie_villager", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_PILLAGER = ITEMS.register("idea_pillager", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ZOGLIN = ITEMS.register("idea_zoglin", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_VINDICATOR = ITEMS.register("idea_vindicator", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_SILVERFISH = ITEMS.register("idea_silverfish", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ENDERMITE = ITEMS.register("idea_endermite", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_VEX = ITEMS.register("idea_vex", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_EVOKER = ITEMS.register("idea_evoker", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_RAVAGER = ITEMS.register("idea_ravager", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ELDER_GUARDIAN = ITEMS.register("idea_elder_guardian", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_WITHER = ITEMS.register("idea_wither", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_WARDEN = ITEMS.register("idea_warden", ItemIdea::new);
+    public static final RegistryObject<Item> IDEA_ENDER_DRAGON = ITEMS.register("idea_ender_dragon", ItemIdea::new);
 
     public static final RegistryObject<Item> ASTERIA_FISHING_ROD = ITEMS.register("asteria_fishing_rod", ItemAsteriaFishingRod::new);
     public static final RegistryObject<Item> FISH_STICK = ITEMS.register("fish_stick", FishStick::new);

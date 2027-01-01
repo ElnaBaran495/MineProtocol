@@ -13,7 +13,7 @@
   ],
   "spawners": {
     "type": "mineprotocol:nappo",
-    "weight": 95,
+    "weight": 220,
     "minCount": 2,
     "maxCount": 4
   }

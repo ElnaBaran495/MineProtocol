@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "壁の中のざわめき",
+  "flavor": "要塞の壁から、カサカサと音がして眠れない。石の虫を、もっと減らしてくれないか？",
+  "order": 331,
+  "requires": [
+    "mineprotocol:n8_4"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:silverfish",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:idea_silverfish",
+      "count": 3
+    }
+  ]
+}

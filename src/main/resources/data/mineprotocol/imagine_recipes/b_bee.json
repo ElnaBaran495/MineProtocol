@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_bee",
+  "rank": 3,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_bee",
+      "count": 3
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 9
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 24
+    }
+  ]
+}

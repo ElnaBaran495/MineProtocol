@@ -4,6 +4,7 @@ import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
 import com.Baran.MineProtocol.regi.MineProtocolItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
@@ -25,6 +26,26 @@ public enum NamedKind {
     NAPPO(() -> ModEntities.NAPPO.get(), 8, Time.ANY, 4, 0x9A40D0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_NAPPO.get(), () -> MineProtocolItems.IDEA_NAPPO.get()),
     // 昼に倒したウリボだけを数え、昼にだけ出る
     PINK_URIBO(() -> ModEntities.URIBO.get(), 5, Time.DAY, 4, 0xF58A96, BossEvent.BossBarColor.PINK, () -> ModEntities.NAMED_PINK_URIBO.get(), () -> MineProtocolItems.IDEA_PINK_URIBO.get()),
+    // ネザーのピグリンの仲間と、地上のアイアンゴーレム
+    PIGLIN(() -> EntityType.PIGLIN, 6, Time.ANY, 3, 0xFFC83C, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_PIGLIN.get(), () -> MineProtocolItems.IDEA_PIGLIN.get()),
+    ZOMBIFIED_PIGLIN(() -> EntityType.ZOMBIFIED_PIGLIN, 8, Time.ANY, 4, 0x8FB84A, BossEvent.BossBarColor.GREEN, () -> ModEntities.NAMED_ZOMBIFIED_PIGLIN.get(), () -> MineProtocolItems.IDEA_ZOMBIFIED_PIGLIN.get()),
+    IRON_GOLEM(() -> EntityType.IRON_GOLEM, 2, Time.ANY, 0, 0xE0D8D0, BossEvent.BossBarColor.WHITE, () -> ModEntities.NAMED_IRON_GOLEM.get(), () -> MineProtocolItems.IDEA_IRON_GOLEM.get()),
+    HUSK(() -> EntityType.HUSK, 8, Time.NIGHT, 4, 0xE0C080, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_HUSK.get(), () -> MineProtocolItems.IDEA_HUSK.get()),
+    DROWNED(() -> EntityType.DROWNED, 6, Time.ANY, 3, 0x3FC0B0, BossEvent.BossBarColor.BLUE, () -> ModEntities.NAMED_DROWNED.get(), () -> MineProtocolItems.IDEA_DROWNED.get()),
+    STRAY(() -> EntityType.STRAY, 6, Time.ANY, 3, 0xA8DCF0, BossEvent.BossBarColor.WHITE, () -> ModEntities.NAMED_STRAY.get(), () -> MineProtocolItems.IDEA_STRAY.get()),
+    CAVE_SPIDER(() -> EntityType.CAVE_SPIDER, 6, Time.ANY, 4, 0x3FB060, BossEvent.BossBarColor.GREEN, () -> ModEntities.NAMED_CAVE_SPIDER.get(), () -> MineProtocolItems.IDEA_CAVE_SPIDER.get()),
+    WITCH(() -> EntityType.WITCH, 4, Time.ANY, 1, 0xA040C0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_WITCH.get(), () -> MineProtocolItems.IDEA_WITCH.get()),
+    PHANTOM(() -> EntityType.PHANTOM, 4, Time.NIGHT, 2, 0x5070D0, BossEvent.BossBarColor.BLUE, () -> ModEntities.NAMED_PHANTOM.get(), () -> MineProtocolItems.IDEA_PHANTOM.get()),
+    SLIME(() -> EntityType.SLIME, 8, Time.ANY, 3, 0x70D060, BossEvent.BossBarColor.GREEN, () -> ModEntities.NAMED_SLIME.get(), () -> MineProtocolItems.IDEA_SLIME.get()),
+    MAGMA_CUBE(() -> EntityType.MAGMA_CUBE, 6, Time.ANY, 3, 0xFF7020, BossEvent.BossBarColor.RED, () -> ModEntities.NAMED_MAGMA_CUBE.get(), () -> MineProtocolItems.IDEA_MAGMA_CUBE.get()),
+    BLAZE(() -> EntityType.BLAZE, 6, Time.ANY, 3, 0xFFA020, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_BLAZE.get(), () -> MineProtocolItems.IDEA_BLAZE.get()),
+    GHAST(() -> EntityType.GHAST, 3, Time.ANY, 1, 0xF0F0F0, BossEvent.BossBarColor.WHITE, () -> ModEntities.NAMED_GHAST.get(), () -> MineProtocolItems.IDEA_GHAST.get()),
+    WITHER_SKELETON(() -> EntityType.WITHER_SKELETON, 5, Time.ANY, 3, 0x404040, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_WITHER_SKELETON.get(), () -> MineProtocolItems.IDEA_WITHER_SKELETON.get()),
+    HOGLIN(() -> EntityType.HOGLIN, 5, Time.ANY, 2, 0xC86050, BossEvent.BossBarColor.RED, () -> ModEntities.NAMED_HOGLIN.get(), () -> MineProtocolItems.IDEA_HOGLIN.get()),
+    PIGLIN_BRUTE(() -> EntityType.PIGLIN_BRUTE, 2, Time.ANY, 0, 0xFFC030, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_PIGLIN_BRUTE.get(), () -> MineProtocolItems.IDEA_PIGLIN_BRUTE.get()),
+    GUARDIAN(() -> EntityType.GUARDIAN, 6, Time.ANY, 0, 0x40A0A0, BossEvent.BossBarColor.BLUE, () -> ModEntities.NAMED_GUARDIAN.get(), () -> MineProtocolItems.IDEA_GUARDIAN.get()),
+    SHULKER(() -> EntityType.SHULKER, 4, Time.ANY, 0, 0xB080D0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_SHULKER.get(), () -> MineProtocolItems.IDEA_SHULKER.get()),
+    ZOMBIE_VILLAGER(() -> EntityType.ZOMBIE_VILLAGER, 3, Time.ANY, 3, 0x9040B0, BossEvent.BossBarColor.PURPLE, () -> ModEntities.NAMED_ZOMBIE_VILLAGER.get(), () -> MineProtocolItems.IDEA_ZOMBIE_VILLAGER.get()),
     // 銀と金は決まった敵を倒しても出ない。ナッポのネームドが、低い確率でこの2つに変わる。イデアはなく、報酬は同じ色のブロック
     SILVER_NAPPO(() -> null, 0, Time.ANY, 0, 0xB8DCE0, BossEvent.BossBarColor.WHITE, () -> ModEntities.NAMED_SILVER_NAPPO.get(), () -> MineProtocolBlocks.BlockItems.SILVER_NAPPO_BLOCK_ITEM.get()),
     GOLD_NAPPO(() -> null, 0, Time.ANY, 0, 0xFFD830, BossEvent.BossBarColor.YELLOW, () -> ModEntities.NAMED_GOLD_NAPPO.get(), () -> MineProtocolBlocks.BlockItems.GOLD_NAPPO_BLOCK_ITEM.get());
@@ -80,14 +101,24 @@ public enum NamedKind {
         }
     }
 
+    // 倒した数を数える世界
+    private ResourceKey<Level> home() {
+        return switch (this) {
+            case PIGLIN, ZOMBIFIED_PIGLIN, MAGMA_CUBE, BLAZE, GHAST, WITHER_SKELETON, HOGLIN, PIGLIN_BRUTE -> Level.NETHER;
+            case SHULKER -> Level.END;
+            default -> Level.OVERWORLD;
+        };
+    }
+
     // この場所で倒した敵を、数に入れるか
     public boolean counts(ServerLevel level, BlockPos pos) {
-        if (level.dimension() != Level.OVERWORLD) return false;
+        if (level.dimension() != home()) return false;
         return switch (this) {
             case ENDERMAN -> onSurface(level, pos);
             case SKELETON -> pos.getY() < 40;
             case PINK_URIBO -> Time.DAY.now(level) && onSurface(level, pos);
-            case ZOMBIE, SPIDER, CREEPER, NAPPO -> true;
+            case ZOMBIE, SPIDER, CREEPER, NAPPO, PIGLIN, ZOMBIFIED_PIGLIN, IRON_GOLEM, HUSK, DROWNED, STRAY, CAVE_SPIDER, WITCH, PHANTOM, SLIME, MAGMA_CUBE,
+                 BLAZE, GHAST, WITHER_SKELETON, HOGLIN, PIGLIN_BRUTE, GUARDIAN, SHULKER, ZOMBIE_VILLAGER -> true;
             case SILVER_NAPPO, GOLD_NAPPO -> false;
         };
     }

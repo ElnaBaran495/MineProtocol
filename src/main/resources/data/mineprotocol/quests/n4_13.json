@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "浜辺ののんびり屋",
+  "flavor": "砂浜のカメたちは元気にしているでしょうか。様子を見てきてください。",
+  "order": 316,
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:turtle",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    },
+    {
+      "item": "mineprotocol:idea_turtle",
+      "count": 3
+    }
+  ]
+}

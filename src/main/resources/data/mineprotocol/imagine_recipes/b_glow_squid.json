@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_glow_squid",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_glow_squid",
+      "count": 3
+    },
+    {
+      "item": "minecraft:glow_ink_sac",
+      "count": 8
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

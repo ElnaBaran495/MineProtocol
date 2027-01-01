@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_phantom",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_phantom",
+      "count": 3
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

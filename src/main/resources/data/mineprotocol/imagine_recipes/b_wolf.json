@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_wolf",
+  "rank": 2,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_wolf",
+      "count": 3
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    }
+  ]
+}

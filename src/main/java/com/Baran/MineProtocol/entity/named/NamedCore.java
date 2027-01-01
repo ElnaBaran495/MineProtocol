@@ -2,6 +2,7 @@ package com.Baran.MineProtocol.entity.named;
 
 import com.Baran.MineProtocol.weapon.CrowdControl;
 import com.Baran.MineProtocol.weapon.SkillTools;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,10 +13,16 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -109,6 +116,35 @@ public class NamedCore {
             away = away.lengthSqr() < 1.0E-4D ? Vec3.ZERO : away.normalize().scale(0.5D);
             target.push(away.x, up, away.z);
             target.hurtMarked = true;
+        }
+    }
+
+    // 範囲の中のプレイヤーに、悪い効果を付ける
+    public void afflict(Vec3 center, double radius, MobEffect effect, int ticks, int level) {
+        for (Player player : level().getEntitiesOfClass(Player.class, new AABB(center, center).inflate(radius), e -> e.isAlive() && e.distanceToSqr(center) <= radius * radius)) {
+            player.addEffect(new MobEffectInstance(effect, ticks, level), mob);
+        }
+    }
+
+    public void burn(Vec3 center, double radius, int seconds) {
+        for (Player player : level().getEntitiesOfClass(Player.class, new AABB(center, center).inflate(radius), e -> e.isAlive() && e.distanceToSqr(center) <= radius * radius)) player.setSecondsOnFire(seconds);
+    }
+
+    // その場所の近くの地面。見つからなければ、そのまま
+    public Vec3 floor(Vec3 at) {
+        HitResult hit = level().clip(new ClipContext(at.add(0, 2.0D, 0), at.add(0, -5.0D, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+        return hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
+    }
+
+    // 普通の仲間を呼ぶ（呼んだ分は、ネームドの数に入らない）
+    public void call(EntityType<? extends Mob> type, int count) {
+        for (int i = 0; i < count; i++) {
+            Vec3 at = NamedSpawns.findSpot(level(), mob.position(), 2.0D, 5.0D, type, null);
+            Mob friend = type.spawn(level(), BlockPos.containing(at == null ? mob.position() : at), MobSpawnType.MOB_SUMMONED);
+            if (friend == null) continue;
+            friend.getPersistentData().putBoolean(NamedSpawns.SUMMONED, true);
+            if (mob.getTarget() != null) NamedSpawns.anger(friend, mob.getTarget());
+            level().sendParticles(ParticleTypes.POOF, friend.getX(), friend.getY() + 0.8D, friend.getZ(), 10, 0.3D, 0.5D, 0.3D, 0.02D);
         }
     }
 

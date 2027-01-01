@@ -4,6 +4,8 @@ import com.Baran.MineProtocol.network.ModNetwork;
 import com.Baran.MineProtocol.network.SkillFxPacket;
 import com.Baran.MineProtocol.quest.QuestLogic;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
@@ -40,13 +42,13 @@ public class SkillTools {
     // ticks 後に実行する。武器を持ち替えたり倒れたりすると取り消される（連続攻撃など）
     public static void later(ServerPlayer player, int ticks, Runnable run) {
         WeaponStates.State state = WeaponStates.get(player);
-        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, false));
+        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, false, state.cast));
     }
 
     // 武器を持ち替えても続ける（地面に残るエリア、回復やEPが続くバフ、毒など）。倒れたときだけ止まる
     public static void lasting(ServerPlayer player, int ticks, Runnable run) {
         WeaponStates.State state = WeaponStates.get(player);
-        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, true));
+        state.tasks.add(new WeaponStates.Task(now(player) + ticks, run, state.kind, true, state.cast));
     }
 
     // プラグを調べる武器。しまったあとに続いているエリアなら、使ったときの武器
@@ -101,17 +103,17 @@ public class SkillTools {
         return base * ignite * boost * (1.0D + WeaponData.skillBonus(gear(player), skill, true));
     }
 
+    // クールタイム。スキルの攻撃や効果が終わってから数え始める
     public static void cooldown(ServerPlayer player, int skill, int ticks) {
         WeaponStates.State state = WeaponStates.get(player);
-        state.setCooldown(state.kind, skill, now(player) + Math.round(ticks * WeaponCombat.quickRate(player) * (1.0D - WeaponData.skillBonus(gear(player), skill, false))));
+        state.holdCooldown(state.kind, skill, Math.round(ticks * WeaponCombat.quickRate(player) * (1.0D - WeaponData.skillBonus(gear(player), skill, false))), now(player), false);
     }
 
     // 右クリックのクールタイム。ホットバーのアイテムにも、バニラと同じ白い表示を出す
     public static boolean startRight(ServerPlayer player, int ticks) {
         WeaponStates.State state = WeaponStates.get(player);
         if (!state.ready(state.kind, 4, now(player))) return false;
-        state.setCooldown(state.kind, 4, now(player) + ticks);
-        player.getCooldowns().addCooldown(player.getMainHandItem().getItem(), ticks);
+        state.holdCooldown(state.kind, 4, ticks, now(player), true);
         return true;
     }
 
@@ -331,6 +333,7 @@ public class SkillTools {
 
     // バフと回復のエリアの範囲を、まわりの全員に光る円で見せる。ticks はエリアが残る時間
     public static void area(ServerPlayer player, Vec3 center, double radius, int color, int ticks) {
+        SkillWait.busy(player, now(player) + ticks);
         fx(player, new SkillFxPacket(player.getId(), SkillFxPacket.AREA, center, (float) radius, color, ticks));
     }
 
@@ -417,6 +420,33 @@ public class SkillTools {
         entity.addTag(FX_TAG);
         player.level().addFreshEntity(entity);
         return entity;
+    }
+
+    // ブロックの形の光を、壁の向こうからでも見えるように置く。
+    // 本体はプレイヤーの場所に置き、見た目だけをブロックの場所へずらす（土の中に置くと、描かれないことがあるため）
+    public static Entity glowBlock(ServerPlayer player, BlockPos block) {
+        Display.BlockDisplay entity = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, player.level());
+        Vec3 pos = player.position();
+        CompoundTag tag = new CompoundTag();
+        tag.put("block_state", NbtUtils.writeBlockState(player.level().getBlockState(block)));
+        CompoundTag shape = new CompoundTag();
+        shape.put("translation", floats((float) (block.getX() - pos.x) + 0.02F, (float) (block.getY() - pos.y) + 0.02F, (float) (block.getZ() - pos.z) + 0.02F));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("scale", floats(0.96F, 0.96F, 0.96F));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        tag.put("transformation", shape);
+        tag.putInt("glow_color_override", 0xFFE27A);
+        entity.load(tag);
+        entity.setPos(pos);
+        entity.setGlowingTag(true);
+        entity.addTag(FX_TAG);
+        entity.getPersistentData().putLong("MineProtocolGlow", block.asLong());
+        player.level().addFreshEntity(entity);
+        return entity;
+    }
+
+    public static BlockPos glowPos(Entity glow) {
+        return BlockPos.of(glow.getPersistentData().getLong("MineProtocolGlow"));
     }
 
     // 槍を、穂先が look を向くように置く（絵は左下が柄の端、右上が穂先）

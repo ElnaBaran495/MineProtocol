@@ -115,7 +115,7 @@ public class SwordSkills {
     }
 
     private static void startCooldown(ServerPlayer player, WeaponStates.State state, int skill, long now, int ticks) {
-        state.setCooldown(WeaponKind.SWORD, skill, now + Math.round(ticks * (1.0D - WeaponData.skillBonus(SkillTools.gear(player), skill, false))));
+        SkillTools.cooldown(player, skill, ticks);
     }
 
     // ランパートはキーを離すと終わる

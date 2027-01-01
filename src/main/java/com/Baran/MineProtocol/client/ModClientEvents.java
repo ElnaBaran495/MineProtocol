@@ -44,6 +44,12 @@ public class ModClientEvents {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.KOAZI.get(), KoaziRenderer::new);
+        event.registerEntityRenderer(ModEntities.SUZUME.get(), SeaFishRenderer::new);
+        event.registerEntityRenderer(ModEntities.KUJYAKU.get(), SeaFishRenderer::new);
+        event.registerEntityRenderer(ModEntities.HUGU.get(), SeaFishRenderer::new);
+        event.registerEntityRenderer(ModEntities.ANKOU.get(), SeaFishRenderer::new);
+        event.registerEntityRenderer(ModEntities.KATUO.get(), SeaFishRenderer::new);
+        event.registerEntityRenderer(ModEntities.TUNA.get(), SeaFishRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), NpcRenderer::new);
         event.registerEntityRenderer(ModEntities.NAPPO.get(), NappoRenderer::new);
         event.registerEntityRenderer(ModEntities.URIBO.get(), UriboRenderer::new);

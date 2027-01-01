@@ -37,6 +37,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LootingLevelEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
@@ -73,6 +74,7 @@ public class WeaponEvents {
         }
         WeaponStates.tick(player, state);
         WeaponSkills.tick(player, state);
+        SkillWait.settle(player, state);
         WeaponBuffs.tick(player, state);
         WeaponStates.syncIfDirty(player, state);
 
@@ -166,6 +168,8 @@ public class WeaponEvents {
         // 火や毒や、雷の追加効果では目を覚まさない
         if (source.getEntity() != null && !WeaponCombat.isChaining() && !WeaponCombat.quiet) CrowdControl.wake(target);
         event.setAmount(WeaponCombat.sheltered(source, target, WeaponCombat.buffs(source.getEntity(), target, event.getAmount())));
+        // B-ラクダの背中に隠れている間は、飛び道具のダメージが半分になる
+        if (source.is(DamageTypeTags.IS_PROJECTILE) && WeaponCombat.marked(target, "b_camel") > target.level().getGameTime()) event.setAmount(event.getAmount() * 0.5F);
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)) return;
         // 武器をしまったあとに続いているエリアなら、使ったときの武器で考える
         WeaponItem weapon = WeaponCombat.skill && SkillTools.gear(player).getItem() instanceof WeaponItem w ? w : weapon(player);
@@ -253,8 +257,33 @@ public class WeaponEvents {
     // ウォークライG4：効果中は、悪いポーション効果を受けない
     @SubscribeEvent
     public static void onEffect(MobEffectEvent.Applicable event) {
+        // B-ウシのミルク：しばらく、悪い効果を受けない
+        if (event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL && WeaponCombat.marked(event.getEntity(), "b_cow") > event.getEntity().level().getGameTime()) {
+            event.setResult(Event.Result.DENY);
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getEffectInstance().getEffect().getCategory() != MobEffectCategory.HARMFUL) return;
         if (AxeSkills.immune(player, WeaponStates.get(player))) event.setResult(Event.Result.DENY);
+    }
+
+    // スキルで自分に付いた良い効果（移動速度など）が切れるまで、そのスキルのクールタイムは始まらない
+    @SubscribeEvent
+    public static void onEffectAdded(MobEffectEvent.Added event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL) return;
+        SkillWait.busy(player, player.level().getGameTime() + event.getEffectInstance().getDuration());
+    }
+
+    // B-ヤマネコ：気配を消して、敵に気づかれる距離を短くする
+    @SubscribeEvent
+    public static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+        if (WeaponCombat.marked(event.getEntity(), "b_ocelot") > event.getEntity().level().getGameTime()) event.modifyVisibility(0.2D);
+    }
+
+    // B-ピグリンの金貨：倒した敵のドロップが増える（ドロップ増加3つ分）
+    @SubscribeEvent
+    public static void onLooting(LootingLevelEvent event) {
+        if (event.getDamageSource() == null || !(event.getDamageSource().getEntity() instanceof ServerPlayer player)) return;
+        if (WeaponCombat.marked(player, "b_piglin") > player.level().getGameTime()) event.setLootingLevel(event.getLootingLevel() + 3);
     }
 
     @SubscribeEvent
@@ -297,6 +326,11 @@ public class WeaponEvents {
             return;
         }
         if (CrowdControl.isStunned(source.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        // B-イカの墨で目がくらんだ敵の攻撃は、6割が外れる
+        if (source.getEntity() instanceof LivingEntity blind && WeaponCombat.marked(blind, "b_squid") > blind.level().getGameTime() && blind.getRandom().nextFloat() < 0.6F) {
             event.setCanceled(true);
             return;
         }

@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "甘いもの好きの泥棒",
+  "flavor": "畑の甘い実が、夜のうちに減っているんです。犯人はキツネのようで……。分けてあげたいので、集めてきてもらえますか？",
+  "order": 307,
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "minecraft:sweet_berries",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    },
+    {
+      "item": "mineprotocol:idea_fox",
+      "count": 3
+    }
+  ]
+}

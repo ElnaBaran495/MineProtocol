@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "羽音が止まらない",
+  "flavor": "壁をすり抜ける小さな剣士が、夜になると飛び回るんです。全部やっつけてください！",
+  "order": 334,
+  "requires": [
+    "mineprotocol:n9_7"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:vex",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 3
+    },
+    {
+      "item": "mineprotocol:idea_vex",
+      "count": 3
+    }
+  ]
+}

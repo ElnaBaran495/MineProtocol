@@ -147,7 +147,8 @@ public class SpearSkills {
         if (player.onGround()) {
             if (!state.ready(WeaponKind.SPEAR, 4, now)) return;
             // ハンティングゾーンの間は、続けて跳べる
-            state.setCooldown(WeaponKind.SPEAR, 4, now + (SpearMoreSkills.zone(player, state) ? 5 : LEAP_COOLDOWN));
+            if (SpearMoreSkills.zone(player, state)) state.setCooldown(WeaponKind.SPEAR, 4, now + 5);
+            else state.holdCooldown(WeaponKind.SPEAR, 4, LEAP_COOLDOWN, now, false);
             escape(player);
         } else if (state.link != null && now < state.linkUntil) {
             dive(player, state);

@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 9,
+  "title": "不死のお守り",
+  "flavor": "持っているだけで命を救ってくれる、金色のお守りがあるらしい。呪術師が落とすという話だ。1つ見せてくれ。",
+  "order": 333,
+  "requires": [
+    "mineprotocol:n9_4"
+  ],
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "minecraft:totem_of_undying",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 4
+    },
+    {
+      "item": "mineprotocol:idea_evoker",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_dolphin",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_dolphin",
+      "count": 3
+    },
+    {
+      "item": "minecraft:cod",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

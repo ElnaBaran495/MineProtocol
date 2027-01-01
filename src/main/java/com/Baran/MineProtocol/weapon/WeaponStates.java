@@ -185,10 +185,36 @@ public class WeaponStates {
             return now >= cooldowns(kind)[skill];
         }
 
+        // すぐにクールタイムを始める（0 なら、すぐ使える）
         public void setCooldown(WeaponKind kind, int skill, long until) {
+            waits.removeIf(w -> w.kind == kind && w.skill == skill);
             cooldowns(kind)[skill] = until;
             dirty = true;
         }
+
+        // 攻撃や効果が終わってから、ticks のクールタイムを始める。それまでは使えない
+        public void holdCooldown(WeaponKind kind, int skill, long ticks, long now, boolean overlay) {
+            setCooldown(kind, skill, SkillWait.FAR);
+            waits.add(new SkillWait.Wait(kind, skill, ticks, now + SkillWait.LIMIT, overlay));
+        }
+
+        // 残りのクールタイムを減らす。まだ始まっていなければ、始まる長さを減らす
+        public void cutCooldown(WeaponKind kind, int skill, double rate, long now) {
+            for (SkillWait.Wait wait : waits) {
+                if (wait.kind != kind || wait.skill != skill) continue;
+                wait.ticks = Math.round(wait.ticks * (1.0D - rate));
+                return;
+            }
+            long left = cooldowns(kind)[skill] - now;
+            if (left > 0) setCooldown(kind, skill, now + Math.round(left * (1.0D - rate)));
+        }
+
+        // ---------- クールタイムを、終わってから始めるための記録（SkillWait） ----------
+        int cast = SkillWait.NONE;              // 今動いている処理が、どのスキルのものか
+        int landKey = SkillWait.NONE;           // 着地したときにすることが、どのスキルのものか
+        int[] effectOwner;                      // それぞれの効果を、最後に付けたスキル
+        final Map<Integer, Long> busyUntil = new HashMap<>();
+        final List<SkillWait.Wait> waits = new ArrayList<>();
 
         public float maxEp(long now) {
             return MAX_EP + (now < concentrateUntil ? epBonus : 0.0F);
@@ -214,8 +240,8 @@ public class WeaponStates {
     }
 
     // 決まった時刻にすること
-    // kind は使ったときの武器種。lasting なら、武器を持ち替えても続ける
-    public record Task(long at, Runnable run, WeaponKind kind, boolean lasting) {
+    // kind は使ったときの武器種、cast は使ったスキル。lasting なら、武器を持ち替えても続ける
+    public record Task(long at, Runnable run, WeaponKind kind, boolean lasting, int cast) {
     }
 
     // 最後に持っていた武器と、そのときの攻撃力
@@ -300,7 +326,9 @@ public class WeaponStates {
                 remain(state.counterUntil, now), remain(Math.max(state.rampartUntil, state.rootUntil), now), cooldowns));
     }
 
+    // 攻撃や効果が終わるのを待っている間は -1
     private static int remain(long until, long now) {
+        if (until == SkillWait.FAR) return -1;
         return (int) Math.max(0, until - now);
     }
 }

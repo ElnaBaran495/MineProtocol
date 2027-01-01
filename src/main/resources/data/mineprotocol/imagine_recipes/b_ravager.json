@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_ravager",
+  "rank": 9,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_ravager",
+      "count": 3
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 32
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 18
+    },
+    {
+      "item": "mineprotocol:rose",
+      "count": 5
+    }
+  ]
+}

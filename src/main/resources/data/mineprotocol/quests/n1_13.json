@@ -7,7 +7,7 @@
   "objectives": [
     {
       "type": "kill",
-      "target": "minecraft:pig",
+      "target": "mineprotocol:uribo",
       "count": 3
     }
   ],
@@ -17,4 +17,4 @@
       "count": 1
     }
   ]
-}
+}

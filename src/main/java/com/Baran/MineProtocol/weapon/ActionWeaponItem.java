@@ -68,13 +68,13 @@ public class ActionWeaponItem extends WeaponItem {
         if (server != null && (state.kind != kind() || state.holding != -1)) return InteractionResultHolder.fail(stack);
         switch (kind()) {
             case AXE -> {
-                if (server != null) AxeSkills.right(server, state);
+                if (server != null) SkillWait.cast(server, state, 4, () -> AxeSkills.right(server, state));
             }
             case BOW -> {
                 if (server != null) BowSkills.right(server, state);
             }
             case SPEAR -> {
-                if (server != null) SpearSkills.right(server, state);
+                if (server != null) SkillWait.cast(server, state, 4, () -> SpearSkills.right(server, state));
             }
             case STAFF -> {
                 if (server != null && !StaffSkills.right(server, state)) return InteractionResultHolder.fail(stack);
@@ -103,8 +103,11 @@ public class ActionWeaponItem extends WeaponItem {
         if (!(entity instanceof ServerPlayer player)) return;
         if (kind() == WeaponKind.BOW) {
             // 右クリックを離したらキュアアロー。スキルで引いているときは、キーを離した合図のほうで放つ
-            if (WeaponStates.get(player).skillDraw) BowSkills.release(player, WeaponStates.get(player), 4);
-            else BowSkills.shoot(player, USE_TIME - left);
+            WeaponStates.State state = WeaponStates.get(player);
+            SkillWait.cast(player, state, 4, () -> {
+                if (state.skillDraw) BowSkills.release(player, state, 4);
+                else BowSkills.shoot(player, USE_TIME - left);
+            });
         }
         if (kind() == WeaponKind.HAMMER) HammerSkills.released(player, WeaponStates.get(player), USE_TIME - left);
         if (kind() == WeaponKind.GUITAR && WeaponStates.get(player).kind == WeaponKind.GUITAR) GuitarSkills.place(player, WeaponStates.get(player), USE_TIME - left);

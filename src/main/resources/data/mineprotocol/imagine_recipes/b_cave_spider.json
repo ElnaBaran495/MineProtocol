@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_cave_spider",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_cave_spider",
+      "count": 3
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

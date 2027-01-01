@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 2,
+  "title": "遠吠えの家族",
+  "flavor": "迷子だったオオカミに、家族ができたらすてきですね。2匹にお肉をあげて、子どもを見せてください！",
+  "order": 322,
+  "requires": [
+    "mineprotocol:n2_7"
+  ],
+  "objectives": [
+    {
+      "type": "breed",
+      "target": "minecraft:wolf",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 12
+    },
+    {
+      "item": "mineprotocol:idea_wolf",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "砂漠の旅の友",
+  "flavor": "砂漠の村に、背の高い旅の友がいるんだ。会ったら、なでてやってくれ。",
+  "order": 314,
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:camel",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:idea_camel",
+      "count": 3
+    }
+  ]
+}

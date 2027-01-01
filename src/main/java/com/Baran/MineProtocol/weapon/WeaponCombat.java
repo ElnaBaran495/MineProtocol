@@ -111,11 +111,20 @@ public class WeaponCombat {
     }
 
     public static float deal(ServerPlayer player, LivingEntity target, float amount) {
+        return deal(player, target, player.damageSources().playerAttack(player), amount);
+    }
+
+    // 防具の効果を無視する攻撃
+    public static float dealThrough(ServerPlayer player, LivingEntity target, float amount) {
+        return deal(player, target, player.damageSources().sonicBoom(player), amount);
+    }
+
+    private static float deal(ServerPlayer player, LivingEntity target, DamageSource source, float amount) {
         target.invulnerableTime = 0;
         float before = target.getHealth() + target.getAbsorptionAmount();
         skill = noKnockback = true;
         try {
-            if (!target.hurt(player.damageSources().playerAttack(player), amount)) return -1.0F;
+            if (!target.hurt(source, amount)) return -1.0F;
         } finally {
             skill = noKnockback = false;
         }
@@ -187,6 +196,7 @@ public class WeaponCombat {
         CompoundTag data = target.getPersistentData();
         if (data.getLong(ATTACK_UP) > target.level().getGameTime() && rate(target, ATTACK_UP_RATE) - 1.0F > rate + 0.001F) return;
         data.putLong(ATTACK_UP, until);
+        if (target instanceof ServerPlayer player) SkillWait.busy(player, until);
         data.putFloat(ATTACK_UP_RATE, rate);
         data.putLong(SONG, song ? until : 0);
     }
@@ -202,6 +212,7 @@ public class WeaponCombat {
         if (data.getLong(key) > target.level().getGameTime() && data.getFloat(rateKey) > rate + 0.001F) return;
         data.putLong(key, until);
         data.putFloat(rateKey, rate);
+        if (target instanceof ServerPlayer player) SkillWait.busy(player, until);
     }
 
     // 受けるダメージが減る
@@ -269,6 +280,7 @@ public class WeaponCombat {
     // 残り時間を、画面のアイコンで見せるための記録
     public static void mark(LivingEntity target, String skill, long until) {
         target.getPersistentData().putLong(MARK + skill, until);
+        if (target instanceof ServerPlayer player) SkillWait.busy(player, until);
     }
 
     public static long marked(LivingEntity target, String skill) {

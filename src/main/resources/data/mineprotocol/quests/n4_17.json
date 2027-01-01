@@ -1,0 +1,25 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "取られた荷物",
+  "flavor": "略奪者に荷物を取られてしまいました。前哨基地の一番上の宝箱に、しまわれているはずなんです。",
+  "order": 328,
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/pillager_outpost",
+      "count": 1,
+      "label": "ピリジャーの前哨基地の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 35
+    },
+    {
+      "item": "mineprotocol:idea_pillager",
+      "count": 3
+    }
+  ]
+}

@@ -25,6 +25,10 @@ public class WeaponSkills {
         WeaponStates.State state = WeaponStates.get(player);
         if (kind == null || state.kind != kind) return;
         int skill = SkillGrades.slot(player, kind, slot);
+        SkillWait.cast(player, state, skill, () -> press(player, state, kind, skill));
+    }
+
+    private static void press(ServerPlayer player, WeaponStates.State state, WeaponKind kind, int skill) {
         if (kind == WeaponKind.SWORD) {
             SwordSkills.press(player, skill);
             return;
@@ -85,6 +89,10 @@ public class WeaponSkills {
         WeaponStates.State state = WeaponStates.get(player);
         if (kind == null || state.kind != kind) return;
         int skill = SkillGrades.slot(player, kind, slot);
+        SkillWait.cast(player, state, skill, () -> release(player, state, kind, skill));
+    }
+
+    private static void release(ServerPlayer player, WeaponStates.State state, WeaponKind kind, int skill) {
         switch (kind) {
             case SWORD -> SwordSkills.release(player, skill);
             case AXE -> {
@@ -108,8 +116,10 @@ public class WeaponSkills {
     public static void primary(ServerPlayer player) {
         WeaponStates.State state = WeaponStates.get(player);
         WeaponKind kind = held(player);
-        if (kind == WeaponKind.STAFF) StaffSkills.primary(player, state);
-        if (kind == WeaponKind.GUITAR) GuitarSkills.primary(player, state);
+        SkillWait.cast(player, state, SkillWait.NONE, () -> {
+            if (kind == WeaponKind.STAFF) StaffSkills.primary(player, state);
+            if (kind == WeaponKind.GUITAR) GuitarSkills.primary(player, state);
+        });
         if (kind == WeaponKind.BOW && state.holding == -1 && !player.isUsingItem()) player.startUsingItem(InteractionHand.MAIN_HAND);
     }
 
@@ -231,21 +241,25 @@ public class WeaponSkills {
         if (!state.tasks.isEmpty()) {
             List<WeaponStates.Task> due = new ArrayList<>();
             state.tasks.removeIf(t -> t.at() <= now && due.add(t));
-            due.forEach(t -> as(state, t.kind(), t.run()));
+            due.forEach(t -> as(state, t.kind(), () -> SkillWait.cast(player, state, t.cast(), t.run())));
         }
         if (!state.shots.isEmpty()) {
-            for (WeaponShot shot : List.copyOf(state.shots)) as(state, shot.kind == null ? kind : shot.kind, () -> {
+            for (WeaponShot shot : List.copyOf(state.shots)) as(state, shot.kind == null ? kind : shot.kind, () -> SkillWait.cast(player, state, Math.max(SkillWait.NONE, shot.cast), () -> {
                 if (shot.tick(player)) state.shots.remove(shot);
-            });
+            }));
         }
         // 杖のまわりに浮いている物は、ほかの武器に持ち替えても動かす
         if (kind != WeaponKind.STAFF) as(state, WeaponKind.STAFF, () -> StaffMoreSkills.floating(player, state, now));
         HammerSkills.balls(player, state);
         // 置いてあるアンプも同じ
         as(state, WeaponKind.GUITAR, () -> GuitarSkills.floating(player, state, now));
-        if (state.onLand != null) landing(player, state, now);
+        if (state.onLand != null) SkillWait.cast(player, state, state.landKey < 0 ? SkillWait.NONE : state.landKey % 100, () -> landing(player, state, now));
         UltSkills.tick(player, state, now);
+        // 押し続けているスキルの処理は、ここで動く
+        SkillWait.cast(player, state, state.holding, () -> tick(player, state, kind, now));
+    }
 
+    private static void tick(ServerPlayer player, WeaponStates.State state, WeaponKind kind, long now) {
         switch (kind) {
             case AXE -> {
                 AxeSkills.tick(player, state, now);
@@ -317,6 +331,7 @@ public class WeaponSkills {
     // 倒れたとき：バフもエリアも全部止める（クールタイムとゲージは残る）
     public static void reset(WeaponStates.State state) {
         state.tasks.clear();
+        state.busyUntil.clear();
         state.shots.forEach(WeaponShot::remove);
         state.shots.clear();
         state.fx.forEach(Entity::discard);

@@ -1,5 +1,6 @@
 package com.Baran.MineProtocol.entity.named;
 
+import com.Baran.MineProtocol.entity.ModEntities;
 import com.Baran.MineProtocol.main.MineProtocol;
 import com.Baran.MineProtocol.quest.QuestEvents;
 import com.Baran.MineProtocol.regi.MineProtocolBlocks;
@@ -25,8 +26,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -34,9 +42,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityMobGriefingEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -49,6 +59,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 // ネームドエネミーが出る条件と、倒したときの報酬。
 // 数えるのは「同じエリア」（いま倒した場所から200ブロック以内）で倒された敵で、だれが倒しても一緒に数える。
@@ -59,7 +70,7 @@ public class NamedSpawns {
     // ネームドが連れてきた敵と、スポナーから出た敵の目印（どちらも数えない）
     public static final String SUMMONED = "MineProtocolSummoned";
     // スポナーから出ても数える敵（スポナーの近くにしか、ほとんど出ないため）
-    private static final Set<EntityType<?>> SPAWNER_OK = Set.of(EntityType.BLAZE, EntityType.SILVERFISH);
+    private static final Set<EntityType<?>> SPAWNER_OK = Set.of(EntityType.BLAZE, EntityType.SILVERFISH, EntityType.CAVE_SPIDER);
 
     // 倒してから10分は、近くに同じネームドが出ない。数えるのは20分（ゲームの1日）以内に倒した分
     private static final int COOLDOWN = 20 * 60 * 10, WINDOW = 20 * 60 * 20;
@@ -81,6 +92,14 @@ public class NamedSpawns {
         }
     }
 
+    // ネームドと、その火の玉は、ブロックを壊したり火を付けたりしない
+    @SubscribeEvent
+    public static void onGrief(EntityMobGriefingEvent event) {
+        Entity entity = event.getEntity();
+        if (entity instanceof Projectile shot && shot.getOwner() != null) entity = shot.getOwner();
+        if (entity instanceof NamedEnemy) event.setResult(Event.Result.DENY);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
@@ -92,6 +111,10 @@ public class NamedSpawns {
             return;
         }
         NamedKind kind = NamedKind.of(dead.getType());
+        // スライムは分かれて増えるので、一番小さいものは数えない
+        if (dead instanceof Slime slime && slime.isTiny()) return;
+        // アイアンゴーレムは、プレイヤーが作ったものだけを数える（村のゴーレムで作るトラップの邪魔をしないため）
+        if (dead instanceof IronGolem golem && !golem.isPlayerCreated()) return;
         if (kind == null || dead.getPersistentData().getBoolean(SUMMONED)) return;
         boolean player = event.getSource().getEntity() instanceof ServerPlayer || dead.getKillCredit() instanceof ServerPlayer;
         if (player && kind.counts(level, dead.blockPosition())) count(level, kind, dead.position());
@@ -187,8 +210,18 @@ public class NamedSpawns {
             Vec3 at = findSpot(level, center, 2.0D, 6.0D, kind.base.get(), null);
             if (at == null || !(kind.base.get().spawn(level, BlockPos.containing(at), MobSpawnType.EVENT) instanceof Mob mob)) continue;
             mob.getPersistentData().putBoolean(SUMMONED, true);
-            mob.setTarget(player);
+            anger(mob, player);
             level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.8D, at.z, 8, 0.3D, 0.5D, 0.3D, 0.02D);
+        }
+    }
+
+    // プレイヤーを狙わせる。ピグリンは金の防具を着けていても、ゾンビピグリンはしばらくの間、怒ったままにする
+    static void anger(Mob mob, LivingEntity target) {
+        mob.setTarget(target);
+        if (mob instanceof AbstractPiglin) mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 1200L);
+        if (mob instanceof NeutralMob neutral) {
+            neutral.setPersistentAngerTarget(target.getUUID());
+            neutral.startPersistentAngerTimer();
         }
     }
 
@@ -203,7 +236,9 @@ public class NamedSpawns {
                 BlockPos pos = BlockPos.containing(x, center.y + dy, z);
                 if (!level.isLoaded(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
                 AABB box = type.getDimensions().makeBoundingBox(x, pos.getY(), z);
-                if (!level.noCollision(box) || level.containsAnyLiquid(box)) continue;
+                // ドラウンドとガーディアンは水の中でもよい
+                boolean swims = type == EntityType.DROWNED || type == ModEntities.NAMED_DROWNED.get() || type == EntityType.GUARDIAN || type == ModEntities.NAMED_GUARDIAN.get();
+                if (!level.noCollision(box) || !swims && level.containsAnyLiquid(box)) continue;
                 Vec3 at = new Vec3(x, pos.getY(), z);
                 if (viewer == null || level.clip(new ClipContext(center.add(0, 1.5D, 0), at.add(0, 1.5D, 0), ClipContext.Block.COLLIDER,
                         ClipContext.Fluid.NONE, viewer)).getType() == HitResult.Type.MISS) return at;
@@ -221,15 +256,23 @@ public class NamedSpawns {
 
     // 一度でもダメージを与えた人は、全員がイデアを1個もらえる（銀と金のナッポは、イデアの代わりに同じ色のブロック）
     private static void reward(ServerLevel level, LivingEntity dead, NamedKind kind) {
+        List<ServerPlayer> players = share(level, dead, kind.reward);
+        if (kind == NamedKind.NAPPO) players.forEach(player -> ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(MineProtocolBlocks.BlockItems.NAPPO_BLOCK_ITEM.get())));
+    }
+
+    // ダメージを与えた全員に1個ずつ渡して、受け取った人を返す（ボスのイデアにも使う）
+    static List<ServerPlayer> share(ServerLevel level, LivingEntity dead, Supplier<? extends ItemLike> item) {
+        List<ServerPlayer> players = new ArrayList<>();
         for (Tag tag : dead.getPersistentData().getList(QuestEvents.DAMAGERS, Tag.TAG_INT_ARRAY)) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(NbtUtils.loadUUID(tag));
             if (player == null) continue;
-            ItemStack reward = new ItemStack(kind.reward.get());
+            ItemStack reward = new ItemStack(item.get());
             player.displayClientMessage(Component.translatable("named.mineprotocol.reward", dead.getDisplayName(), reward.getHoverName(), reward.getCount())
                     .withStyle(ChatFormatting.LIGHT_PURPLE), false);
             ItemHandlerHelper.giveItemToPlayer(player, reward);
-            if (kind == NamedKind.NAPPO) ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(MineProtocolBlocks.BlockItems.NAPPO_BLOCK_ITEM.get()));
+            players.add(player);
         }
+        return players;
     }
 
     @SubscribeEvent

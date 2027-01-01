@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_pillager",
+  "rank": 4,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_pillager",
+      "count": 3
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 32
+    },
+    {
+      "item": "mineprotocol:douteki_kessyou",
+      "count": 6
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    }
+  ]
+}

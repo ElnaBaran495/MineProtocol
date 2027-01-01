@@ -20,6 +20,8 @@ public class WeaponShot {
     public Vec3 pos;
     // 撃ったときの武器種（WeaponSkills が入れる）
     WeaponKind kind;
+    // どのスキルで撃ったか（SkillWait が入れる）
+    int cast = SkillWait.UNSET;
     private Vec3 velocity;
     private LivingEntity target;
     private int life;

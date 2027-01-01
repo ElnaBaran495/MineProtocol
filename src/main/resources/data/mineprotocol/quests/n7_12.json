@@ -1,0 +1,28 @@
+{
+  "category": "normal",
+  "rank": 7,
+  "title": "洋館の忘れもの",
+  "flavor": "森の洋館の宝箱を開けてきてくれ。斧を持った連中が見張っているから、うしろには気をつけるんだぞ。",
+  "order": 329,
+  "requires": [
+    "mineprotocol:n7_11"
+  ],
+  "objectives": [
+    {
+      "type": "loot",
+      "target": "minecraft:chests/woodland_mansion",
+      "count": 1,
+      "label": "森の洋館の宝箱"
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:idea_vindicator",
+      "count": 3
+    }
+  ]
+}

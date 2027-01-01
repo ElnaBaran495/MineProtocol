@@ -59,7 +59,7 @@ public class FishTunaEdge extends SwordItem {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, BOOST, LEVEL));
             player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, BOOST, LEVEL));
 
-            player.getCooldowns().addCooldown(this, COOLDOWN);
+            player.getCooldowns().addCooldown(this, BOOST + COOLDOWN); // 効果が切れてから COOLDOWN が始まる
 
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);

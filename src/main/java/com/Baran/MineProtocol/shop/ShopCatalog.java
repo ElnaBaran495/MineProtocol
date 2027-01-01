@@ -123,6 +123,22 @@ public class ShopCatalog {
         add(list, c, BImagineDefs.ITEMS.get(BKind.EINRAIN_A), 1, rose, 1);
         add(list, c, BImagineDefs.ITEMS.get(BKind.FESTE_B), 1, bpp, 1);
         add(list, c, BImagineDefs.ITEMS.get(BKind.EINRAIN_B), 1, bpp, 1);
+
+        // 魚のイデアは、本物の魚と交換する
+        add(list, c, MineProtocolItems.IDEA_AJI, 1, MineProtocolItems.KOAZI.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_AJI, 3, MineProtocolItems.MAAZI.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_SUZUME, 1, MineProtocolItems.SUZUME.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_SUZUME, 3, MineProtocolItems.OOSUZUME.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_KUJYAKU, 1, MineProtocolItems.KUJYAKU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_KUJYAKU, 3, MineProtocolItems.OOKUJYAKU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_HUGU, 1, MineProtocolItems.HUGU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_HUGU, 3, MineProtocolItems.OOHUGU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_ANKOU, 1, MineProtocolItems.ANKOU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_ANKOU, 3, MineProtocolItems.OOANKOU.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_KATUO, 3, MineProtocolItems.KATUO.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_KATUO, 3, MineProtocolItems.OOKATUO.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_TUNA, 3, MineProtocolItems.TUNA.get(), 1);
+        add(list, c, MineProtocolItems.IDEA_TUNA, 3, MineProtocolItems.OOTUNA.get(), 1);
         return List.copyOf(list);
     }
 

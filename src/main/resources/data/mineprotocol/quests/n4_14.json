@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "光るインク",
+  "flavor": "暗い所でも読める看板を作りたいんだ。光るイカスミを集めてくれないか？",
+  "order": 317,
+  "requires": [
+    "mineprotocol:n4_9"
+  ],
+  "objectives": [
+    {
+      "type": "obtain",
+      "target": "minecraft:glow_ink_sac",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 32
+    },
+    {
+      "item": "mineprotocol:idea_glow_squid",
+      "count": 3
+    }
+  ]
+}

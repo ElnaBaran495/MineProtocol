@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 8,
+  "title": "真珠のおまけ",
+  "flavor": "エンダーパールを投げると、たまに紫色の小さな虫が出てくるんです。見つけたら、退治してもらえますか？",
+  "order": 332,
+  "requires": [
+    "mineprotocol:n8_1"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:endermite",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 2
+    },
+    {
+      "item": "mineprotocol:idea_endermite",
+      "count": 3
+    }
+  ]
+}

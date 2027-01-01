@@ -1,0 +1,27 @@
+{
+  "category": "normal",
+  "rank": 6,
+  "title": "よみがえった古代の鼻",
+  "flavor": "暖かい海の遺跡で、大昔の生き物の卵が見つかるらしい。かえして育てたら、ぜひ会わせてくれ。",
+  "order": 319,
+  "requires": [
+    "mineprotocol:n5_8"
+  ],
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:sniffer",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:rose",
+      "count": 1
+    },
+    {
+      "item": "mineprotocol:idea_sniffer",
+      "count": 3
+    }
+  ]
+}

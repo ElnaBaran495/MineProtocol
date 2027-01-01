@@ -35,7 +35,7 @@ public class WeaponHud {
         for (int i = 0; i < 4; i++) drawSkill(g, font, weapon.kind(), i, left + i * (ICON + GAP), y);
         // 必殺技。使えるときは金色のふちが光る
         int x = left + 4 * (ICON + GAP) + 3;
-        g.fill(x - 2, y - 2, x + ICON + 2, y + ICON + 2, ClientWeaponData.cooldown(4) <= 0 && mc.player.tickCount / 8 % 2 == 0 ? 0xFFFFE9A0 : 0xFFB8892E);
+        g.fill(x - 2, y - 2, x + ICON + 2, y + ICON + 2, ClientWeaponData.cooldown(4) == 0 && mc.player.tickCount / 8 % 2 == 0 ? 0xFFFFE9A0 : 0xFFB8892E);
         drawSkill(g, font, weapon.kind(), 4, x, y);
         gui.leftHeight += ICON + 3;
 
@@ -95,10 +95,15 @@ public class WeaponHud {
         // EPやカートリッジが足りないとき、盾が割れているときは暗くする
         boolean lack = skill < 4 && (kind.cost(index, ClientWeaponData.grade(id), ClientWeaponData.branch(id)) > ClientWeaponData.gauge()
                 || kind == WeaponKind.SWORD && ClientWeaponData.broken() > 0 && (index == 0 || index == 2 || index == 8 || index == 9 || index == 13 && ClientWeaponData.grade(id) < 4));
-        if (lack && remain <= 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
+        if (lack && remain == 0) g.fill(x, y, x + ICON, y + ICON, 0x90000000);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        if (remain > 0) {
+        if (remain < 0) {
+            // 攻撃や効果が続いている間。終わるとクールタイムが始まる
+            g.fill(x, y, x + ICON, y + ICON, 0x60000000);
+            int color = Minecraft.getInstance().player.tickCount / 4 % 2 == 0 ? 0xFF8FE8FF : 0xFF3C8FB0;
+            g.renderOutline(x - 1, y - 1, ICON + 2, ICON + 2, color);
+        } else if (remain > 0) {
             int h = Math.max(1, Math.round(ICON * ClientWeaponData.cooldownRatio(skill)));
             g.fill(x, y, x + ICON, y + ICON, 0x70000000);
             g.fill(x, y + ICON - h, x + ICON, y + ICON, 0x90000000);

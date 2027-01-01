@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 4,
+  "title": "海の人気者",
+  "flavor": "船のそばで跳ねているイルカに、あいさつしてみたいんです。代わりに、なでてきてくれませんか？",
+  "order": 327,
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:dolphin",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 30
+    },
+    {
+      "item": "mineprotocol:idea_dolphin",
+      "count": 3
+    }
+  ]
+}

@@ -82,16 +82,16 @@ public class UltSkills {
         if (kind == null || state.kind != kind) return;
         long now = now(player);
         if (kind == WeaponKind.SWORD && state.glitterShare && now < state.glitterUntil) {
-            share(player, state);
+            SkillWait.cast(player, state, SLOT, () -> share(player, state));
             return;
         }
         if (!state.ready(kind, SLOT, now) || state.holding != -1 || state.onLand != null || now < state.rampartUntil) return;
-        state.setCooldown(kind, SLOT, now + (player.getAbilities().instabuild ? CREATIVE_COOLDOWN : cooldown(kind)));
+        state.holdCooldown(kind, SLOT, player.getAbilities().instabuild ? CREATIVE_COOLDOWN : cooldown(kind), now, false);
         player.stopUsingItem();
         flash(player);
         cutIn(player, color(kind));
         // 音がはっきり聞こえるように、一拍おいてから技を始める
-        later(player, FLASH_WAIT, () -> start(player, state, kind));
+        SkillWait.cast(player, state, SLOT, () -> later(player, FLASH_WAIT, () -> start(player, state, kind)));
     }
 
     // どの武器でも、押した瞬間に「ピキーン！」と鳴って光る

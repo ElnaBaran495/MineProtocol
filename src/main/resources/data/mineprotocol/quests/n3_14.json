@@ -1,0 +1,24 @@
+{
+  "category": "normal",
+  "rank": 3,
+  "title": "密林の忍び足",
+  "flavor": "ジャングルのヤマネコは、とても用心深い。生の魚を持って、ゆっくり近づくのがコツだそうだ。",
+  "order": 311,
+  "objectives": [
+    {
+      "type": "pet",
+      "target": "minecraft:ocelot",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "item": "mineprotocol:gc",
+      "count": 20
+    },
+    {
+      "item": "mineprotocol:idea_ocelot",
+      "count": 3
+    }
+  ]
+}

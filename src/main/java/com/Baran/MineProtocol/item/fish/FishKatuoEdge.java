@@ -60,7 +60,7 @@ public class FishKatuoEdge extends SwordItem {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, BOOST, LEVEL));
 
 
-            player.getCooldowns().addCooldown(this, COOLDOWN);
+            player.getCooldowns().addCooldown(this, BOOST + COOLDOWN); // 効果が切れてから COOLDOWN が始まる
 
 
             level.playSound(null, player.getX(), player.getY(), player.getZ(),

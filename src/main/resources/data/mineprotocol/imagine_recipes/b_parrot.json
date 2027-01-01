@@ -1,0 +1,22 @@
+{
+  "result": "mineprotocol:b_parrot",
+  "rank": 3,
+  "ingredients": [
+    {
+      "item": "mineprotocol:idea_parrot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 16
+    },
+    {
+      "item": "mineprotocol:douteki_kakera",
+      "count": 9
+    },
+    {
+      "item": "mineprotocol:gc",
+      "count": 24
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "particle": "mineprotocol:item/b_support",
+    "back": "mineprotocol:item/b_support",
+    "face": "minecraft:entity/turtle/big_sea_turtle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back"
+        }
+      }
+    },
+    {
+      "from": [
+        3.2,
+        4,
+        8.75
+      ],
+      "to": [
+        12.8,
+        12,
+        8.75
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.125,
+            1.5,
+            1.875,
+            2.75
+          ],
+          "texture": "#face"
+        }
+      }
+    },
+    {
+      "from": [
+        3.1999999999999993,
+        4,
+        7.25
+      ],
+      "to": [
+        12.8,
+        12,
+        7.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.125,
+            1.5,
+            1.875,
+            2.75
+          ],
+          "texture": "#face"
+        }
+      }
+    }
+  ],
+  "display": {
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        13,
+        7
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  }
+}
