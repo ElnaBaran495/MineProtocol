@@ -109,7 +109,21 @@ public class FishShape {
         return r >= 1.0F ? h : h + puff * 4.8F * belly(x + 0.5F, y + 0.5F) * Mth.sqrt(1.0F - r * r);
     }
 
-    // wave：体をくねらせる動きの進み具合、power：その大きさ（0なら動かない）、puff：お腹のふくらみ（0〜1）
+    // 頭の先と尾の先の場所。絵の真ん中が0で、左下（頭）から右上（尾）へ測る。1が絵の一辺
+    public float[] ends() {
+        float head = 9.0F, tail = -9.0F;
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (half[x][y] <= 0.0F) continue;
+                float at = ((x + 0.5F) / width - (y + 0.5F) / height) * 0.7071F;
+                head = Math.min(head, at);
+                tail = Math.max(tail, at);
+            }
+        }
+        return new float[]{head, tail};
+    }
+
+    // wave：体をくねらせる動きの進み具合、power：その大きさ（0なら動かない。マイナスなら、尾を止めて頭のほうを振る）、puff：お腹のふくらみ（0〜1）
     public void render(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, float wave, float power, float puff) {
         Matrix4f at = pose.pose();
         Matrix3f turn = pose.normal();
@@ -144,7 +158,7 @@ public class FishShape {
     private void point(Matrix4f at, Matrix3f turn, VertexConsumer out, float x, float y, float z, float nx, float ny, float nz, float u, float v, int light, int overlay, float wave, float power, float puff) {
         // 頭（左下）が0、尾（右上）が1。尾に近いほど大きく振れる
         float s = (x / width + 1.0F - y / height) / 2.0F;
-        float bend = Mth.sin(wave - s * 3.5F) * power * s * s;
+        float far = power < 0.0F ? 1.0F - s : s, bend = Mth.sin(wave - far * 3.5F) * Math.abs(power) * far * far;
         if (puff > 0.0F) {
             // のどを中心に、お腹を外へ広げる
             float grow = 1.0F + puff * 1.9F * smooth(1.0F - length(x - 5.4F, y - 12.4F) / 6.5F) * belly(x, y);

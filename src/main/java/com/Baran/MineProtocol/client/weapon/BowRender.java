@@ -211,7 +211,7 @@ public class BowRender {
     }
 
     // hand に手のひらが来るように、forward の方向へ腕を伸ばす
-    static void arm(RenderHandEvent event, PlayerModel<AbstractClientPlayer> model, AbstractClientPlayer player, boolean right, Vector3f hand, Vector3f forward, float length) {
+    private static void arm(RenderHandEvent event, PlayerModel<AbstractClientPlayer> model, AbstractClientPlayer player, boolean right, Vector3f hand, Vector3f forward, float length) {
         ModelPart part = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();

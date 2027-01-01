@@ -25,10 +25,9 @@ import java.util.function.Consumer;
 // 釣れる魚。生では食べられない。右クリックを押している間、片手でつるして見せる（捕ったどー）。見た目は client/weapon/FishRender
 public class FishItem extends Item {
 
-    private static final String SHOUTED = "MineProtocolFishShout";
-    // 声と音は、続けて鳴らない
-    private static final int SHOUT_GAP = 60;
-    private static final double HEAR = 24.0D;
+    private static final String SHOWN = "MineProtocolFishShown";
+    // 音は、続けて鳴らない
+    private static final int SOUND_GAP = 60;
 
     // つるしたときの長さ（ブロック）
     public final float length;
@@ -47,19 +46,25 @@ public class FishItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         player.startUsingItem(hand);
-        if (level instanceof ServerLevel server) shout(server, player, stack);
+        if (level instanceof ServerLevel server) splash(server, player);
         return InteractionResultHolder.consume(stack);
     }
 
-    private static void shout(ServerLevel level, Player player, ItemStack stack) {
-        long now = level.getGameTime(), last = player.getPersistentData().getLong(SHOUTED);
-        if (now >= last && now - last < SHOUT_GAP) return;
-        player.getPersistentData().putLong(SHOUTED, now);
+    private static void splash(ServerLevel level, Player player) {
+        long now = level.getGameTime(), last = player.getPersistentData().getLong(SHOWN);
+        if (now >= last && now - last < SOUND_GAP) return;
+        player.getPersistentData().putLong(SHOWN, now);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, SkillTools.VOLUME, 1.2F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, SkillTools.VOLUME, 1.4F);
         level.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.6D, player.getZ(), 30, 0.4D, 0.4D, 0.4D, 0.1D);
-        Component text = Component.translatable("fish.mineprotocol.catch", player.getDisplayName(), stack.getHoverName()).withStyle(ChatFormatting.AQUA);
-        for (Player near : level.players()) if (near.distanceTo(player) <= HEAR) near.displayClientMessage(text, true);
+    }
+
+    // 暴れる魚から、しずくが飛ぶ
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int left) {
+        if (!level.isClientSide || left % 4 != 0) return;
+        double turn = Math.toRadians(entity.yBodyRot), x = entity.getX() - Math.sin(turn) * 0.5D - Math.cos(turn) * 0.5D, z = entity.getZ() + Math.cos(turn) * 0.5D - Math.sin(turn) * 0.5D;
+        level.addParticle(ParticleTypes.FALLING_WATER, x + (level.random.nextDouble() - 0.5D) * 0.4D, entity.getY() + 0.7D + level.random.nextDouble() * 0.8D, z + (level.random.nextDouble() - 0.5D) * 0.4D, 0.0D, 0.0D, 0.0D);
     }
 
     @Override

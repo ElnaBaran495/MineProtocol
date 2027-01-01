@@ -2339,6 +2339,5 @@
   "imagine.mineprotocol.b.b_land_fox": "狙った敵に飛びかかり、まわりの敵も一緒によろけさせる。",
   "imagine.mineprotocol.b.b_land_fox.power": "威力：450%%　半径2.5",
 
-  "fish.mineprotocol.catch": "%s「%s、捕ったどーー！！」",
-  "fish.mineprotocol.hint": "右クリックで見せびらかす。食べるには、焼く必要がある"
+  "fish.mineprotocol.hint": "右クリックで掲げる。食べるには、焼く必要がある"
 }

@@ -4,6 +4,6 @@ import net.minecraft.world.item.Rarity;
 
 public class FishKatuo extends FishItem {
     public FishKatuo() {
-        super(new Properties().rarity(Rarity.RARE), 0.85F);
+        super(new Properties().rarity(Rarity.RARE), 1.4F);
     }
 }

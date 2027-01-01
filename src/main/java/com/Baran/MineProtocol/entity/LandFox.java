@@ -1,6 +1,9 @@
 package com.Baran.MineProtocol.entity;
 
+import com.Baran.MineProtocol.entity.named.NamedKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -30,7 +33,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-// ランドフォックス。草の上なら、昼も夜も出る敵。体の形はオオカミと同じで、鳴き声や飛びかかる動きはキツネ
+// ランドフォックス。昼の草の上に出る敵。夜になると消える。体の形はオオカミと同じで、鳴き声や飛びかかる動きはキツネ
 public class LandFox extends Monster {
 
     // 昼はほかの敵が出ないので、そのままだと草原がランドフォックスだらけになる。近くにこの数いたら、自然には出ない
@@ -46,10 +49,15 @@ public class LandFox extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.FOLLOW_RANGE, 20.0D);
     }
 
-    // 明るさに関係なく、草の上に出る
+    // 昼の間だけ、草の上に出る
     public static boolean canSpawn(EntityType<? extends LandFox> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) || !Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random)) return false;
-        return reason != MobSpawnType.NATURAL || level.getEntitiesOfClass(LandFox.class, new AABB(pos).inflate(NEAR)).size() < NEAR_LIMIT;
+        return reason != MobSpawnType.NATURAL || NamedKind.Time.DAY.now(level.getLevel()) && level.getEntitiesOfClass(LandFox.class, new AABB(pos).inflate(NEAR)).size() < NEAR_LIMIT;
+    }
+
+    // プレイヤーに気づいて襲いはじめる近さ（ブロック）。攻撃されたときは、離れていても向かってくる
+    protected float notice() {
+        return 5.0F;
     }
 
     // 描く大きさ（オオカミの何倍か）。当たり判定は ModEntities
@@ -77,7 +85,7 @@ public class LandFox extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, e -> distanceTo(e) <= notice()));
     }
 
     @Override
@@ -85,6 +93,22 @@ public class LandFox extends Monster {
         boolean hit = super.doHurtTarget(target);
         if (hit) playSound(SoundEvents.FOX_BITE, getSoundVolume(), getVoicePitch());
         return hit;
+    }
+
+    // ---------- 夜になると消える ----------
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        // 一度に消えないように、ばらばらに（平均5秒くらい）。名札を付けたものは残る
+        if (isPersistenceRequired() || NamedKind.Time.DAY.now((ServerLevel) level()) || busy() || random.nextInt(100) != 0) return;
+        ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5D), getZ(), 14, 0.35D, 0.3D, 0.35D, 0.02D);
+        discard();
+    }
+
+    // 戦っている途中なら、まだ消えない。普通のものは、5秒以内に攻撃を受けていれば
+    protected boolean busy() {
+        return getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 100;
     }
 
     // ---------- 明るい所でも、ほかの敵のように弱らない ----------
@@ -112,8 +136,7 @@ public class LandFox extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (getTarget() != null) return SoundEvents.FOX_AGGRO;
-        return !level().isDay() && random.nextFloat() < 0.1F ? SoundEvents.FOX_SCREECH : SoundEvents.FOX_AMBIENT;
+        return getTarget() != null ? SoundEvents.FOX_AGGRO : SoundEvents.FOX_AMBIENT;
     }
 
     @Override

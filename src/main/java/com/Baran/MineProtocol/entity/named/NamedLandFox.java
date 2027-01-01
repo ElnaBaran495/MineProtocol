@@ -70,6 +70,7 @@ public class NamedLandFox extends LandFox implements NamedEnemy {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (isRemoved()) return;
         if (!core.tick()) {
             stop(50);
             return;
@@ -143,6 +144,17 @@ public class NamedLandFox extends LandFox implements NamedEnemy {
     }
 
     // ---------- 普通のランドフォックスと違うところ ----------
+
+    @Override
+    protected float notice() {
+        return 40.0F;
+    }
+
+    // 夜になっても、戦っている相手がいる間は消えない
+    @Override
+    protected boolean busy() {
+        return getTarget() != null;
+    }
 
     @Override
     protected boolean shouldDropLoot() {
